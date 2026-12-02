@@ -1,0 +1,8 @@
+<dialog class="support-dialog" id="public-support-dialog" aria-labelledby="public-support-title">
+  <div class="support-dialog-body">
+    <header><h2 id="public-support-title">{{ t('微信客服 · 小D','WeChat support · Xiao D') }}</h2>
+      <form method="dialog"><button type="submit" aria-label="{{ t('关闭','Close') }}" autofocus><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 10 10m0-10L5 15"/></svg></button></form>
+    </header>
+    <img src="{{ url_for('static',filename='deyan/wechat-support.jpg') }}" alt="{{ t('得言微信客服二维码，使用微信扫一扫添加','Deyan support QR code. Scan it in WeChat to add support.') }}" width="669" height="852" decoding="async" fetchpriority="low">
+  </div>
+</dialog>

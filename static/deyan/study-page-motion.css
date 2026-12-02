@@ -1,0 +1,4 @@
+@media(prefers-reduced-motion:no-preference) {
+  .study-member>#main.study-page-arriving {animation:study-content-in .23s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes study-content-in {from {opacity:.55}to {opacity:1}}

@@ -1,0 +1,8 @@
+.notebook-item+ .notebook-item {border-top:1px solid var(--s-line)}
+.notebook-item summary {padding:12px 0;cursor:pointer;color:var(--s-ink)}
+.notebook-item summary>span {display:inline-grid;max-width:calc(100% - 25px);gap:4px;vertical-align:top}
+.notebook-item small,.notebook-snippet {font-size:13px;color:var(--s-muted);overflow-wrap:anywhere}
+.notebook-item strong {overflow-wrap:anywhere}
+.notebook-item[open] .notebook-snippet {display:none}
+.notebook-body {margin:0 0 12px 15px;padding:12px 15px;border-radius:8px;background:var(--s-paper);white-space:pre-wrap;overflow-wrap:anywhere}
+.notebook-body ul,.notebook-body ol {padding-inline-start:1.45em}

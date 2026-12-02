@@ -1,0 +1,43 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+  {% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+  <div class="wrap">
+    <div class="route-hero">
+      <img class="scene" :src="world.image">
+      <div class="scene-shade"></div>
+      <div class="scene-title"><span class="overline">WORLD 0{{stage+1}}</span><div class="world-title">{{world.name}}</div><span>已通关 {{passedCount}} / {{stops.length}} 关　·　★ {{totalStars}} / {{maxStars}}</span></div>
+    </div>
+    <div class="route-heading">完整路线图</div>
+    <div class="small">点开关卡，查看词汇、玩法和通关奖励。</div>
+    <div class="trail">
+      <div v-for="(item, index) in stops" :key="item.key" :id="'chapter-' + (index)" :class="'station ' + (selected===index?'expanded':'')">
+        <div :class="'pin ' + (item.locked?'':'accessible')">{{item.n}}</div>
+        <div class="stop-card">
+          <button class="stop-summary" @click="act('toggle', $event)" :data-i="index" :aria-label="(item.name) + '，' + (item.status) + '，' + (selected===index?'收起':'展开') + '关卡详情'">
+            <div class="summary-copy"><div class="stop-title">{{item.name}}</div><span class="small">{{item.boss?'守关挑战':'主题挑战'}} · 每局 {{item.count}} 题</span></div>
+            <div class="summary-status"><span>{{item.status}}</span><span class="chevron">{{selected===index?'⌃':'⌄'}}</span></div>
+          </button>
+          <div v-if="(selected===index &amp;&amp; detail)" class="chapter-detail">
+            <div class="detail-label">本关词汇</div><div>{{detail.examples}}</div>
+            <word-preview :words="detail.words" :title="item.name" label="预览全部词汇" subtitle="本关词池"></word-preview>
+            <div class="detail-label">挑战方式</div><div>{{detail.modes}}</div>
+            <div class="detail-label">解锁与通关</div><div>{{detail.unlock}}完成全部 {{item.count}} 题，首次答对至少 {{detail.passCount}} 题即可达到 {{item.passStars}} 星，完成本关。</div>
+            <div v-if="(!detail.boss)" class="small">背单词用于自评记忆。想赢得星星，请选择答题玩法。</div>
+            <button class="reward-toggle" @click="act('toggleRewards', $event)">{{rewardsOpen?'收起奖励档位':'查看奖励档位'}} {{rewardsOpen?'⌃':'⌄'}}</button>
+            <template v-if="rewardsOpen">
+              <div class="tier tier-head"><span>至少答对</span><span>星数</span><span>经验值</span><span>金币</span></div>
+              <div class="tier" v-for="(tier, index) in detail.rule.tiers" :key="tier.min"><span>{{tier.min}} 题</span><span>{{tier.stars}}</span><span>{{tier.xp}}</span><span>{{tier.coins}}</span></div>
+              <div class="small reward-note">按达到的最高档结算。重玩同一关的同一玩法，只补发超过历史最高奖励的差额。当天首次在计奖挑战中答对至少一题，另得 5 金币。</div>
+            </template>
+            <button v-if="(!item.locked)" class="cta" @click="act('choose', $event)">去选本关玩法</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

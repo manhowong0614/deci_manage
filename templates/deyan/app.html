@@ -1,0 +1,17 @@
+{% extends 'deyan/base.html' %}
+{% block content %}
+  {% if initial_route=='welcome' %}{% include 'deyan/home.html' %}{% else %}<p role="status">正在打开学习空间…</p>{% endif %}
+{% endblock %}
+{% block scripts %}
+  {% if initial_route!='welcome' %}<template id="welcome-home">{% include 'deyan/home.html' %}</template>{% endif %}
+  {% if learner %}{% from 'study/navigation.html' import rail with context %}<template id="study-rail-template">{{ rail('mine',preferred_stage()) }}</template>{% endif %}
+  <template id="account-course-link"><a class="btn" href="{{ url_for('library.index') }}">已发布课程</a><a class="btn" href="{{ url_for('library.profile') }}" data-profile-settings>学习身份设置</a></template>
+  <div id="sync-status" role="status" aria-live="polite" hidden></div>
+  <script id="deyan-bootstrap" type="application/json">{{ bootstrap|tojson }}</script>
+  <script id="deyan-route" type="application/json">{{ initial_route|tojson }}</script>
+  <script src="{{ url_for('static', filename='deyan/store.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='deyan/course-data.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='deyan/home-demos.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='deyan/boot.js', v='6') }}" defer></script>
+  <noscript><p class="deyan-noscript">{{ t('学习练习需要启用 JavaScript。你仍可以浏览首页及注册、登录账号。','Practice requires JavaScript. You can still browse the site, sign up, and log in.') }}</p></noscript>
+{% endblock %}

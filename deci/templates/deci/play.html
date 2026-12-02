@@ -1,0 +1,30 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap"><div class="spread"><div class="page-title"><img class="page-icon" :src="'/deci/static/assets/atlas/' + (icon) + '.png'"><span class="section">{{title}}</span></div><span class="pill">{{theme}}</span></div>
+<template v-if="(total &amp;&amp; phase!=='result')">{% endraw %}{% include 'deci/guide.html' %}{% raw %}
+</template>
+<word-preview v-if="(total &amp;&amp; !count &amp;&amp; !answered &amp;&amp; phase!=='result')" :words="previewWords" :title="theme" label="预览本局词"></word-preview>
+<template v-if="(phase === 'empty')"><div class="block empty">当前没有可练习的词。</div><button class="cta" @click="act('home', $event)">返回游戏厅</button></template>
+<template v-else-if="(phase === 'read')"><div class="block"><div class="passage"><span v-for="(item, index) in tokens" :key="item.id" :data-en="item.en" @click="act('inspect', $event)" :class="(item.en ? 'linked' : '')">{{item.text}}</span></div><div v-if="detail" class="banner"><div class="strong">{{detail.en}} · {{detail.zh}}</div><button class="soft" @click="act('bookmark', $event)">{{saved ? '取消收藏' : '加入我的收藏'}}</button></div></div><button class="cta" @click="act('question', $event)">开始短文词义挑战</button></template>
+<template v-else-if="(phase === 'result')"><div class="mast group result"><img :src="world.image" class="result-scene"><div class="result-copy"><div class="glints" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div><div class="heading">{{clearedFinal?'航线通关':'挑战完成'}}</div><div v-if="stars" class="stars-earned">{{stars}}</div><div class="sub">{{score}} 分 · {{mode === 'flash' ? '自评记住' : '首次答对'}} {{firstCorrect}} / {{total}}</div><div class="sub">金币 +{{reward.coins || 0}} · +{{reward.gain}} 经验值 · Lv.{{reward.level}} · {{reward.rank}}{{reward.promoted?' · 段位晋升':reward.levelUp?' · 升级':''}}</div></div></div><div class="block"><div class="section">本局词汇</div><div class="entry spread" v-for="(item, index) in reviewWords" :key="item.en"><div><div>{{item.en}} · {{item.zh}}</div><span class="small">{{item.missed ? '需巩固' : '已答对'}}</span></div><button class="muted-btn" :data-i="index" @click="act('resultSave', $event)">{{item.saved?'★ 已收藏':'☆ 收藏'}}</button></div></div><button class="soft" @click="act('shop', $event)">去发现小铺</button><button v-if="nextOpen" class="cta" @click="act('next', $event)">进入下一关 · {{nextTitle}}</button><button v-if="wrong" class="cta" @click="act('review', $event)">练习错题本（{{wrong}}）</button><button class="soft" @click="act('home', $event)">返回游戏厅</button></template>
+<template v-else><div class="bar"><div :style="'width:' + (count / total * 100) + '%'"></div></div><div class="spread small"><span>已完成 {{count}} / {{total}}</span><span>{{score}} 分</span></div>
+<div v-if="(phase === 'clear')" class="group"><div class="tiles"><button v-for="(item, index) in cards" :key="item.key" :class="'tile ' + (item.state)" :data-i="index" @click="act('pick', $event)">{{item.text}}</button></div><div v-if="message" class="sub note">{{message}}</div></div>
+<div v-else class="block">
+
+<template v-if="(kind === 'context')"><div class="sentence">{{cloze}}</div><div class="sub">{{translation}}</div></template>
+<template v-else-if="(kind === 'order')"><div class="sentence">{{translation}}</div><div class="assembled"><span v-if="(!built.length)" class="small">点选下方短语</span><span v-for="(item, index) in built" :key="item.id">{{item.text}} </span></div><div class="chunks"><button v-for="(item, index) in pieces" :key="item.id" :data-id="item.id" @click="act('piece', $event)" :disabled="(answered || item.used)" class="chunk">{{item.text}}</button></div><template v-if="(!answered)"><button class="soft" @click="act('undo', $event)" :disabled="(!built.length)">撤回上一块</button><button class="cta" @click="act('checkOrder', $event)" :disabled="(built.length !== pieces.length)">核对句序</button></template></template>
+<template v-else-if="(kind === 'listen')"><button class="sound" @click="act('pronounce', $event)">▶　播放发音</button></template>
+<template v-else-if="(kind === 'spell')"><div class="prompt">{{mask}}</div><div>{{current.zh}}</div><input class="input" :disabled="answered" :value="answerText" @input="act('type', $event)" @keyup.enter="act('submit', $event)" placeholder="输入缺少的字母"><button v-if="(!answered)" class="cta" @click="act('submit', $event)">核对答案</button></template>
+<template v-else><div class="prompt">{{current.en}}</div></template>
+<template v-if="(kind === 'flash')"><button v-if="(!flipped)" class="soft" @click="act('flip', $event)">翻看释义</button><template v-else><div class="meaning">{{current.zh}}</div><div v-if="(!answered)" class="choices"><button class="soft" data-grade="no" @click="act('selfRate', $event)">还不熟</button><button class="cta" data-grade="yes" @click="act('selfRate', $event)">记住了</button></div></template></template>
+<template v-else-if="(kind !== 'spell' &amp;&amp; kind !== 'order')"><button v-for="(item, index) in choices" :key="item.id" :class="'option ' + (answered &amp;&amp; item.id === current.en ? 'good' : '') + ' ' + (answered &amp;&amp; selected === item.id &amp;&amp; selected !== current.en ? 'bad' : '')" :data-id="item.id" :disabled="answered" @click="act('choice', $event)">{{item.text}}</button></template>
+<template v-if="answered"><div :class="'banner group ' + (answerCorrect?'cheer':'')">{{message}}<div v-if="(kind==='order' || kind==='context')" class="sub">{{sentence}}</div></div><button class="cta" @click="act('advance', $event)">{{count + 1 === total ? '查看结算' : '下一词'}}</button></template>
+<button v-if="(kind !== 'listen' || answered)" class="muted-btn" @click="act('bookmark', $event)">{{saved ? '★ 已收藏' : '☆ 收藏此词'}}</button></div></template></div>
+
+<div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

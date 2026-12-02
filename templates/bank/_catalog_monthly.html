@@ -1,0 +1,20 @@
+{% from 'bank/cover.html' import cover with context %}
+<section class="catalog-monthly" aria-label="{{ ui('月度榜单') }}">
+  {% if monthly_rows %}
+  <ol class="catalog-monthly-list{{ ' catalog-monthly-list-full' if monthly_full else '' }}" start="{{ rank_start }}" role="list">
+    {% for edition,learner_count in monthly_rows %}
+    {% set rank=rank_start+loop.index0 %}
+    <li><a class="catalog-monthly-entry" href="{{ url_for('bank.detail',course_id=edition.course_id,origin=url_for('bank.index',section=section,stage=stage)) }}">
+      <span class="catalog-monthly-position"{% if rank<=3 %} data-top-rank{% endif %}><span class="study-sr">{{ t('第 ','Rank ') }}</span>{{ rank }}<span class="study-sr">{{ t(' 名','') }}</span></span>
+      {{ cover(edition,show_label=false) }}
+      <span class="catalog-monthly-copy">
+        <strong>{{ display_practice_name(edition.content) }}</strong>
+        <small><span class="catalog-monthly-kind">{{ ui(topic_name(edition.content) if section=='specials' else bank_categories[edition.course.bank.category]) }}</span>
+          {{ t('得言Deyan','Deyan') if edition.course.bank.owner_id is none else ui('用户分享') }}{% if topic_counts.get(edition.course_id) %} · {{ topic_counts[edition.course_id] }}{{ t(' 题',' questions') }}{% endif %} · {{ monthly_counts.get(edition.course_id,0) }} {{ ui('人在学') }}</small>
+      </span>
+      <span class="catalog-monthly-stat"><span>{{ ui('近 30 天') }} </span><strong>{{ learner_count }}</strong> {{ ui('人在学') }}</span>
+    </a></li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="catalog-monthly-empty">{{ ui('近 30 天暂无练习记录') }}</p>{% endif %}
+</section>

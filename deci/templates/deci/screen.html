@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · 得词</title>
+  <link rel="icon" href="{{ url_for('deci.static', filename='assets/brand/kingfisher.png') }}">
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='app.css') }}">
+  {% if page in ('home','route','profile','settings','library','rank','game','play') %}
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='pages/' ~ page ~ '/' ~ page ~ '.css') }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='web.css') }}">
+</head>
+<body data-page="{{ page }}" data-owner="{{ owner }}">
+  <header class="web-header"><a href="{{ url_for('deci.screen') }}">得词</a><a href="{{ url_for('deyan.home') }}">返回得言</a></header>
+  <main id="challenge" v-cloak>{% include 'deci/' ~ page ~ '.html' %}</main>
+  <noscript>请启用 JavaScript 以开始词汇挑战。</noscript>
+  {% if page in tabs %}
+  <nav class="web-tabs" aria-label="得词导航">
+    {% for key, label in tabs.items() %}
+    <a href="{{ url_for('deci.screen', page=key) }}"{% if key == page %} aria-current="page"{% endif %}>
+      <img alt="" src="{{ url_for('deci.static', filename='assets/atlas/' ~ key ~ ('' if key == page else '-idle') ~ '.png') }}">{{ label }}
+    </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <output id="notice" role="status"></output>
+  <script type="module" src="{{ url_for('deci.static', filename='main.js') }}"></script>
+</body>
+</html>

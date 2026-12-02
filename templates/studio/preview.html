@@ -1,0 +1,35 @@
+{% extends 'studio/base.html' %}
+{% from 'portals/forms.html' import version,media,key_sheet with context %}
+{% from 'bank/forms.html' import rights_fields with context %}
+{% block title %}{{ content.title }} · 得言管理后台{% endblock %}
+{% block content %}
+<article class="studio-preview">
+  <header class="workspace-header">
+    <div><p class="context">{{ track_label(content.track) }} / {{ content.kind }} · 草稿预览</p><h1>{{ content.title }}</h1></div>
+    <a class="button secondary" href="{{ url_for('admin.courses',stage=admin_stage) }}">返回专项编写</a>
+  </header>
+  <section class="workspace-panel" aria-labelledby="release-heading">
+    <h2 id="release-heading">发布管理</h2>
+    <div class="actions">
+      <span class="state {{ 'live' if label(course)=='已发布' }}">{{ label(course) }}</span>
+      <a class="button secondary" href="{{ url_for('admin.edit',course_id=course.id) }}">继续编辑</a>
+      {% if live_edition and course.bank.is_public %}<a class="under" href="{{ url_for('bank.detail',course_id=course.id,origin=url_for('bank.index',section='specials',stage=stage_for(live_edition.content))) }}">查看学习端此资料</a>{% endif %}
+      {% if live_edition and course.bank.blocked %}<a class="under" href="{{ url_for('admin.bank_index',stage=stage_for(live_edition.content),section='specials',state='withdrawn') }}">在题型专项中恢复公开</a>{% endif %}
+    </div>
+    {% if course.pending or not course.published_id %}
+      <form class="fields studio-release" method="post" action="{{ url_for('admin.release',course_id=course.id) }}">{{ version(course) }}
+        {{ rights_fields(request.form.get('rights',course.bank.rights if course.bank else 'original'),request.form.get('source',course.bank.source if course.bank else ''),true) }}
+        <div class="workspace-footer"><button class="button">{{ '保存新版（保持下架）' if course.bank and course.bank.blocked else '发布到学习端' }}</button></div>
+      </form>
+    {% endif %}
+    {% if live_edition and course.bank.is_public %}
+      <details class="withdraw studio-release"><summary>下架课程</summary>
+        <form method="post" action="{{ url_for('admin.withdraw',course_id=course.id) }}">{{ version(course) }}<p>学习端将停止接受新的作答。</p><button class="button secondary">确认下架</button></form>
+      </details>
+    {% endif %}
+  </section>
+  {% if content.intro %}<section class="workspace-panel"><h2>学习导语</h2><p class="lead">{{ content.intro }}</p></section>{% endif %}
+  {% if content.material or content.audio_ids %}<div class="workspace-panel">{{ media(content) }}</div>{% endif %}
+  {% if content.questions or content.reference %}<div class="workspace-panel">{{ key_sheet(content) }}</div>{% endif %}
+</article>
+{% endblock %}

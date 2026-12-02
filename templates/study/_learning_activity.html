@@ -1,0 +1,29 @@
+<div data-activity-content data-filter="{{ activity }}" data-paged-list="activity">
+  {% if events %}
+    <ol class="radar-timeline" data-activity-list data-page-items>
+      {% for event in events %}
+        {% set c=event.content %}
+        {% set target=url_for('library.lesson',course_id=event.id,origin='mine') if event.kind=='draft' else url_for('library.result',attempt_id=event.id,origin='mine') %}
+        <li class="radar-event {{ event.kind }}" data-event-key="{{ event.kind }}-{{ event.id }}" data-page-key="{{ event.kind }}-{{ event.id }}">
+          <span class="radar-event-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" width="12" height="12">
+            {% if event.kind=='draft' %}<path d="M3.5 2.5h8l1 1v10h-9zM6 6h4M6 9h4" stroke-linejoin="round"/>{% else %}<path d="m4 8 2.7 2.7L12 5.5" stroke-linecap="round" stroke-linejoin="round"/>{% endif %}
+          </svg></span>
+          <div class="radar-event-top"><span class="radar-tag {{ event.kind }}">{{ '未完成' if event.kind=='draft' else '已交卷' }}</span>
+            <time datetime="{{ event.iso }}">{% if event.age %}{{ event.age }} · {% endif %}{{ event.stamp }}</time></div>
+          <a class="radar-event-title" href="{{ target }}">{{ display_practice_name(c) if c else '已停止共享的练习' }}</a>
+          <div class="radar-event-meta"><a href="{{ target }}">{{ '继续练习' if event.kind=='draft' else '查看答卷' }} <span aria-hidden="true">↗</span></a>
+            {% if c %}<span>{{ track_label(c.track) }} · {{ topic_name(c) }}</span>{% endif %}
+            {% if c and event.score is not none %}<span>答对 {{ event.score }} / {{ c.get('graded_count',c.questions|length) }} 题</span>{% endif %}
+            {% if event.interval is not none and event.interval>0 %}<span>间隔 {{ event.interval }} 天</span>{% endif %}</div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <div class="radar-empty" data-page-items><strong data-page-empty>{{ '这一页没有记录' if page>1 else '没有未完成的练习' if activity=='draft' else '还没有交卷记录' if activity=='attempt' else '还没有学习记录' }}</strong>
+      <p data-page-empty>{{ '保存草稿或交卷后，学习记录会显示在这里。' if page==1 else '返回前一页查看更多记录。' }}</p></div>
+  {% endif %}
+  {% if page>1 or more %}<nav class="radar-feed-nav" aria-label="学习记录分页" data-activity-controls data-page-links>
+    {% if page>1 %}<a class="radar-prev" href="{{ url_for('deyan.learn',activity=activity,activity_page=page-1 if page>2 else none,_anchor='learning-activity') }}">上一页</a>{% endif %}
+    {% if more %}<a data-activity-more data-next-page data-page-source="{{ url_for('study.activity_fragment',activity=activity,activity_page=page+1) }}" href="{{ url_for('deyan.learn',activity=activity,activity_page=page+1,_anchor='learning-activity') }}">再看 {{ batch }} 条<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><path d="m4.5 6 3.5 4 3.5-4"/></svg></a>{% endif %}
+  </nav>{% endif %}
+</div>

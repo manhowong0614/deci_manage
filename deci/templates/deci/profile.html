@@ -1,0 +1,25 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap journal">
+<div class="journal-head"><div class="journal-title">我的</div><div class="small">{{identity==='待选择'?'尚未选择学生身份':identity}} · {{themeName}}</div></div>
+  <div class="highlight profile-hero"><div class="highlight-copy"><div class="highlight-label">我的段位 · Lv.{{growth.level}}</div><div class="hero-rank">{{growth.rank}}</div><div class="hero-caption">累计 {{growth.xp}} 经验值</div></div>
+    <img class="highlight-art bird" src="/deci/static/assets/brand/kingfisher.png">
+    <div class="hero-progress"><div class="hero-track"><div :style="'width:' + (growth.within) + '%'"></div></div><div class="hero-caption">距下一级还需 {{growth.need}} 经验值</div></div></div>
+  <div class="journal-card"><div class="spread"><span class="journal-section">学习足迹</span><button class="text-action" @click="act('library', $event)">打开词库 ›</button></div>
+    <div class="metrics"><div><span>{{learned}}</span>学过的词</div><div><span>{{wrong}}</span>待复习词</div><div><span>{{rounds}}</span>挑战场次</div></div></div>
+  <div class="journal-card"><div class="spread"><span class="journal-section">显示模式</span><div class="segmented"><button @click="act('setLight', $event)" data-value="day" :class="(!night?'chosen':'')">☀ 白天</button><button @click="act('setLight', $event)" data-value="night" :class="(night?'chosen':'')">☾ 夜晚</button></div></div>
+    <button class="journal-row setting-row" @click="act('settings', $event)"><span>身份与教材</span><span class="trailing">{{bookName}} ›</span></button>
+    <button class="journal-row setting-row" @click="act('shop', $event)"><span>发现小铺</span><span class="trailing">{{coins}} 金币</span></button></div>
+  <div class="journal-card"><div class="spread"><span class="journal-section">冒险会员</span><span class="small">{{member?'体验中':used?'体验已结束':'7 天体验'}}</span></div>
+    <div class="small review-note">{{member?'剩余 '+days+' 天，可查看七日学报并练习薄弱词。':used?'本机免费体验已结束。':'免费体验薄弱词专练和七日学报。'}}</div>
+    <button v-if="(!used)" class="cta train" @click="act('activate', $event)">领取免费体验</button>
+    <template v-if="member"><div class="journal-row"><div class="row-main"><div class="row-title">七日学报</div><div class="small">完成 {{recent}} 场 · 首次答对率 {{rate}}</div></div></div>
+    <button v-if="weak" class="text-action" @click="act('weak', $event)">开始薄弱词专练 ›</button><div v-else class="small">积累错词后，可在这里集中练习。</div></template></div>
+</div>
+<div class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

@@ -1,0 +1,34 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap">
+<div class="heading">教材与学习设置</div>
+<div class="block">
+  <div class="section">学生身份</div>
+  <div class="stage-tabs">
+    <button v-for="(item, index) in options" :key="item.name" :data-i="index" @click="act('choose', $event)" :aria-label="(item.name) + (selected===index?'，已选':'')" :class="'chip ' + (selected===index?'on':'')">{{item.name}}</button>
+  </div>
+  <div class="section">选择教材</div>
+  <div v-if="(books.length===1)" class="sub">本学段暂无已发布教材，可以先玩主题挑战。</div>
+  <div @change="act('book', $event)">
+    <template v-for="(item, index) in books" :key="item.id"><label v-if="(index&gt;0)" :class="'book-row ' + (bookIndex===index?'book-active':'')">
+      <div><div class="strong">{{item.edition}}</div><div class="small">{{item.grade}} · {{item.volume}}</div></div>
+      <input type="radio" name="book" :value="index" :checked="(bookIndex===index)">
+    </label></template>
+    <label v-if="(books.length&gt;1)" class="book-row book-skip"><span>暂不使用教材</span><input type="radio" name="book" value="0" :checked="(bookIndex===0)"></label>
+  </div>
+  <button class="cta" @click="act('confirm', $event)">保存并返回挑战主页</button>
+</div>
+<div class="block"><div class="section">主题配色</div><div class="theme-grid">
+  <button v-for="(item, index) in themes" :key="item.id" :class="'theme-choice ' + (themeId===item.id?'picked':'')" data-field="themeId" :data-value="item.id" @click="act('look', $event)" :aria-label="(item.name) + (themeId===item.id?'，已选择':'')">
+    <div class="theme-sample" :style="'background:' + (item.swatch)"></div><span>{{item.name}}</span><span v-if="(themeId===item.id)" class="theme-tick">✓</span>
+  </button>
+</div><div class="section">显示模式</div><div class="filters"><button :class="'chip ' + (light==='day'?'on':'')" data-field="light" data-value="day" @click="act('look', $event)">☀ 白天</button><button :class="'chip ' + (light==='night'?'on':'')" data-field="light" data-value="night" @click="act('look', $event)">☾ 夜晚</button></div><div class="section">游戏动效</div><div class="filters"><button @click="act('look', $event)" data-field="motion" data-value="full" :class="'chip ' + (motion==='full'?'on':'')">轻快</button><button @click="act('look', $event)" data-field="motion" data-value="quiet" :class="'chip ' + (motion==='quiet'?'on':'')">减少动效</button></div></div>
+</div>
+
+<div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

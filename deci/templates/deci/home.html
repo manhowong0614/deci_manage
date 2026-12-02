@@ -1,0 +1,41 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap hub">
+  <template v-if="ready"><div class="player"><div class="spread"><div class="line"><img class="brand-mark" src="/deci/static/assets/brand/kingfisher.png" aria-label="得词"><span class="strong">{{growth.rank}} · Lv.{{growth.level}}</span></div><button class="wallet-link" @click="act('shop', $event)" :aria-label="(coins) + ' 金币，打开发现小铺'"><span class="balance">{{coins}}</span><span>金币</span></button></div><div class="bar"><div :style="'width:' + (growth.within) + '%'"></div></div><div class="spread small"><span>{{identity}} · 距离升级 {{growth.need}} 经验值</span><span v-if="badge">✦ {{badge}}</span></div></div>
+  <div class="daily spread">
+    <div><div class="strong">每日打卡</div><div class="small">{{checkIn.state==='claimed'?'今日学习已打卡':checkIn.state==='ready'?'今天的练习已完成':'完成一局练习可领 '+checkIn.reward+' 经验值'}}</div></div>
+    <button class="daily-action" @click="act('dailyTap', $event)" :disabled="(checkIn.state==='claimed')">{{checkIn.state==='claimed'?'已打卡 ✓':checkIn.state==='ready'?'领 '+checkIn.reward+' 经验值':'去练一局'}}</button>
+  </div>
+  <div :class="'atlas world-' + (stage)">
+    <button class="vista" @click="act('showRoute', $event)" :aria-label="(world.name) + '，查看完整路线图'">
+      <img class="vista-art" :src="world.image">
+      <div class="vista-shade"></div>
+      <div class="vista-copy"><div class="map-code">WORLD 0{{stage+1}}</div><div class="world-name">{{world.name}}</div><span class="world-score">★　{{totalStars}} / {{maxStars}}</span></div>
+      <span class="route-link">完整路线图 ›</span>
+    </button>
+    <div v-if="(pageCount&gt;1)" class="route-pages"><button @click="act('turnRoute', $event)" data-delta="-1" :disabled="(routePage===0)">‹ 上一段</button><span>航线 {{routePage+1}} / {{pageCount}}</span><button @click="act('turnRoute', $event)" data-delta="1" :disabled="(routePage+1===pageCount)">下一段 ›</button></div>
+    <div class="route">
+      <button v-for="(item, index) in visibleStops" :key="item.key" :data-i="(item.n-1)" @click="act('showRoute', $event)" :class="'stop ' + (level===item.n-1?'here':'')">
+        <div class="node">{{item.locked ? '◇' : item.n}}</div><div class="stop-name">{{item.name}}</div><div class="stop-stars">{{item.locked ? '待解锁' : item.stars}}</div>
+      </button>
+    </div>
+  </div>
+  <div class="spread mode-head"><div class="section">{{boss?'守关挑战':'挑战方式'}}</div><word-preview :words="previewWords" :title="(stops[level].name)" label="预览词" :subtitle="'本关词池 · 每局抽 ' + (rule.count) + ' 词'"></word-preview></div>
+  <div class="loadout">
+    <button v-for="(item, index) in modes" :key="item.id" class="cartridge" :data-i="index" @click="act('modeTap', $event)">
+      <img class="gear" :src="'/deci/static/assets/atlas/' + (item.id) + '.png'"><div>{{item.name}}</div>
+    </button>
+  </div>
+  <div class="block"><div class="spread"><span class="section">教材同步</span></div>
+    <template v-if="book"><div class="sub">{{book.edition}} · {{book.grade}} · {{book.volume}}</div><div class="filters"><choice-picker :range="book.units" :value="book.units.indexOf(unit)" range-key="name" @change="act('chooseUnit', $event)"><div class="chip">{{unit.name}} ▾</div></choice-picker><choice-picker :range="groups" :value="part" @change="act('group', $event)"><div class="chip">{{groups[part]}} ▾</div></choice-picker></div><button class="cta" @click="act('bookPlay', $event)">进入教材词义挑战</button></template>
+    <button v-else class="soft btn-link" @click="act('settings', $event)">去设置选择教材　›</button></div>
+  <button v-if="wrong" class="soft btn-link" @click="act('review', $event)">错词回练 · {{wrong}} 个待巩固</button>
+</template></div>
+
+<div class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

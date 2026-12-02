@@ -1,0 +1,24 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap journal">
+<div class="journal-head"><div class="journal-title">挑战排行榜</div><div class="small">本机个人成绩，按首次答对率排序。</div></div>
+  <div class="board-tools"><div class="segmented"><button v-for="(item, index) in periods" :key="item" :data-i="index" @click="act('periodTap', $event)" :class="(period===index?'chosen':'')">{{item}}</button></div>
+    <choice-picker :range="filters" :value="filter" @change="act('filter', $event)"><div class="outline-pick">{{filters[filter]}} ▾</div></choice-picker></div>
+  <div class="highlight"><div class="highlight-copy"><div class="highlight-label">最佳首次答对率</div>
+    <div class="hero-number">{{rows.length ? rows[0].rate+'%' : '—'}}</div>
+    <div class="hero-caption">{{rows.length ? rows[0].theme+' · '+rows[0].name : '完成一次挑战，记录你的起点。'}}</div></div>
+    <img class="highlight-art trophy" src="/deci/static/assets/atlas/rank.png"></div>
+  <div class="journal-card"><div class="spread"><span class="journal-section">个人战绩</span><span class="small">{{rows.length}} 场</span></div>
+    <div v-for="(item, index) in rows" :key="item.id" class="journal-row"><span :class="'rank-position ' + (index===0?'first':'')">{{index+1}}</span>
+      <div class="row-main"><div class="row-title">{{item.theme}}</div><div class="small">{{item.name}} · {{item.date}}</div></div>
+      <div class="row-end"><div class="row-title">{{item.rate}}%</div><div class="small">{{item.correct}} / {{item.total}} 词</div></div></div>
+    <div class="journal-empty" v-if="(!rows.length)"><div>当前范围还没有成绩</div><span class="small">可以切换时间或玩法，背单词自评单独记录。</span></div>
+  </div><button class="cta wide-action" @click="act('home', $event)">去挑战</button>
+</div>
+<div class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

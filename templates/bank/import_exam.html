@@ -1,0 +1,28 @@
+{% extends 'studio/base.html' %}
+{% from 'portals/inline_help.html' import inline_help %}
+{% from 'portals/forms.html' import csrf with context %}
+{% block title %}导入英语试卷 · 得言管理后台{% endblock %}
+{% block content %}
+<div class="workspace-form">
+  <header class="workspace-header">
+    <div><h1>导入{{ exam_stages[admin_stage] }}试卷</h1></div>
+    <a class="button secondary" href="{{ url_for('admin.bank_index',stage=admin_stage,section=admin_section) }}">返回{{ pack_sections.papers }}</a>
+  </header>
+  <form method="post" enctype="multipart/form-data" class="fields workspace-panel exam-import-form" data-exam-import data-import-process="正在读取试卷…">
+    {{ csrf() }}
+    <section class="form-part">
+      <h2>试卷文件 {{ inline_help("整卷和专项可分别发布。标准高考 DOCX 支持逐题识别，其他可读文档按识别到的题型拆分。","文件格式") }}</h2>
+      <input type="hidden" name="stage" value="{{ admin_stage }}">
+      <label>原卷<input type="file" name="paper" accept=".docx,.pdf" required></label>
+      <label>听力 MP3（可选）<input type="file" name="audio" accept=".mp3"></label>
+      <div class="columns"><label>试卷名称（可选）<input name="title" maxlength="110" value="{{ request.form.get('title','') }}" placeholder="默认使用文件名"></label>
+      <label>整卷分类<select name="category">
+        {% for key in ('exam', 'mock') %}<option value="{{ key }}"{% if request.form.get('category')==key %} selected{% endif %}>{{ bank_categories[key] }}</option>{% endfor %}
+      </select></label></div>
+      <label class="check-line"><input type="checkbox" name="archive_fallback" value="yes" checked>DOCX 无法拆题时，保留原卷</label>
+    </section>
+    {% include 'bank/_import_progress.html' %}
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='deyan/exam-import.js',v='3') }}"></script>{% endblock %}

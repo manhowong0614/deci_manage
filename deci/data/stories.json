@@ -1,0 +1,38 @@
+[
+  {
+    "id": "leaf",
+    "title": "树梢邮局",
+    "price": 15,
+    "passage": "A bird drops a green leaf on my desk. There is a tiny map on it. The map leads to a nest in the old tree.",
+    "question": "地图画在哪里？",
+    "choices": [
+      "叶子上",
+      "书桌上"
+    ],
+    "key": 0
+  },
+  {
+    "id": "cloud",
+    "title": "云港来信",
+    "price": 30,
+    "passage": "Two tickets have the same date. Only one says “island”. Mei checks the destination before she gives the right ticket to a passenger.",
+    "question": "小梅凭什么分辨两张船票？",
+    "choices": [
+      "日期",
+      "目的地"
+    ],
+    "key": 1
+  },
+  {
+    "id": "orbit",
+    "title": "星图档案",
+    "price": 45,
+    "passage": "Our first forecast assumed a clear sky. After clouds appeared, the team revised its plan and recorded why the original assumption failed.",
+    "question": "团队为何修改观测计划？",
+    "choices": [
+      "原计划的前提发生变化",
+      "记录已经全部完成"
+    ],
+    "key": 0
+  }
+]

@@ -1,0 +1,14 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap"><div class="pill">{{edition}} · {{volume}}</div><div class="heading">{{title}}</div><div class="small">教材练习 · 第 {{part}} 组</div><template v-if="(total &amp;&amp; !done)">{% endraw %}{% include 'deci/guide.html' %}{% raw %}
+</template>
+<word-preview v-if="(!index &amp;&amp; !checked &amp;&amp; !done)" :words="previewWords" :title="title" label="预览本组词"></word-preview>
+<div class="block" v-if="(!done)"><div class="small">{{index+1}} / {{total}}</div><div class="heading">{{word.en}}</div><button class="soft" v-for="(item, index) in choices" :key="item" :data-i="index" @click="act('pick', $event)" :disabled="checked">{{item}}</button><template v-if="checked"><div :class="'banner note ' + (chosen===word.zh?'cheer':'')">{{chosen===word.zh?'答对了':'再记一遍'}} · {{word.en}}　{{word.zh}}</div><button class="cta" @click="act('next', $event)">{{index+1===total?'查看结算':'下一词'}}</button></template></div><div class="block reward-panel" v-else><div class="glints" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div><div class="section">教材挑战完成</div><div class="sub">答对 {{correct}} / {{total}} · 金币 +{{reward.coins}}</div><button class="cta" @click="act('shop', $event)">去发现小铺</button><button class="soft" @click="act('home', $event)">返回挑战主页</button></div></div>
+
+<div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

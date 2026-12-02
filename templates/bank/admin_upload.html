@@ -1,0 +1,39 @@
+{% extends 'studio/base.html' %}
+{% from 'portals/inline_help.html' import inline_help %}
+{% from 'portals/forms.html' import csrf with context %}
+{% from 'bank/document_rights.html' import document_rights with context %}
+{% set heading='导入试卷文件' if section=='papers' else '导入专项文档' %}
+{% block title %}{{ heading }} · 得言管理后台{% endblock %}
+{% block content %}
+<div class="workspace-form">
+  <header class="workspace-header"><div><h1>{{ heading }}</h1></div>
+    <a class="button secondary" href="{{ url_for('admin.bank_index',stage=admin_stage,section=section) }}">返回栏目</a></header>
+  <form method="post" enctype="multipart/form-data" class="fields">
+    {{ csrf() }}
+    <section class="workspace-panel form-part">
+      <h2>选择文档</h2>
+      <label>原题文件<input type="file" name="paper" accept=".pdf,.docx,.txt" required></label>
+      <label>听力 MP3（可选）<input type="file" name="audio" accept=".mp3"></label>
+      <label>资料名称（可选）<input name="title" maxlength="120" value="{{ request.form.get('title','') }}" placeholder="默认使用文件名"></label>
+      <div class="columns">
+        {% if fixed_track %}<input type="hidden" name="track" value="{{ fixed_track }}">{% else %}
+        <label>学段<select name="track">{% for t in tracks %}<option{% if t==request.form.get('track',default_track) %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+        {% endif %}
+        {% if section=='papers' %}
+        <label>试卷类别<select name="category">{% for key in ('mock','exam') %}<option value="{{ key }}"{% if request.form.get('category')==key %} selected{% endif %}>{{ bank_categories[key] }}</option>{% endfor %}</select></label>
+        {% else %}
+        <input type="hidden" name="category" value="special"><label>专项题型<select name="kind">{% for kind in kinds if kind!='词汇' %}<option{% if request.form.get('kind')==kind %} selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label>
+        {% endif %}
+        {% if admin_stage=='junior' %}<label>年级（可选）<select name="grade"><option value="">全年级</option>{% for grade in school_grades %}<option{% if request.form.get('grade')==grade %} selected{% endif %}>{{ grade }}</option>{% endfor %}</select></label>{% endif %}
+      </div>
+      {{ inline_help("PDF、DOCX 或 TXT。每个附件最多 6 MB，合计最多 8 MB。","附件限制") }}
+    </section>
+    <section class="workspace-panel form-part">
+      <h2>授权核对</h2>
+      {{ document_rights(('open','domain') if request.form.get('category')=='exam' else ('original','open','domain','licensed'),optional_audio=true) }}
+      {{ inline_help("历年真题请选择开放许可或公有领域依据。","真题授权要求") }}
+    </section>
+    <div class="workspace-footer"><button class="button" type="submit">导入并发布</button></div>
+  </form>
+</div>
+{% endblock %}

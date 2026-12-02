@@ -1,0 +1,5 @@
+.board-tools{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.hero-number{font-size:38px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.rank-position{font:700 14px/30px monospace;text-align:center;min-width:30px;color:var(--muted);border-radius:7.5px;background:var(--bg)}
+.rank-position.first{color:var(--accent);background:var(--tint)}
+.row-end{text-align:right;flex-shrink:0}.trophy{image-rendering:pixelated}

@@ -1,0 +1,23 @@
+{% extends 'studio/base.html' %}
+{% from 'portals/inline_help.html' import inline_help %}
+{% from 'portals/forms.html' import csrf with context %}
+{% block title %}导入词汇 · {{ pack_names[admin_stage] }} · 得言管理后台{% endblock %}
+{% block content %}
+<div class="workspace-form">
+  <header class="workspace-header"><div><h1>导入词汇</h1></div>
+    <a class="button secondary" href="{{ url_for('admin.bank_index',stage=admin_stage,section='specials',type='词汇') }}">返回词汇</a></header>
+  <form method="post" enctype="multipart/form-data" class="fields workspace-panel exam-import-form" data-exam-import data-import-item="词汇文档" data-import-process="正在识别词条和释义…">
+    {{ csrf() }}
+    <section class="form-part">
+      <label>词汇文档<input type="file" name="paper" accept=".docx,.txt" required></label>
+      <label>词汇包名称（可选）<input name="title" maxlength="100" value="{{ request.form.get('title','') }}" placeholder="默认使用文件名"></label>
+      {% if textbook_versions %}<label>教材版本<select name="textbook_version"><option value="">不指定</option>
+        {% for key,(zh,en,aliases) in textbook_versions.items() %}<option value="{{ key }}"{% if request.form.get('textbook_version')==key %} selected{% endif %}>{{ zh }}</option>{% endfor %}
+      </select></label>{% endif %}
+      {{ inline_help("DOCX 或 UTF-8 TXT。使用单词、释义两列，可选加上英文例句、例句翻译两列。TXT 的多列用 Tab 分隔。","词汇文件格式") }}
+    </section>
+    {% include 'bank/_import_progress.html' %}
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='deyan/exam-import.js',v='3') }}"></script>{% endblock %}

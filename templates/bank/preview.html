@@ -1,0 +1,54 @@
+{% extends 'studio/base.html' %}
+{% from 'portals/forms.html' import media,key_sheet with context %}
+{% from 'portals/forms.html' import csrf with context %}
+{% from 'bank/exam_material.html' import exam_material %}
+{% from 'bank/copyright.html' import copyright_status %}
+{% block title %}{{ content.title }} · 得言管理后台{% endblock %}
+{% block content %}
+<article class="studio-preview">
+  <header class="workspace-header">
+    <div><p class="context">{{ topic_name(content) if entry.category=='special' else bank_categories[entry.category] }} · 题库预览</p><h1>{{ content.title }}</h1></div>
+    <a class="button secondary" href="{{ url_for('admin.bank_index',stage=admin_stage,section=admin_section,state='withdrawn' if entry.blocked else none) }}">返回{{ pack_sections[admin_section] }}</a>
+  </header>
+  <section class="workspace-panel">
+    <div class="actions studio-preview-state"><span class="state {{ 'live' if entry.is_public }}">{{ '学习端可见' if entry.is_public else '已下架' }}</span>
+      {% if entry.is_public %}<a class="under" href="{{ url_for('bank.detail',course_id=entry.course_id,origin=url_for('bank.index',stage=admin_stage,section=admin_section)) }}">查看学习端此资料</a>{% endif %}
+      {% if is_original %}<a class="button secondary" href="{{ url_for('admin.bank_exam_original',course_id=entry.course_id) }}">预览整卷原稿</a>{% endif %}
+      {% if key_source %}<a class="button secondary" href="{{ url_for('admin.bank_answer_key',course_id=key_source) }}">维护标准答案</a>{% endif %}
+    </div>
+    {% if key_source %}<p class="sub">客观题已录 {{ content.graded_count }} / {{ objective_count }} 道。</p>{% endif %}
+    <h2>来源与许可</h2><p class="context">{{ '未核验授权' if entry.rights=='unreviewed' else bank_rights[entry.rights] }}</p>
+    {% if entry.source %}<p>{{ entry.source }}</p>{% endif %}
+    {% for f in entry.files if f.slot=='paper' or f.slot in listening_audio %}<p><a class="under" href="{{ url_for('admin.bank_file',course_id=entry.course_id,slot=f.slot) }}">{{ listening_audio.get(f.slot,'查看附件') }} · {{ f.name }}</a></p>{% endfor %}
+  </section>
+  {% if is_original %}
+  <details class="workspace-panel" id="listening-audio"{% if audio_error or request.args.get('audio')=='1' %} open{% endif %}>
+    <summary>上传或替换分节听力</summary>
+    <form class="fields" method="post" enctype="multipart/form-data" action="{{ url_for('admin.bank_listening_audio',course_id=entry.course_id) }}">
+      {{ csrf() }}
+      {% if audio_error %}<p class="notice error" role="alert">{{ audio_error }}</p>{% endif %}
+      <p class="sub">可只更新其中一节。保存后同步到整卷和听力专项，不影响已保存的答卷。</p>
+      {% if rights_review and rights_review.section_audio_evidence %}
+        <ul class="sub">{% for slot,proof in rights_review.section_audio_evidence.items() %}<li>{{ listening_audio[slot] }}授权记录 · {{ proof }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="columns">
+        <label>第一节 MP3<input type="file" name="audio1" accept=".mp3,audio/mpeg"></label>
+        <label>第二节 MP3<input type="file" name="audio2" accept=".mp3,audio/mpeg"></label>
+      </div>
+      <label>录音授权依据<input name="audio_evidence" minlength="8" maxlength="450" required value="{{ request.form.get('audio_evidence','') }}"></label>
+      <label class="check-line"><input name="rights_reviewed" type="checkbox" value="yes" required>我已核对这些录音获准公开使用。</label>
+      <div class="workspace-footer"><button type="submit" class="button">保存分节音频</button></div>
+    </form>
+  </details>
+  {% elif content.kind=='听力' and content.exam_source_id %}
+    <p><a class="under" href="{{ url_for('admin.bank_preview',course_id=content.exam_source_id,audio=1,_anchor='listening-audio') }}">到原卷管理分节听力</a></p>
+  {% endif %}
+  {% if copyright %}{{ copyright_status(copyright,rights_review,published=true) }}{% endif %}
+  {% if content.vocabulary %}<section class="workspace-panel"><h2>词汇表</h2>
+    <dl class="vocabulary-list">{% for row in content.vocabulary %}<div><dt lang="en">{{ row.word }}</dt><dd>{{ row.meanings|join('；') }}</dd></div>{% endfor %}</dl>
+  </section>{% endif %}
+  {% if content.material or content.audio_ids %}<div class="workspace-panel">{{ media(content) }}</div>{% endif %}
+  {% if content.exam_material %}<div class="workspace-panel">{{ exam_material(content.exam_material,'admin.bank_file',entry.course_id,questions=content.questions) }}</div>{% endif %}
+  {% if not content.paper_based and (content.questions or content.reference) %}<details class="workspace-panel"><summary>参考答案与解析</summary>{{ key_sheet(content) }}</details>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap journal">
+<div class="journal-head spread"><div>
+    <div class="journal-title">我的词库</div>
+    <div class="small">收集学过的词，把不熟的再练一遍。</div></div><img class="shelf-icon" src="/deci/static/assets/atlas/library.png">
+  </div>
+  <div class="shelves">
+    <button v-for="(item, index) in tabs" :key="item" :data-i="index" @click="act('tabTap', $event)" :class="'shelf ' + (tab===index?'current':'')" :aria-label="(item) + '，' + (counts[index]) + '词' + (tab===index?'，已选':'')">
+      <span class="shelf-value">{{counts[index]}}</span><span>{{item}}</span>
+    </button>
+  </div>
+  <div class="journal-card">
+    <div class="spread"><span class="journal-section">{{tabs[tab]}}</span><span class="small">{{query ? rows.length : size}} 词</span></div>
+    <div class="search-field"><div class="lens"></div><input :value="query" placeholder="搜索英文或中文" @input="act('search', $event)"><button v-if="query" @click="act('clearSearch', $event)" aria-label="清空搜索">×</button></div>
+    <div v-if="(tab===2)" class="small review-note">在两轮复习中连续答对同一个词，就能把它移出错题本。</div>
+    <button v-if="(tab &amp;&amp; size)" class="cta train" @click="act('train', $event)">{{tab===2?'复习错词':'练习收藏词'}}</button>
+    <div v-for="(item, index) in rows" :key="item.sense_id" class="journal-row">
+      <div class="row-main"><div class="word-en">{{item.en}}</div><div class="small">{{item.zh}}</div><div v-if="(tab===2)" class="small">累计错 {{item.misses}} 次 · 已巩固 {{item.streak}} / 2</div></div>
+      <button :class="'save-word ' + (item.saved?'is-saved':'')" :data-i="index" @click="act('save', $event)" :aria-label="(item.saved?'取消收藏':'收藏') + ' ' + (item.en)">{{item.saved?'★':'☆'}}</button>
+    </div>
+    <div v-if="(!rows.length)" class="journal-empty"><img src="/deci/static/assets/atlas/library.png"><div>{{query?'没有找到这个词':tab===2?'目前没有待复习的错词':tab===1?'收藏夹还是空的':'还没有学习记录'}}</div>
+      <span class="small">{{query?'试试英文拼写或中文释义。':tab===1?'点词条旁的星星，就能在这里找到它。':tab===2?'挑战中答错的词会收进这里。':'完成第一道题，词库就会收下你的第一个词。'}}</span>
+      <button class="text-action" v-if="query" @click="act('clearSearch', $event)">清空搜索</button><button class="text-action" v-else-if="(!size)" @click="act('home', $event)">去挑战 ›</button>
+    </div>
+  </div>
+</div>
+<div class="support tab-support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

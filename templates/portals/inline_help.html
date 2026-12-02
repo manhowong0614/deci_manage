@@ -1,0 +1,3 @@
+{% macro inline_help(message, label='说明') -%}
+<span class="inline-help" data-inline-help><button type="button" class="inline-help-trigger" aria-label="{{ label }}" aria-expanded="false">?</button><span class="inline-help-panel">{{ message }}</span></span>
+{%- endmacro %}

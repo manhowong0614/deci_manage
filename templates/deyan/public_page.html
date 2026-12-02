@@ -1,0 +1,40 @@
+{% extends 'deyan/base.html' %}
+{% block title %}{{ page_title }} · {{ t('得言','Deyan') }}{% endblock %}
+{% block content %}
+<div class="hp-home club-home club-subpage{% if public_page=='overview' %} club-course-overview{% endif %}">
+  <nav class="club-breadcrumb" aria-label="{{ t('当前位置','Breadcrumb') }}">
+    <a href="{{ url_for('deyan.home') }}">{{ t('首页','Home') }}</a>
+    <span aria-hidden="true">/</span>
+    {% if public_page=='overview' %}
+    <a href="{{ url_for('deyan.courses') }}">{{ t('课程空间','Courses') }}</a><span aria-hidden="true">/</span>
+    {% endif %}
+    <span aria-current="page">{{ page_title }}</span>
+  </nav>
+  <header class="club-page-heading">
+    <h1>{% if public_page=='overview' %}<span class="course-title-mask"><span data-course-title>{{ page_title }}</span></span>{% else %}{{ page_title }}{% endif %}</h1>
+  </header>
+  {% if public_page=='courses' %}
+    {% include 'deyan/_course_cards.html' %}
+  {% elif public_page=='experience' %}
+    {% include 'deyan/_experience.html' %}
+  {% elif public_page=='help' %}
+    {% include 'deyan/_faq.html' %}
+  {% else %}
+    <section class="club-courses" aria-labelledby="course-options">
+      <div class="club-section-head"><h2 id="course-options">{{ t('今天想怎么练？','How would you like to practice?') }}</h2></div>
+      <div class="hp-exam-entries club-course-grid">
+        {% set options=[('specials',t('练一个题型','Practice by topic')),('papers',t('做一份试卷','Try a full exam paper'))] %}
+        {% for section,label in (options|reverse if course_mode=='papers' else options) %}
+        <a class="club-course"{% if course_mode==section %} data-chosen-practice{% endif %} href="{{ url_for('bank.index', section=section, stage=course_stage) if learner else url_for('deyan.login', section='courses/'+course_stage+'/'+section) }}">
+          <span class="club-course-name">{{ label }}</span>
+          <div class="club-course-bottom"><b>{{ t('打开练习','Open practice') if learner else t('登录后练习','Log in to practice') }}</b></div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+  {% if public_page=='experience' %}<script src="{{ url_for('static', filename='deyan/home-demos.js',v='2') }}" defer></script>{% endif %}
+{% endblock %}

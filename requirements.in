@@ -1,0 +1,11 @@
+﻿Flask>=3.1.2,<3.2
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy>=2.0.40,<2.1
+PyMySQL[rsa]>=1.1.1,<2
+cryptography>=46,<47
+python-dotenv>=1.1,<2
+qrcode==8.2
+Pillow>=12.3,<13
+pypdf>=7.2,<8
+waitress>=3.0,<4
+gunicorn>=23,<24; sys_platform != "win32"

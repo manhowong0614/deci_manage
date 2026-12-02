@@ -1,0 +1,359 @@
+[
+  {
+    "key": "junior-7-timetable",
+    "content": {
+      "title": "七年级 · 读懂社团时间表",
+      "track": "初中英语",
+      "kind": "阅读",
+      "intro": "从两天的安排里找出合适的活动，再给同学指路。",
+      "material": "Monday: Art Club, 4:00–4:40, Room 12. Bring a pencil.\nWednesday: Art Club, 4:00–4:40, Room 12. Make a poster together.\nWednesday: Chess Club, 4:10–5:00, Room 15. New players are welcome.\n\nMia says, “I walk my little brother home every Monday. On Wednesday I am free. I want to draw with other students.”",
+      "questions": [
+        {
+          "stem": "Which meeting is right for Mia?",
+          "options": [
+            "Art Club on Monday.",
+            "Art Club on Wednesday.",
+            "Chess Club on Wednesday."
+          ],
+          "answer": 1,
+          "explanation": "Mia 周一要送弟弟回家，周三有空；draw 与美术社做海报的活动相符。"
+        },
+        {
+          "stem": "Ben has never played chess. Where can he try it?",
+          "options": [
+            "Room 12 at 4:00 on Monday.",
+            "Room 12 at 4:00 on Wednesday.",
+            "Room 15 at 4:10 on Wednesday."
+          ],
+          "answer": 2,
+          "explanation": "国际象棋社欢迎新手，活动在周三 4:10 的 15 号教室开始。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-7-notice",
+    "content": {
+      "title": "七年级 · 听清读书会通知",
+      "track": "初中英语",
+      "kind": "听力",
+      "intro": "听一则校园广播，记录要去的教室和活动时间。",
+      "material": "先听一遍，记下时间和地点。再听一遍，核对数字。",
+      "questions": [
+        {
+          "stem": "Which room should the students go to?",
+          "options": [
+            "Room 205.",
+            "Room 250.",
+            "Room 215."
+          ],
+          "answer": 0,
+          "explanation": "Room Two Oh Five 是 205 室。"
+        },
+        {
+          "stem": "What time will the meeting start?",
+          "options": [
+            "At 4:15.",
+            "At 4:30.",
+            "At 5:30."
+          ],
+          "answer": 1,
+          "explanation": "four thirty in the afternoon 表示下午四点半。"
+        }
+      ],
+      "reference": "听力原文节选\nThe meeting will start at four thirty in the afternoon in Room Two Oh Five.",
+      "audio_ids": [
+        25
+      ]
+    }
+  },
+  {
+    "key": "junior-7-borrow",
+    "content": {
+      "title": "七年级 · 谁借给谁",
+      "track": "初中英语",
+      "kind": "词汇",
+      "intro": "在失物招领台的对话里区分 borrow、lend 和 return。",
+      "material": "Lily: I left my ruler at home. Could I ___ (1) yours for art class?\nDan: Of course. I can ___ (2) it to you until lunch.\nLily: Thank you. I'll bring it back before noon.",
+      "questions": [
+        {
+          "stem": "Choose the word for gap (1).",
+          "options": [
+            "lend",
+            "borrow",
+            "keep"
+          ],
+          "answer": 1,
+          "explanation": "Lily 想从 Dan 那里借入尺子，用 borrow。"
+        },
+        {
+          "stem": "Choose the word for gap (2).",
+          "options": [
+            "return",
+            "borrow",
+            "lend"
+          ],
+          "answer": 2,
+          "explanation": "Dan 把尺子借出，lend it to you 表示把它借给你。"
+        },
+        {
+          "stem": "What will Lily do before noon?",
+          "options": [
+            "Buy Dan a ruler.",
+            "Give the ruler back.",
+            "Leave the ruler at home."
+          ],
+          "answer": 1,
+          "explanation": "bring it back 和 return it 都可以表示归还。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-7-invite",
+    "content": {
+      "title": "七年级 · 邀请同桌来换书",
+      "track": "初中英语",
+      "kind": "写作",
+      "intro": "用三四句英文告诉同桌何时来、在哪里见、带什么。",
+      "material": "周五下午四点，班级将在学校图书馆举办换书活动。请用英语给同桌 Sam 写一张便条，邀请他参加，并提醒他带一本喜欢的书。",
+      "questions": [],
+      "reference": "Hi Sam,\nWould you like to come to our book swap? Let's meet at the school library at four on Friday afternoon. Please bring a book you like. See you there!\nLin\n\n自查时圈出时间、地点和要带的物品，再读一遍邀请句。",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-8-rain",
+    "content": {
+      "title": "八年级 · 雨天怎样改计划",
+      "track": "初中英语",
+      "kind": "阅读",
+      "intro": "结合前后两则消息判断哪些安排有变化。",
+      "material": "Friday, 3 p.m. — Meet at the front gate at nine tomorrow. We will walk to Willow Park to sketch trees.\n\nFriday, 7 p.m. — Heavy rain is on the way. We will still meet at nine, but please go straight to the art room. Ms Sun will bring tree photos. You only need your sketchbook.",
+      "questions": [
+        {
+          "stem": "What stays the same?",
+          "options": [
+            "The meeting time.",
+            "The meeting place.",
+            "The things they will draw from."
+          ],
+          "answer": 0,
+          "explanation": "第二则消息仍然说 meet at nine，地点和写生对象的来源都有调整。"
+        },
+        {
+          "stem": "What should a student do on Saturday morning?",
+          "options": [
+            "Wait at the front gate with a photo.",
+            "Go to the park with Ms Sun.",
+            "Take a sketchbook to the art room."
+          ],
+          "answer": 2,
+          "explanation": "最新消息要求直接去美术教室，只需要带写生本。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-8-story",
+    "content": {
+      "title": "八年级 · 讲清停电时发生的事",
+      "track": "初中英语",
+      "kind": "语法",
+      "intro": "通过时间线选择一般过去时或过去进行时。",
+      "material": "At 7:15 yesterday evening, I was reading a story to my sister. At 7:20 the lights suddenly went out. Dad found a torch, and we finished the story together.",
+      "questions": [
+        {
+          "stem": "I ___ to my sister when the lights went out.",
+          "options": [
+            "read tomorrow",
+            "was reading",
+            "have read"
+          ],
+          "answer": 1,
+          "explanation": "停电发生时，朗读正在进行，用 was reading。"
+        },
+        {
+          "stem": "After the lights went out, Dad ___ a torch.",
+          "options": [
+            "finds",
+            "is finding",
+            "found"
+          ],
+          "answer": 2,
+          "explanation": "Dad 找到手电筒是过去发生并完成的动作，find 的过去式是 found。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-8-team",
+    "content": {
+      "title": "八年级 · 球队缺少一名队员",
+      "track": "初中英语",
+      "kind": "完形填空",
+      "intro": "从人物行动推断两个空缺的词义。",
+      "material": "Our team needed one more runner. Mei wanted to join, but she spoke so quietly that nobody heard her. I asked everyone to ___ (1) for a moment. Mei tried again. This time we heard her clearly. On race day she dropped her cap, but she kept ___ (2) until she crossed the line.",
+      "questions": [
+        {
+          "stem": "What fits gap (1)?",
+          "options": [
+            "listen",
+            "leave",
+            "laugh"
+          ],
+          "answer": 0,
+          "explanation": "问题在于大家没听见 Mei，请大家听一会儿才能让她表达。"
+        },
+        {
+          "stem": "What fits gap (2)?",
+          "options": [
+            "waiting",
+            "running",
+            "talking"
+          ],
+          "answer": 1,
+          "explanation": "她掉了帽子却继续前进，直到越过终点；keep running 符合上下文。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-8-reply",
+    "content": {
+      "title": "八年级 · 回复缺课的朋友",
+      "track": "初中英语",
+      "kind": "写作",
+      "intro": "给朋友写一封短信，把错过的内容和补学安排讲清楚。",
+      "material": "Alex 今天生病缺课。请用英语回一封短信，告诉他英语课上做了什么，提出一个你能帮忙的具体时间或办法，并表达关心。",
+      "questions": [],
+      "reference": "Hi Alex,\nI'm sorry you're ill. In English class we listened to a weather report and wrote down the changes in the weekend forecast. I took some notes. I can send them to you after dinner and explain the tricky words. Hope you feel better soon!\nWei\n\n检查你的回信是否既回答了课堂内容，也提出了可实行的帮助。",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-9-survey",
+    "content": {
+      "title": "九年级 · 问卷结果能说明什么",
+      "track": "初中英语",
+      "kind": "阅读",
+      "intro": "读一则校园报道，用调查对象和人数检验结论。",
+      "material": "The school library used to close at five. In March it stayed open until six on Tuesdays. On the last Tuesday, the librarian asked the 24 students in the room why they had stayed. Eighteen wanted a quiet place to read. Six were waiting for a bus. The librarian plans to ask students who leave at five what they think, too.",
+      "questions": [
+        {
+          "stem": "Which statement is supported by the survey?",
+          "options": [
+            "Every student wants longer library hours.",
+            "Most of the 24 students wanted a quiet place.",
+            "Only six students used the library in March."
+          ],
+          "answer": 1,
+          "explanation": "18 人占受访 24 人的大多数，不能据此代替全校学生的意见。"
+        },
+        {
+          "stem": "Why will the librarian talk to students who leave at five?",
+          "options": [
+            "To hear from a group missing from the first survey.",
+            "To ask them to drive a bus.",
+            "To tell them the library will close."
+          ],
+          "answer": 0,
+          "explanation": "第一轮只采访了当时仍在图书馆的学生，还缺少早走者的看法。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-9-signs",
+    "content": {
+      "title": "九年级 · 把两条线索连成一句",
+      "track": "初中英语",
+      "kind": "语法",
+      "intro": "用关系词和连接词说明校园标识的位置与作用。",
+      "material": "Our class made new signs for visitors. One sign points to the hall. It hangs beside the stairs. We also drew a map because the building has two similar doors.",
+      "questions": [
+        {
+          "stem": "The sign ___ points to the hall hangs beside the stairs.",
+          "options": [
+            "where",
+            "who",
+            "which"
+          ],
+          "answer": 2,
+          "explanation": "先行词是物 sign，关系词在从句中作 points 的主语，可用 which。"
+        },
+        {
+          "stem": "We drew a map ___ visitors could find the right door easily.",
+          "options": [
+            "although",
+            "so that",
+            "unless"
+          ],
+          "answer": 1,
+          "explanation": "后半句说明画地图的目的，so that 表示“以便”。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-9-repair",
+    "content": {
+      "title": "九年级 · 一次修理带来的改变",
+      "track": "初中英语",
+      "kind": "完形填空",
+      "intro": "沿着人物从放弃到尝试的过程补全短文。",
+      "material": "When my desk lamp stopped working, I planned to throw it away. My neighbour offered to look at it first. She found a loose wire and showed me how to fix it safely. The lamp worked again. I used to think repairing things was ___ (1) for me. Now, before replacing anything, I ask whether I can ___ (2) it.",
+      "questions": [
+        {
+          "stem": "Which word fits gap (1)?",
+          "options": [
+            "easy",
+            "impossible",
+            "usual"
+          ],
+          "answer": 1,
+          "explanation": "主人公起初准备扔掉台灯，结尾的态度转变说明过去觉得修理难以做到。"
+        },
+        {
+          "stem": "Which word fits gap (2)?",
+          "options": [
+            "mend",
+            "hide",
+            "sell"
+          ],
+          "answer": 0,
+          "explanation": "松动的电线被修好后，主人公会先考虑能否修理，mend 与 repair 对应。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "junior-9-proposal",
+    "content": {
+      "title": "九年级 · 给学生会提一条建议",
+      "track": "初中英语",
+      "kind": "写作",
+      "intro": "用现象、建议和理由组织一封短邮件。",
+      "material": "不少同学发现午餐后有剩饭。请用英语给学生会写一封邮件，描述一个观察到的现象，提出一项班级可以试行的做法，并解释怎样知道它是否有效。",
+      "questions": [],
+      "reference": "Dear Student Council,\nI often see rice left on trays after lunch. Could we try offering two sizes of rice at the counter for one week? Students who are still hungry could ask for more. Our class could count the trays with leftover rice before and after the trial. That would help us decide whether to keep the idea.\nYours,\nLan\n\n检查建议是否可执行，以及衡量效果的方法是否对应开头的问题。",
+      "audio_ids": []
+    }
+  }
+]

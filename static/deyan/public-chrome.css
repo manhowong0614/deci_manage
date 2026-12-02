@@ -1,0 +1,65 @@
+.public-tools {display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex:none;min-width:0}
+.public-tools .public-help {margin:0}
+.public-tools>.btn {font-size:12px;min-height:34px;padding:6px 11px;white-space:nowrap}
+.public-popover {position:relative;color:var(--text)}
+.public-popover>summary,.public-support {display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 9px;
+  border-radius:999px;color:var(--muted);font-size:13px;white-space:nowrap;cursor:pointer;list-style:none}
+.public-popover>summary::-webkit-details-marker {display:none}
+.public-popover>summary>svg,.public-support svg {width:16px;height:16px;flex:none}
+.public-popover[open]>summary,.public-popover>summary:hover,.public-support:hover {background:var(--card);color:var(--text);box-shadow:0 1px 4px #17201a10;text-decoration:none}
+.public-popover-panel {position:absolute;inset:calc(100% + 8px) 0 auto auto;z-index:3;min-width:193px;margin:0;padding:7px;
+  border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--text);box-shadow:0 7px 18px #17201a14;text-align:start}
+.support-dialog {position:fixed;inset:0;width:min(292px,calc(100% - 26px));max-width:none;max-height:calc(100dvh - 26px);padding:0;margin:auto;
+  overflow:auto;border:1px solid var(--line);border-radius:17px;background:var(--card);color:var(--text);box-shadow:0 16px 52px #14241b40}
+.support-dialog::backdrop {background:#10221873}
+.support-dialog-body {padding:12px 14px 14px}
+.support-dialog header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.support-dialog h2 {margin:0;font-size:16px;font-weight:650}
+.support-dialog header button {display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}
+.support-dialog header button:hover {background:var(--brand-soft);color:var(--brand)}
+.support-dialog img {display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 110px);margin:0 auto;object-fit:contain;border-radius:9px;background:#fff}
+.language-options {display:grid;gap:2px}
+.language-heading {margin:4px 7px 5px;color:var(--muted);font-size:12px}
+.language-options>button {display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:34px;padding:3px 7px;
+  border:0;border-radius:6px;background:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;font-size:13px}
+.language-options>button:hover {background:var(--brand-soft)}
+.language-options>button[aria-current] span {color:var(--brand)}
+.auth-layout .language-options>button {background:none;color:var(--text);min-height:34px}
+.auth-layout .language-options>button:hover {background:var(--brand-soft);color:var(--text)}
+[data-study-appearance=dark] .public-language>summary,
+[data-study-appearance=dark] .language-heading,
+[data-study-appearance=dark] .public-language .language-options>button {color:#fff}
+[data-study-appearance=dark] .auth-layout .language-options>button {color:#fff}
+.account-side .auth-head {display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.public-shell:has(#deyan-landing) {min-height:100svh;display:flex;flex-direction:column}
+.public-shell:has(#deyan-landing) #main {flex:1;min-height:0}
+body:not(.public-shell) .deyan-public-footer,.public-shell:has(.club-course-overview) .deyan-public-footer {display:none}
+.deyan-public-footer {width:min(1360px,calc(100% - 2 * clamp(16px,4vw,76px)));margin:0 auto;
+  padding:17px 0 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px 22px;
+  color:var(--muted);font-size:12px;line-height:1.5}
+.footer-brand,.footer-details,.footer-metrics {display:flex;align-items:center;flex-wrap:wrap;gap:6px 11px}
+.footer-brand>a {display:flex;align-items:center;gap:6px;color:var(--text);white-space:nowrap}
+.footer-brand .deyan-symbol {width:17px;height:17px}
+.footer-brand>span {font-size:12px}
+.footer-details {justify-content:flex-end;gap:7px 13px}
+.footer-motto,.footer-metrics>span {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--muted)}
+.footer-metrics>span {padding:2px 6px;border-radius:999px;background:color-mix(in srgb,var(--line) 45%,transparent);font-size:11px}
+.footer-motto .study-icon,.footer-metrics .study-icon {width:12px;height:12px;color:var(--brand)}
+.footer-admin:hover {color:var(--brand)}
+.footer-metrics {gap:4px}
+.footer-admin {font-size:11px;color:var(--muted);white-space:nowrap;text-underline-offset:3px}
+[lang=en] .landing-hero h1 {font-size:clamp(34px,2.9vw,52px)}
+@media(max-width:1080px) {.deyan-public-footer,.footer-details {flex-wrap:wrap;justify-content:flex-start}}
+@media(max-width:640px) {
+  .public-tools {gap:3px}
+  .public-tools>.btn {padding:4px 7px;font-size:11px;min-height:29px}
+  .public-tools .public-help,.public-popover>summary,.public-support {min-height:30px;min-width:25px;padding:4px;font-size:11px}
+  .public-tools .public-help svg,.public-popover>summary>svg,.public-support svg {display:block;width:14px;height:14px}
+  .public-tools .public-help span,.public-tools .public-support span {display:none}
+  .public-tools .public-popover-panel {position:fixed;inset:43px 14px auto auto}
+  .footer-motto {white-space:normal}
+  .deyan-public-footer {gap:8px;padding:13px 0 16px}
+  .footer-brand {gap:4px 8px}
+  [lang=en] .landing-hero h1 {font-size:clamp(25px,6.5vw,35px)}
+}

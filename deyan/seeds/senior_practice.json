@@ -1,0 +1,243 @@
+[
+  {
+    "key": "senior-interview",
+    "content": {
+      "track": "高中英语",
+      "title": "七选五：让采访对象讲出故事",
+      "kind": "段落匹配",
+      "intro": "从七个选项中选出五句补全短文。每项最多用一次，留意前后句的指代与逻辑关系。",
+      "material": "Before interviewing a neighbour for our school magazine, I wrote down twelve questions. My editor crossed out the first one: “Was the old station busy?” (1) ____ I changed it to “What do you remember about a Monday morning there?”\n\nI planned to record the conversation on my phone. (2) ____ Only after my neighbour nodded did I press the red button.\n\nHalfway through, she mentioned a little brass bell. My next question was about train tickets. (3) ____ I asked what the bell had sounded like. That was how I learned about the porter who rang it for lost children.\n\nBack at my desk, I could not make out the porter’s surname on the recording. (4) ____ My neighbour spelled it out for me over the phone.\n\nWhen the article was printed, I took her a copy. (5) ____ The following week she introduced me to another former station worker who had read it.",
+      "questions": [
+        {
+          "stem": "第 1 空",
+          "options": [
+            "Ask for permission before you start.",
+            "Instead of guessing, I checked the name with her.",
+            "A yes-or-no question might bring the story to an early stop.",
+            "Giving her the finished story kept our conversation going.",
+            "Still, the bell seemed worth a short detour.",
+            "My neighbour had never been inside the station.",
+            "The editor wanted all the interviews to sound identical."
+          ],
+          "answer": 2,
+          "explanation": "原问题可用 yes 或 no 回答；改成询问具体回忆，是为了引出叙述。"
+        },
+        {
+          "stem": "第 2 空",
+          "options": [
+            "Ask for permission before you start.",
+            "Instead of guessing, I checked the name with her.",
+            "A yes-or-no question might bring the story to an early stop.",
+            "Giving her the finished story kept our conversation going.",
+            "Still, the bell seemed worth a short detour.",
+            "My neighbour had never been inside the station.",
+            "The editor wanted all the interviews to sound identical."
+          ],
+          "answer": 0,
+          "explanation": "nodded 和随后才按录音键说明先征求了同意。"
+        },
+        {
+          "stem": "第 3 空",
+          "options": [
+            "Ask for permission before you start.",
+            "Instead of guessing, I checked the name with her.",
+            "A yes-or-no question might bring the story to an early stop.",
+            "Giving her the finished story kept our conversation going.",
+            "Still, the bell seemed worth a short detour.",
+            "My neighbour had never been inside the station.",
+            "The editor wanted all the interviews to sound identical."
+          ],
+          "answer": 4,
+          "explanation": "下一问原本关于车票，实际却追问铃声，detour 指暂时离开提纲。"
+        },
+        {
+          "stem": "第 4 空",
+          "options": [
+            "Ask for permission before you start.",
+            "Instead of guessing, I checked the name with her.",
+            "A yes-or-no question might bring the story to an early stop.",
+            "Giving her the finished story kept our conversation going.",
+            "Still, the bell seemed worth a short detour.",
+            "My neighbour had never been inside the station.",
+            "The editor wanted all the interviews to sound identical."
+          ],
+          "answer": 1,
+          "explanation": "录音里听不清姓氏，下一句电话拼写回应了 checked。"
+        },
+        {
+          "stem": "第 5 空",
+          "options": [
+            "Ask for permission before you start.",
+            "Instead of guessing, I checked the name with her.",
+            "A yes-or-no question might bring the story to an early stop.",
+            "Giving her the finished story kept our conversation going.",
+            "Still, the bell seemed worth a short detour.",
+            "My neighbour had never been inside the station.",
+            "The editor wanted all the interviews to sound identical."
+          ],
+          "answer": 3,
+          "explanation": "送上成稿后又获介绍新受访者，说明联系在采访后得以延续。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "senior-map",
+    "content": {
+      "track": "高中英语",
+      "title": "七选五：给第一次来学校的人画地图",
+      "kind": "段落匹配",
+      "intro": "从七个选项中选出五句补全短文。每项最多用一次，留意前后句的指代与逻辑关系。",
+      "material": "Our visitors kept getting lost between the school gate and the theatre. A club member suggested copying the architect’s plan. (1) ____ A visitor needed one clear route, not every water pipe in the building.\n\nWe walked the route ourselves, stopping wherever we had to make a choice. (2) ____ For example, we drew the clock above the stairs where people needed to turn left.\n\nThe first draft used a green line for the route and a red one for a closed passage. On a black-and-white printer, the two lines looked the same. (3) ____ Now even a photocopy showed which passage to avoid.\n\nTo test the map, we handed it to a new student. We wanted to point when he hesitated. (4) ____ Watching silently showed us that our arrow beside the lift was misleading.\n\nAfter moving the arrow, we tested the map again. This time the student reached the theatre alone. (5) ____ We put the date on the map so that next year’s club would know when to check it.",
+      "questions": [
+        {
+          "stem": "第 1 空",
+          "options": [
+            "We replaced one of them with a dotted line.",
+            "But that drawing contained far more detail than our guests needed.",
+            "Instead, we let him decide without any hints.",
+            "A successful test did not mean the map would stay accurate forever.",
+            "At each such point, we looked for something easy to recognise.",
+            "We removed every landmark to make room for a longer route.",
+            "Neither route could be shown on paper."
+          ],
+          "answer": 1,
+          "explanation": "后句的水管举例说明建筑图细节过多。"
+        },
+        {
+          "stem": "第 2 空",
+          "options": [
+            "We replaced one of them with a dotted line.",
+            "But that drawing contained far more detail than our guests needed.",
+            "Instead, we let him decide without any hints.",
+            "A successful test did not mean the map would stay accurate forever.",
+            "At each such point, we looked for something easy to recognise.",
+            "We removed every landmark to make room for a longer route.",
+            "Neither route could be shown on paper."
+          ],
+          "answer": 4,
+          "explanation": "each such point 指需要选择方向的位置；楼梯上的钟是地标。"
+        },
+        {
+          "stem": "第 3 空",
+          "options": [
+            "We replaced one of them with a dotted line.",
+            "But that drawing contained far more detail than our guests needed.",
+            "Instead, we let him decide without any hints.",
+            "A successful test did not mean the map would stay accurate forever.",
+            "At each such point, we looked for something easy to recognise.",
+            "We removed every landmark to make room for a longer route.",
+            "Neither route could be shown on paper."
+          ],
+          "answer": 0,
+          "explanation": "one of them 指红绿两条线中的一条，虚线在黑白复印件上仍可辨认。"
+        },
+        {
+          "stem": "第 4 空",
+          "options": [
+            "We replaced one of them with a dotted line.",
+            "But that drawing contained far more detail than our guests needed.",
+            "Instead, we let him decide without any hints.",
+            "A successful test did not mean the map would stay accurate forever.",
+            "At each such point, we looked for something easy to recognise.",
+            "We removed every landmark to make room for a longer route.",
+            "Neither route could be shown on paper."
+          ],
+          "answer": 2,
+          "explanation": "Instead 与想要指路形成转折；silently 表明测试时没有提示。"
+        },
+        {
+          "stem": "第 5 空",
+          "options": [
+            "We replaced one of them with a dotted line.",
+            "But that drawing contained far more detail than our guests needed.",
+            "Instead, we let him decide without any hints.",
+            "A successful test did not mean the map would stay accurate forever.",
+            "At each such point, we looked for something easy to recognise.",
+            "We removed every landmark to make room for a longer route.",
+            "Neither route could be shown on paper."
+          ],
+          "answer": 3,
+          "explanation": "即便测试成功，地图将来仍可能过时，因此标注核查日期。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "senior-quiet-hour",
+    "content": {
+      "track": "高中英语",
+      "title": "阅读理解：十分钟的安静时段",
+      "kind": "阅读",
+      "intro": "从借用记录、访谈和试行结果中区分事实与推断。",
+      "material": "At West Road School, the music room was almost empty at lunchtime. The music teacher thought students wanted newer instruments. Before spending the budget, Mei counted visitors for a week. Six students came to the door, looked through the window and walked away. She caught up with two of them. Both could play a little, but neither wanted an audience while learning a difficult passage.\n\nMei suggested reserving the first ten minutes of lunch for individual practice behind a closed door. The teacher agreed to a two-week trial. Every slot was taken, although the instruments had not changed. One regular player complained that the band now had less time together. The teacher kept the slots on three days and gave the other two lunches back to the band.",
+      "questions": [
+        {
+          "stem": "Why did Mei speak to the students near the door?",
+          "options": [
+            "To invite them to a concert.",
+            "To find out why they left without playing.",
+            "To choose a new instrument for them.",
+            "To ask them to practise with the band."
+          ],
+          "answer": 1,
+          "explanation": "计数只能记录离开这一行为；访谈让她得知两人在练难句时不想被旁听。"
+        },
+        {
+          "stem": "Which detail most directly supports Mei’s explanation?",
+          "options": [
+            "The band had a regular player.",
+            "The music teacher controlled the budget.",
+            "All the private slots were booked with the same instruments.",
+            "The music room had a window."
+          ],
+          "answer": 2,
+          "explanation": "乐器未变，只调整了练习环境，独练时段就被约满，支持她对原因的判断。"
+        },
+        {
+          "stem": "What was the purpose of the final timetable?",
+          "options": [
+            "To balance private practice and group rehearsal.",
+            "To make the trial longer for all students.",
+            "To give the band exclusive use of the room.",
+            "To divide the budget between two clubs."
+          ],
+          "answer": 0,
+          "explanation": "每周三天保留独练、两天还给乐队，兼顾了两种需求。"
+        }
+      ],
+      "reference": "",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "senior-repair-invite",
+    "content": {
+      "track": "高中英语",
+      "title": "应用文：邀请交换生参加修补活动",
+      "kind": "写作",
+      "intro": "练习用邮件交代活动时间、参与方式和对方能做的贡献。",
+      "material": "你是学校修补社成员李华。请给交换生 Alex 写一封约 80 词的英文邮件，邀请他参加周五午休在美术教室举办的旧衣修补活动。他擅长画画，尚未学过缝纫。说明可以带什么、谁会提供帮助，并邀请他发挥自己的特长。",
+      "questions": [],
+      "reference": "Dear Alex,\nWould you like to join our clothes repair session in the art room this Friday lunchtime? Bring a shirt with a small tear if you have one. We will provide needles and thread, and our club leader can show you a simple stitch. I remember the birds you drew for our class poster. Perhaps you could sketch a bird for a patch and help us turn a tear into part of the design. Let me know if you can come!\nYours,\nLi Hua",
+      "audio_ids": []
+    }
+  },
+  {
+    "key": "senior-missing-label",
+    "content": {
+      "track": "高中英语",
+      "title": "读后续写：展品上少了一张标签",
+      "kind": "写作",
+      "intro": "根据物件线索续写两段，让人物的行动和情绪自然衔接。",
+      "material": "Ten minutes before the school exhibition opened, Nina noticed a blank space under the smallest photograph. It showed a pair of muddy boots beside a clean hospital bed. Her grandfather had lent her the photograph on one condition: she must tell visitors whose boots they were. The printed label was missing. Nina searched her folder twice. Across the hall, the first visitors were taking off their coats. Her grandfather waited by the door, holding the pencil he always carried.\n\n续写两段，共约 150 词，分别以这两句话开头：\n1. Nina reached for a blank card.\n2. When the first visitor stopped, her grandfather stepped closer.",
+      "questions": [],
+      "reference": "Nina reached for a blank card. The printed words had sounded so neat that she had tried to learn them by heart. Now she could remember only the boots. She walked over to her grandfather. “Tell me again,” she said. He handed her his pencil. The boots, he explained, belonged to a farmer who had carried him through a flooded lane to the hospital. Nina wrote down his words and pinned the card beneath the photograph.\n\nWhen the first visitor stopped, her grandfather stepped closer. The visitor read the card slowly and asked whether the farmer had ever got his boots back. Her grandfather smiled. “The next morning,” he said, “cleaner than he had ever seen them.” Nina made room for him beside the picture. Soon he was answering a second question, and she slipped the pencil back into his pocket.",
+      "audio_ids": []
+    }
+  }
+]
