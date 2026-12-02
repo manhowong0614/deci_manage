@@ -1,0 +1,63 @@
+{% extends 'library/base.html' %}
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% block head %}{{ super() }}{% include 'library/_course_chrome_asset.html' %}{% include 'vocabulary/_style.html' %}{% endblock %}
+{% block title %}{{ title }} · {{ t('书写训练','Writing practice') }} · 得言{% endblock %}
+{% block content %}
+{{ course_topbar(title,training_back,t('返回词汇训练','Back to vocabulary practice')) }}
+<section class="vocab-writing" data-vocab-writing data-csrf="{{ csrf_token }}" aria-label="{{ t('书写训练','Writing practice') }}">
+  <div class="vocab-writing-toolbar">
+    <nav class="vocab-writing-modes" aria-label="{{ t('训练模式','Practice mode') }}">
+      {% for key, label in modes %}<a href="?mode=writing&amp;exercise={{ key }}&amp;format={{ layout }}"{% if mode==key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <nav class="vocab-writing-formats" aria-label="{{ t('输入方式','Input format') }}">
+      {% for key, label in formats %}<a href="?mode=writing&amp;exercise={{ mode }}&amp;format={{ key }}"{% if layout==key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+  </div>
+  <div class="vocab-training-meter">
+    <progress data-writing="meter" max="{{ view.total or 1 }}" value="{{ view.complete }}" aria-label="{{ t('本轮进度','Round progress') }}"></progress>
+    <span data-writing="count">{{ view.complete }} / {{ view.total }}</span>
+  </div>
+  <div class="vocab-writing-stage" data-writing="stage" hidden>
+    {% if mode=='dictation' %}
+    <button type="button" class="vocab-writing-speak" data-writing="speak" aria-label="{{ t('播放听写','Play dictation') }}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm13-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12"/></svg>
+      {{ t('播放听写','Play dictation') }}
+    </button>
+    {% else %}
+    <h1 id="writing-prompt" class="vocab-writing-prompt" data-writing="prompt" lang="{{ 'en' if mode=='en-zh' else 'zh-CN' }}"></h1>
+    {% endif %}
+    <form data-writing="form" novalidate>
+      <div class="vocab-writing-parts" data-writing="parts" role="group" aria-label="{{ t('分格作答','Answer in parts') }}" hidden></div>
+      <textarea class="vocab-writing-answer" data-writing="input" aria-label="{{ t('输入答案','Enter your answer') }}" lang="{{ 'zh-CN' if mode=='en-zh' else 'en' }}" rows="1" maxlength="800" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>
+      <div class="vocab-writing-actions">
+        <button type="submit" class="button">{{ t('提交','Check') }}</button>
+        <button type="button" class="vocab-quiet" data-writing-action="reference">{{ t('查看参考','Show reference') }}</button>
+      </div>
+    </form>
+    <div class="vocab-writing-compare" data-writing="compare" hidden>
+      <div data-writing="response-line" hidden><span>{{ t('我的作答','My answer') }}</span><p data-writing="response"></p></div>
+      <div><span>{{ t('参考答案','Reference answer') }}</span><p data-writing="reference" tabindex="-1"></p></div>
+      <div class="vocab-writing-actions">
+        {% if mode!='dictation' %}<button type="button" class="button" data-writing-action="accept">{{ t('我的译法也对','My translation works') }}</button>{% endif %}
+        <button type="button" class="{{ 'button' if mode=='dictation' else 'vocab-quiet' }}" data-writing-action="again">{{ t('标为再练','Mark for another round') }}</button>
+        <button type="button" class="vocab-quiet" data-writing-action="edit">{{ t('返回修改','Back to edit') }}</button>
+      </div>
+    </div>
+  </div>
+  <div class="vocab-writing-stage vocab-writing-finish" data-writing="finish" hidden>
+    <h1 tabindex="-1" data-writing="finish-title">{{ t('本轮完成','Round complete') }}</h1>
+    <p data-writing="results"></p>
+    <button type="button" class="button" data-writing-action="restart">{{ t('再练一轮','Practise again') }}</button>
+  </div>
+  {% if not view.total %}<p class="vocab-writing-stage vocab-writing-empty">{% if layout=='word' %}{{ t('本课暂无可用词条','No usable words in this lesson') }}{% elif mode=='dictation' %}{{ t('本课暂无可听写的例句','No dictation sentences in this lesson') }}{% else %}{{ t('本课暂无可用的双语例句','No bilingual examples in this lesson') }}{% endif %}</p>{% endif %}
+  <p class="vocab-writing-feedback" role="status" data-writing="feedback"></p>
+  {% if view.total %}<div class="vocab-writing-keys" data-writing="keys" hidden>
+    <span><kbd>Enter</kbd> {{ t('提交','Check') }}</span>
+    <span data-writing="tab-hint" hidden><kbd>Tab</kbd>{% if mode!='en-zh' %}<kbd>{{ t('空格','Space') }}</kbd>{% endif %} {{ t('下一格','Next blank') }}</span>
+    {% if mode=='dictation' %}<span><kbd>Alt</kbd><kbd>↓</kbd> {{ t('重播','Replay') }}</span>{% endif %}
+  </div>{% endif %}
+  <noscript><p class="vocab-status">{{ t('书写训练需要启用 JavaScript。','Enable JavaScript to practise writing.') }}</p></noscript>
+  <script type="application/json" data-writing="data">{{ {'view':view,'mode':mode,'layout':layout,'locale':public_lang}|tojson }}</script>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='deyan/vocab-writing.js',v='1') }}"></script>{% endblock %}

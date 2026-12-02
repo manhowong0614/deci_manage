@@ -1,0 +1,63 @@
+{% from 'portals/avatar.html' import learner_avatar %}
+{% set author_id = r.learner_id %}
+{% set likes, liked = review_likes.get(author_id, (0, false)) %}
+{% set reply_count = review_replies.get(author_id, 0) %}
+{% set show_thread = thread_page is not none and review_thread==author_id %}
+{% set comment_id = 'comment-'~author_id %}
+{% set location_args = dict(origin=origin, tag=selected_review_tag or none, reviews=reviews.page if reviews.page>1 else none) %}
+<article class="review-entry" id="{{ comment_id }}">
+  {{ learner_avatar(r.author,'review-avatar') }}
+  <div class="engagement-entry-content">
+    <div class="engagement-entry-heading">
+      <strong data-learner-name="{{ author_id }}">{{ r.author.nickname }}</strong>
+      <span class="review-stars" role="img" aria-label="{{ r.stars }} 星">{{ '★'*r.stars }}<span>{{ '★'*(5-r.stars) }}</span></span>
+    </div>
+    <p>{{ r.text }}</p>
+    {% if r.tag %}<div class="review-entry-tags">{% for tag in r.tag.split('|') %}<small class="review-entry-tag">{{ tag }}</small>{% endfor %}</div>{% endif %}
+    <div class="review-actions">
+      <a href="{{ url_for('bank.detail',course_id=entry.course_id,thread=none if show_thread else author_id,_anchor=comment_id,**location_args) }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4v12h4l4 4v-4h8zM8 9h8m-8 3h5"/></svg>
+        {{ '收起回复' if show_thread else '回复' }}{% if reply_count %} <span>{{ reply_count }}</span>{% endif %}
+      </a>
+      {% if author_id==learner.id %}
+      <form method="post" action="{{ url_for('bank.remove_review',course_id=entry.course_id,author_id=author_id,**location_args) }}" data-remove-review>
+        {{ csrf() }}<button class="review-delete" type="submit">删除评论</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="review-meta">
+    {% set timestamp = comment_time(r.updated_at) %}
+    <time datetime="{{ timestamp.isoformat(timespec='seconds') }}">{{ timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</time>
+    <form method="post" action="{{ url_for('bank.review_like',course_id=entry.course_id,author_id=author_id,thread=review_thread,**location_args) }}" data-review-like>
+      {{ csrf() }}<input type="hidden" name="liked" value="{{ '0' if liked else '1' }}">
+      <button type="submit" aria-pressed="{{ 'true' if liked else 'false' }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H4V10zm0 9h10a2 2 0 0 0 2-1.6l1.2-5A2 2 0 0 0 18.2 10H14l1-4a2 2 0 0 0-3.4-1.8L7 10"/></svg>
+        <span data-like-label>{{ '已点赞' if liked else '点赞' }}</span><span data-like-count>{{ likes }}</span>
+      </button>
+    </form>
+    <p class="review-like-status" role="status" data-like-status></p>
+  </div>
+    {% if show_thread %}
+    <div class="review-thread" aria-label="给{{ r.author.nickname }}的回复" data-paged-list="review-thread-{{ author_id }}">
+      <form class="engagement-form" method="post" action="{{ url_for('bank.review_reply',course_id=entry.course_id,author_id=author_id,**location_args) }}">
+        {{ csrf() }}
+        <label class="engagement-text-label" for="reply-{{ author_id }}">回复 <span data-learner-name="{{ author_id }}">{{ r.author.nickname }}</span></label>
+        <textarea id="reply-{{ author_id }}" name="text" rows="2" maxlength="800" required data-character-input placeholder="写下你的回复…"></textarea>
+        <div class="engagement-form-foot"><output data-character-count for="reply-{{ author_id }}" aria-live="off">0 / 800</output><button class="button">发送回复</button></div>
+      </form>
+      <div data-page-items>{% for reply in thread_page.items %}
+      <div class="review-reply" id="reply-record-{{ reply.id }}">
+        {{ learner_avatar(reply.author,'review-avatar') }}
+        <div class="engagement-entry-content">
+          {% set reply_time = comment_time(reply.created_at) %}
+          <div class="engagement-entry-heading"><strong data-learner-name="{{ reply.learner_id }}">{{ reply.author.nickname }}</strong><time datetime="{{ reply_time.isoformat(timespec='seconds') }}">{{ reply_time.strftime('%Y-%m-%d %H:%M:%S') }}</time></div>
+          <p>{{ reply.text }}</p>
+          {% if reply.learner_id==learner.id %}<form method="post" action="{{ url_for('bank.remove_review_reply',course_id=entry.course_id,author_id=author_id,reply_id=reply.id,**location_args) }}">{{ csrf() }}<button class="text-button">撤回回复</button></form>{% endif %}
+        </div>
+      </div>
+      {% endfor %}</div>
+      {{ pager(thread_page,'replies','回复分页',comment_id) }}
+    </div>
+    {% endif %}
+</article>

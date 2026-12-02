@@ -1,0 +1,9 @@
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% macro collection_topbar(section, stage, scope_section='papers') %}
+  {% call course_topbar(ui('我的题库' if section=='bank' else '我的答卷'),catalog_header=true) %}
+    <div class="collection-top-actions">
+      <a class="collection-related" href="{{ url_for('library.my_sheets') if section=='bank' else url_for('bank.index',section=scope_section,stage=stage,scope='mine') }}">{{ ui('我的答卷' if section=='bank' else '我的题库') }}</a>
+      {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+  {% endcall %}
+{% endmacro %}

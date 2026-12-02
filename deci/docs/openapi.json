@@ -1,0 +1,5747 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "得词学习服务",
+    "version": "3.7.0",
+    "description": "得词学习服务，含教材挑战 V2 与 MySQL 词库源接口。时间戳使用 UTC 秒，学习日使用 Asia/Shanghai。"
+  },
+  "servers": [
+    {
+      "url": "/deci/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    },
+    {
+      "webSession": []
+    }
+  ],
+  "paths": {
+    "/sessions": {
+      "post": {
+        "summary": "用客户端登录码换取服务端会话",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "access_token",
+                    "expires_at"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "link_current": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "首次绑定当前已登录的网页学习者。须携带网页会话及 X-CSRF-Token。已绑定其他账号返回 409。"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "operationId": "post_sessions",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/me/stage": {
+      "put": {
+        "summary": "设置身份",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Map"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "primary",
+                      "junior",
+                      "senior"
+                    ]
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "put_me_stage",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/map": {
+      "get": {
+        "summary": "当前身份的章节、段位与星级",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Map"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_map",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds": {
+      "post": {
+        "summary": "开启挑战；review 或 flash 可指定词库来源",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chapter": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "clear",
+                      "pair",
+                      "spell",
+                      "listen",
+                      "flash",
+                      "article",
+                      "context",
+                      "order",
+                      "gauntlet",
+                      "review",
+                      "book"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "chapter",
+                      "wrong",
+                      "saved",
+                      "weak",
+                      "book",
+                      "dictionary"
+                    ]
+                  },
+                  "book_id": {
+                    "type": "string"
+                  },
+                  "unit_id": {
+                    "type": "string"
+                  },
+                  "group": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "dictionary_slug": {
+                    "type": "string"
+                  },
+                  "module_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "mode",
+                  "source"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/active": {
+      "get": {
+        "summary": "恢复正在进行的回合",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "有可恢复的回合时返回 Round；没有时返回 JSON null。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Round"
+                    },
+                    {
+                      "type": "object",
+                      "nullable": true,
+                      "enum": [
+                        null
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_rounds_active",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}": {
+      "get": {
+        "summary": "读取回合或已结算凭证",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_rounds_round_id",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/prediction": {
+      "post": {
+        "summary": "提交猜想；choice_id 传 null 表示跳过",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "choice_id": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "revision",
+                  "choice_id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_prediction",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/answers": {
+      "post": {
+        "summary": "依题型提交一种答案；字段对照正文",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "item_id": {
+                    "type": "string"
+                  },
+                  "choice_id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "ordered_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "card_ids": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "self_known": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_answers",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/hint": {
+      "post": {
+        "summary": "标记并返回可配对的两张卡",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_hint",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/settle": {
+      "post": {
+        "summary": "原子结算；已结算返回同一凭证",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reward"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_settle",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/abandon": {
+      "post": {
+        "summary": "主动结束未结算回合",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Round"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_abandon",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/discovery": {
+      "post": {
+        "summary": "结算后选择结论和证据",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "choice_id": {
+                    "type": "string"
+                  },
+                  "evidence_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "choice_id",
+                  "evidence_ids"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_rounds_round_id_discovery",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/notebook": {
+      "get": {
+        "summary": "已解开的问题及迁移题",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chapter": {
+                            "type": "string"
+                          },
+                          "explanation": {
+                            "type": "string"
+                          },
+                          "due_at": {
+                            "type": "integer"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "transfer": {
+                            "$ref": "#/components/schemas/Item"
+                          }
+                        },
+                        "required": [
+                          "chapter",
+                          "explanation",
+                          "due_at",
+                          "done"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_notebook",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/notebook/{chapter}/transfer": {
+      "post": {
+        "summary": "回答已到期的迁移题",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "correct": {
+                      "type": "boolean"
+                    },
+                    "feedback": {
+                      "type": "string"
+                    },
+                    "due_at": {
+                      "type": "integer"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "correct",
+                    "feedback",
+                    "due_at",
+                    "done"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "choice_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice_id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_notebook_chapter_transfer",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/words": {
+      "get": {
+        "summary": "查询得言正式教材词条或个人词库",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "textbook",
+                "seen",
+                "saved",
+                "wrong"
+              ],
+              "default": "textbook"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "book_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "筛选正式教材词条，仅对 filter=textbook 生效。"
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "筛选正式教材词条，仅对 filter=textbook 生效。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Word"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_words",
+        "tags": [
+          "学习记录"
+        ],
+        "description": "默认查询 deyan_vocab_entry 的启用词条，支持按册次、单元、关键字和游标分页。显式传 seen、saved 或 wrong 查询当前账号的对应学习记录。正式词表未接入时返回 503 TEXTBOOK_SOURCE_UNAVAILABLE。"
+      }
+    },
+    "/words/{sense_id}/bookmark": {
+      "put": {
+        "summary": "设置收藏状态",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sense_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Word"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "saved": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "saved"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "put_words_sense_id_bookmark",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/leaderboard/personal": {
+      "get": {
+        "summary": "本人最近七天或全部已结算记录",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7d",
+                "all"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "clear",
+                "pair",
+                "spell",
+                "listen",
+                "flash",
+                "article",
+                "context",
+                "order",
+                "gauntlet",
+                "review",
+                "book"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "round_id": {
+                            "type": "string"
+                          },
+                          "correct": {
+                            "type": "integer"
+                          },
+                          "total": {
+                            "type": "integer"
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "clear",
+                              "pair",
+                              "spell",
+                              "listen",
+                              "flash",
+                              "article",
+                              "context",
+                              "order",
+                              "gauntlet",
+                              "review",
+                              "book"
+                            ]
+                          },
+                          "settled_at": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "round_id",
+                          "correct",
+                          "total",
+                          "mode",
+                          "settled_at"
+                        ]
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next_cursor"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_leaderboard_personal",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "身份、段位和会员状态",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "enum": [
+                        "primary",
+                        "junior",
+                        "senior",
+                        null
+                      ],
+                      "nullable": true
+                    },
+                    "growth": {
+                      "$ref": "#/components/schemas/Growth"
+                    },
+                    "trial_used": {
+                      "type": "boolean"
+                    },
+                    "member_until": {
+                      "type": "integer"
+                    },
+                    "preferences": {
+                      "$ref": "#/components/schemas/Preferences"
+                    },
+                    "balance": {
+                      "type": "integer"
+                    },
+                    "book_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "server_time": {
+                      "type": "integer",
+                      "description": "服务端当前 UTC Unix 秒，与 member_until 一起判断体验权益。"
+                    },
+                    "unit_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source_book": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "title_zh": {
+                          "type": "string"
+                        },
+                        "book_slug": {
+                          "type": "string"
+                        },
+                        "word_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "本册已收录的词条数，0 表示已有册次但尚未收词。"
+                        },
+                        "category_id": {
+                          "type": "string"
+                        },
+                        "category_name": {
+                          "type": "string"
+                        },
+                        "series_name": {
+                          "type": "string"
+                        },
+                        "section_name": {
+                          "type": "string"
+                        },
+                        "leaf_name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "stage",
+                    "growth",
+                    "trial_used",
+                    "member_until",
+                    "server_time"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_me",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/me/trial": {
+      "post": {
+        "summary": "领取一次七天体验",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功；重复写入返回首次成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "member_until": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "member_until"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "post_me_trial",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/me/report": {
+      "get": {
+        "summary": "会员七日学报；区间为 [now-7d,now)，统计已结算回合",
+        "responses": {
+          "200": {
+            "description": "答对率由 correct/total 计算，total=0 时显示横线；背词仅计 rounds。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "rounds",
+                    "correct",
+                    "total",
+                    "weak_count"
+                  ],
+                  "properties": {
+                    "rounds": {
+                      "type": "integer"
+                    },
+                    "correct": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "weak_count": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ENTITLEMENT_REQUIRED"
+          }
+        },
+        "operationId": "get_me_report",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/me/preferences": {
+      "put": {
+        "summary": "保存配色、明暗和动效偏好",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preferences"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          }
+        },
+        "operationId": "put_me_preferences",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/books": {
+      "get": {
+        "summary": "列出当前学段教材及最新发布单元",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BookMeta"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_books",
+        "tags": [
+          "账号与教材"
+        ],
+        "description": "优先列出得言正式教材，然后列出得词运营已发布的其他教材；未设置学段时展示各学段，选择教材前需设置对应学段。"
+      }
+    },
+    "/me/book": {
+      "put": {
+        "summary": "选用教材或取消",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "book_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "unit_id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "dictionary_slug": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "book_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "book_id": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "unit_id": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "dictionary_slug": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "book_id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "put_me_book",
+        "tags": [
+          "账号与教材"
+        ]
+      }
+    },
+    "/admin/books/{id}/draft": {
+      "put": {
+        "summary": "整册校验后保存草稿",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer"
+                  },
+                  "edition": {
+                    "type": "string"
+                  },
+                  "grade": {
+                    "type": "string"
+                  },
+                  "volume": {
+                    "type": "string"
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "primary",
+                      "junior",
+                      "senior"
+                    ]
+                  },
+                  "units": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "words": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "zh": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "zh"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "words"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "edition",
+                  "grade",
+                  "volume",
+                  "stage",
+                  "units"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "operationId": "put_admin_books_id_draft",
+        "tags": [
+          "运营发布"
+        ]
+      }
+    },
+    "/admin/books/{id}/publish": {
+      "post": {
+        "summary": "校验并冻结新发布版本",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookMeta"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expected_revision"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "operationId": "post_admin_books_id_publish",
+        "tags": [
+          "运营发布"
+        ]
+      }
+    },
+    "/wallet": {
+      "get": {
+        "summary": "余额和流水，按时间倒序",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_wallet",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/shop": {
+      "get": {
+        "summary": "商品及拥有情况",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_shop",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/shop/{id}/redeem": {
+      "post": {
+        "summary": "按服务端价格兑换",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "owned": {
+                      "type": "boolean"
+                    },
+                    "debit": {
+                      "type": "integer"
+                    },
+                    "balance_after": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "owned",
+                    "debit",
+                    "balance_after"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "post_shop_id_redeem",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/shop/{id}/story": {
+      "get": {
+        "summary": "读取已购故事及理解题",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "passage": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Choice"
+                      }
+                    }
+                  },
+                  "required": [
+                    "passage",
+                    "question",
+                    "choices"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_shop_id_story",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/shop/{id}/answer": {
+      "post": {
+        "summary": "核验理解题并佩戴徽章",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "correct": {
+                      "type": "boolean"
+                    },
+                    "equipped": {
+                      "type": "boolean"
+                    },
+                    "feedback": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "correct",
+                    "equipped",
+                    "feedback"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "choice_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice_id"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "post_shop_id_answer",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/rules/current": {
+      "get": {
+        "summary": "读取整套已发布闯关规则",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRelease"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "operationId": "get_rules_current",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/admin/rules/{chapter}/publish": {
+      "post": {
+        "summary": "校验档位与词池，按 expected_version 乐观锁发布全量新版本",
+        "parameters": [
+          {
+            "name": "chapter",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRelease"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expected_version",
+                  "rule"
+                ],
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rule": {
+                    "$ref": "#/components/schemas/ChapterRule"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffBearer": []
+          }
+        ],
+        "operationId": "post_admin_rules_chapter_publish",
+        "tags": [
+          "运营发布"
+        ]
+      }
+    },
+    "/clinic/preview": {
+      "get": {
+        "summary": "获取当前词单及报价；词数不足时 offer 返回 null",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "offer"
+                  ],
+                  "properties": {
+                    "offer": {
+                      "type": "object",
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ClinicOffer"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_clinic_preview",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/clinic/{plan_id}/redeem": {
+      "post": {
+        "summary": "复核报价及词单后扣币并交付；已购权益可重练",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "post_clinic_plan_id_redeem",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/clinic/{plan_id}": {
+      "get": {
+        "summary": "读取已购练习，每组 3–5 道语境拼写",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "plan_id",
+                    "items"
+                  ],
+                  "properties": {
+                    "plan_id": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "item_id",
+                          "cloze",
+                          "translation"
+                        ],
+                        "properties": {
+                          "item_id": {
+                            "type": "string"
+                          },
+                          "cloze": {
+                            "type": "string"
+                          },
+                          "translation": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_clinic_plan_id",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/clinic/{plan_id}/attempts": {
+      "post": {
+        "summary": "服务端判分，返回修订建议并记录本次复测",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "correct",
+                    "total",
+                    "feedback"
+                  ],
+                  "properties": {
+                    "correct": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "feedback": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "item_id",
+                          "answer",
+                          "sentence",
+                          "translation"
+                        ],
+                        "properties": {
+                          "item_id": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": "string"
+                          },
+                          "sentence": {
+                            "type": "string"
+                          },
+                          "translation": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "业务错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "answers"
+                ],
+                "properties": {
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "item_id",
+                        "input"
+                      ],
+                      "properties": {
+                        "item_id": {
+                          "type": "string"
+                        },
+                        "input": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "post_clinic_plan_id_attempts",
+        "tags": [
+          "金币与兑换"
+        ]
+      }
+    },
+    "/check-in/today": {
+      "get": {
+        "summary": "登录账号当日打卡资格与奖励",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInToday"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_check_in_today",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/check-in/claim": {
+      "post": {
+        "summary": "按学习日领取经验，已领返回原回执",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "网页会话写入或首次绑定网页账号时必传。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "day"
+                ],
+                "properties": {
+                  "day": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInReceipt"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "DAY_CHANGED 或 PRACTICE_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "post_check_in_claim",
+        "tags": [
+          "学习记录"
+        ]
+      }
+    },
+    "/chapters/{chapter}/preview": {
+      "get": {
+        "summary": "预览已解锁章节的词池",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "词汇预览",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordPreview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "关卡未解锁或身份无权访问"
+          },
+          "404": {
+            "description": "资源不存在"
+          }
+        },
+        "operationId": "get_chapters_chapter_preview",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/preview": {
+      "get": {
+        "summary": "预览本人已创建回合的实际词单",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "词汇预览",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordPreview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "关卡未解锁或身份无权访问"
+          },
+          "404": {
+            "description": "资源不存在"
+          }
+        },
+        "operationId": "get_rounds_round_id_preview",
+        "tags": [
+          "挑战"
+        ]
+      }
+    },
+    "/rounds/{round_id}/audio/{item_id}": {
+      "get": {
+        "summary": "播放当前听音题的发音",
+        "tags": [
+          "挑战"
+        ],
+        "x-resource": "audio",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前听音题录音",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "get_rounds_round_id_audio_item_id"
+      }
+    },
+    "/dictionary/books": {
+      "get": {
+        "summary": "词库源书目",
+        "operationId": "get_dictionary_books",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SourceBook"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/words": {
+      "get": {
+        "summary": "按词书或英文前缀检索",
+        "operationId": "get_dictionary_words",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "book_slug",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SourceWord"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/words/{id}": {
+      "get": {
+        "summary": "词条和五类材料",
+        "operationId": "get_dictionary_words_id",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/home": {
+      "get": {
+        "summary": "上次教材、可恢复局和到期项",
+        "operationId": "get_training_home",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "last_unit": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "nullable": true
+                    },
+                    "active": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TrainingRound"
+                        }
+                      ],
+                      "nullable": true
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "integer"
+                        },
+                        "unavailable": {
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "type": "string"
+                        },
+                        "units": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "book_id": {
+                                "type": "string"
+                              },
+                              "unit_id": {
+                                "type": "string"
+                              },
+                              "available": {
+                                "type": "integer"
+                              },
+                              "unavailable": {
+                                "type": "integer"
+                              },
+                              "abilities": {
+                                "type": "object",
+                                "additionalProperties": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "qa_book_id": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/reviews": {
+      "get": {
+        "summary": "跨单元到期能力清单",
+        "operationId": "get_training_reviews",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/books/{id}/map": {
+      "get": {
+        "summary": "教材地图及锁定条件",
+        "operationId": "get_training_books_id_map",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "book_id": {
+                      "type": "string"
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "unit_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "published": {
+                            "type": "boolean"
+                          },
+                          "unlocked": {
+                            "type": "boolean"
+                          },
+                          "clear": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "prerequisite": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "missing": {
+                            "type": "integer"
+                          },
+                          "total": {
+                            "type": "integer"
+                          },
+                          "covered": {
+                            "type": "integer"
+                          },
+                          "mastered": {
+                            "type": "integer"
+                          },
+                          "points": {
+                            "type": "integer"
+                          },
+                          "max_points": {
+                            "type": "integer"
+                          },
+                          "percent": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/books/{book_id}/units/{unit_id}": {
+      "get": {
+        "summary": "单元能力、词表与各档可练词量",
+        "operationId": "get_training_books_book_id_units_unit_id",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "book_id": {
+                      "type": "string"
+                    },
+                    "unit_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "abilities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "words": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "headword": {
+                            "type": "string"
+                          },
+                          "gloss_zh": {
+                            "type": "string"
+                          },
+                          "source_word_id": {
+                            "type": "integer"
+                          },
+                          "abilities": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "audio_url": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "metrics": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "covered": {
+                          "type": "integer"
+                        },
+                        "mastered": {
+                          "type": "integer"
+                        },
+                        "points": {
+                          "type": "integer"
+                        },
+                        "max_points": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "counts": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "boss_recommended": {
+                      "type": "boolean"
+                    },
+                    "boss_unavailable_reason": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "missing_slots": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "required_distinct": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/rounds": {
+      "post": {
+        "summary": "按来源原子开局",
+        "operationId": "post_training_rounds",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingRound"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "unit",
+                      "review",
+                      "repeat",
+                      "continue",
+                      "mistakes"
+                    ]
+                  },
+                  "book_id": {
+                    "type": "string"
+                  },
+                  "unit_id": {
+                    "type": "string"
+                  },
+                  "previous_id": {
+                    "type": "string"
+                  },
+                  "game": {
+                    "type": "string",
+                    "enum": [
+                      "G01",
+                      "G02",
+                      "G03",
+                      "G04",
+                      "G05",
+                      "G06",
+                      "G07",
+                      "G08",
+                      "G09"
+                    ]
+                  },
+                  "difficulty": {
+                    "type": "string",
+                    "enum": [
+                      "easy",
+                      "normal",
+                      "hard"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      5,
+                      10,
+                      20
+                    ]
+                  },
+                  "confirmed_count": {
+                    "type": "integer"
+                  },
+                  "revision": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/rounds/{id}": {
+      "get": {
+        "summary": "恢复对局与结果",
+        "operationId": "get_training_rounds_id",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingRound"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/rounds/{id}/actions": {
+      "post": {
+        "summary": "播放、显字、作答、确认揭晓",
+        "operationId": "post_training_rounds_id_actions",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "feedback": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "nullable": true
+                    },
+                    "round": {
+                      "$ref": "#/components/schemas/TrainingRound"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "form_id": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "hint",
+                      "played",
+                      "answer",
+                      "reveal"
+                    ]
+                  },
+                  "attempt": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "choice_id": {
+                    "type": "string"
+                  },
+                  "meaning_id": {
+                    "type": "string"
+                  },
+                  "evidence_id": {
+                    "type": "string"
+                  },
+                  "ordered_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "filled_positions": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "action",
+                  "form_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/rounds/{id}/abandon": {
+      "post": {
+        "summary": "放弃未完成局",
+        "operationId": "post_training_rounds_id_abandon",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingRound"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/training/rounds/{id}/settle": {
+      "post": {
+        "summary": "幂等结算与奖励凭据",
+        "operationId": "post_training_rounds_id_settle",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/categories": {
+      "get": {
+        "summary": "获取完整词库分类、版本、年级和可选择的册次",
+        "operationId": "get_dictionary_categories",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "responses": {
+          "200": {
+            "description": "完整目录；叶节点 book_slug 唯一标识训练范围。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "series": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "sections": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "books": {
+                                        "type": "array",
+                                        "items": {
+                                          "$ref": "#/components/schemas/SourceBook"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "books"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "sections"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "series"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dictionary/books/{slug}/modules": {
+      "get": {
+        "summary": "词书 Module 地图与个人掌握进度",
+        "operationId": "get_dictionary_modules",
+        "tags": [
+          "词库与教材挑战 V2"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "book_slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "mastered": {
+                      "type": "integer"
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "total": {
+                            "type": "integer"
+                          },
+                          "mastered": {
+                            "type": "integer"
+                          },
+                          "unlocked": {
+                            "type": "boolean"
+                          },
+                          "missing": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "total",
+                          "mastered",
+                          "unlocked",
+                          "missing",
+                          "kind"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "见文档错误码表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "staffBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "运营端会话；草稿需要 editor，发布需要 publisher。"
+      },
+      "webSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "deyan_session"
+      }
+    },
+    "schemas": {
+      "Choice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "pair",
+              "spell",
+              "listen",
+              "flash",
+              "article",
+              "context",
+              "order",
+              "gauntlet",
+              "review",
+              "transfer",
+              "book"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          },
+          "audio": {
+            "type": "string"
+          },
+          "chunks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          },
+          "mask": {
+            "type": "string"
+          },
+          "gloss": {
+            "type": "string"
+          },
+          "flipped_gloss": {
+            "type": "string"
+          },
+          "sense_id": {
+            "type": "string",
+            "description": "翻卡题对应的词条 ID，可关联本局词表录音。"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "prompt"
+        ]
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "label",
+          "matched"
+        ]
+      },
+      "Clue": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "sense_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "Growth": {
+        "type": "object",
+        "properties": {
+          "xp": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "rank_id": {
+            "type": "string"
+          },
+          "rank_name": {
+            "type": "string"
+          },
+          "to_next_level": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "xp",
+          "level",
+          "rank_id",
+          "rank_name",
+          "to_next_level"
+        ]
+      },
+      "Reward": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string"
+          },
+          "independent": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "gain_xp": {
+            "type": "integer"
+          },
+          "growth": {
+            "$ref": "#/components/schemas/Growth"
+          },
+          "next_chapter": {
+            "type": "string",
+            "nullable": true
+          },
+          "boss_passed": {
+            "type": "boolean"
+          },
+          "hinted": {
+            "type": "boolean"
+          },
+          "coin_delta": {
+            "type": "integer"
+          },
+          "balance_after": {
+            "type": "integer"
+          },
+          "rule_version": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "主线客观局的冻结规则版本；其他来源可为空"
+          }
+        },
+        "required": [
+          "round_id",
+          "independent",
+          "total",
+          "stars",
+          "gain_xp",
+          "growth",
+          "next_chapter",
+          "boss_passed",
+          "hinted",
+          "coin_delta",
+          "balance_after"
+        ]
+      },
+      "Round": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "ready",
+              "settled",
+              "abandoned",
+              "expired"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "pair",
+              "spell",
+              "listen",
+              "flash",
+              "article",
+              "context",
+              "order",
+              "gauntlet",
+              "review",
+              "book"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "done": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "current": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "board": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            }
+          },
+          "clues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Clue"
+            }
+          },
+          "mystery_prompt": {
+            "type": "string"
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          },
+          "article": {
+            "type": "string"
+          },
+          "reward": {
+            "$ref": "#/components/schemas/Reward"
+          },
+          "hint_left": {
+            "type": "integer"
+          },
+          "forecast": {
+            "type": "string",
+            "nullable": true,
+            "description": "已记录的公开猜想选项 ID；尚未选择或选择跳过均为 null"
+          },
+          "prediction_closed": {
+            "type": "boolean"
+          },
+          "revealable_words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sense_id": {
+                  "type": "string"
+                },
+                "en": {
+                  "type": "string"
+                },
+                "zh": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sense_id",
+                "en",
+                "zh"
+              ]
+            },
+            "description": "文章拆词阅读阶段或已批改题的可收藏词条；测验题面不暴露正确选项映射"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "chapter",
+              "wrong",
+              "weak",
+              "saved",
+              "book",
+              "dictionary"
+            ]
+          },
+          "chapter": {
+            "type": "string",
+            "nullable": true
+          },
+          "rule_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "book_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "dictionary_slug": {
+            "type": "string"
+          },
+          "pool_word_count": {
+            "type": "integer"
+          },
+          "pool_completed_before": {
+            "type": "integer"
+          },
+          "module_id": {
+            "type": "string"
+          },
+          "module_title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "mode",
+          "version",
+          "done",
+          "total",
+          "expires_at",
+          "clues"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "$ref": "#/components/schemas/Round"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "revealed_cards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "saved_note": {
+            "type": "boolean"
+          },
+          "word": {
+            "type": "object",
+            "properties": {
+              "sense_id": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              },
+              "zh": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sense_id",
+              "en",
+              "zh"
+            ],
+            "description": "本次已批改义项，可用于收藏。"
+          }
+        },
+        "required": [
+          "round"
+        ]
+      },
+      "Map": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "junior",
+              "senior"
+            ]
+          },
+          "growth": {
+            "$ref": "#/components/schemas/Growth"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "unlocked": {
+                  "type": "boolean"
+                },
+                "best_stars": {
+                  "type": "integer"
+                },
+                "boss_required": {
+                  "type": "boolean"
+                },
+                "question": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "unlocked",
+                "best_stars",
+                "boss_required",
+                "question"
+              ]
+            }
+          },
+          "guest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stage",
+          "growth",
+          "chapters"
+        ]
+      },
+      "Word": {
+        "type": "object",
+        "properties": {
+          "sense_id": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "saved": {
+            "type": "boolean"
+          },
+          "wrong": {
+            "type": "boolean"
+          },
+          "streak": {
+            "type": "integer"
+          },
+          "misses": {
+            "type": "integer"
+          },
+          "entry_id": {
+            "type": "string",
+            "description": "正式教材查询返回原始得言标识。"
+          },
+          "book_id": {
+            "type": "string",
+            "description": "正式教材查询返回原始得言标识。"
+          },
+          "unit_id": {
+            "type": "string",
+            "description": "正式教材查询返回原始得言标识。"
+          },
+          "lesson_id": {
+            "type": "string",
+            "description": "正式教材查询返回原始得言标识。"
+          }
+        },
+        "required": [
+          "sense_id",
+          "en",
+          "zh",
+          "saved",
+          "wrong",
+          "streak",
+          "misses"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "current_revision": {
+            "type": "integer"
+          },
+          "round_id": {
+            "type": "string"
+          },
+          "due_at": {
+            "type": "integer"
+          },
+          "retry_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "Preferences": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "orange",
+              "pink"
+            ]
+          },
+          "light": {
+            "type": "string",
+            "enum": [
+              "day",
+              "night"
+            ]
+          },
+          "motion": {
+            "type": "string",
+            "enum": [
+              "full",
+              "quiet"
+            ],
+            "description": "轻快或减少动效。新账号默认 full，旧版请求省略时保留原值。"
+          }
+        },
+        "required": [
+          "theme",
+          "light"
+        ]
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "integer"
+          },
+          "badge": {
+            "type": "string",
+            "nullable": true
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer"
+                },
+                "balance_after": {
+                  "type": "integer"
+                },
+                "at": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "reason",
+                "amount",
+                "balance_after",
+                "at"
+              ]
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "balance",
+          "badge",
+          "entries",
+          "next_cursor"
+        ]
+      },
+      "BookMeta": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "edition": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "junior",
+              "senior"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "word_count": {
+                  "type": "integer"
+                },
+                "groups": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "word_count",
+                "groups"
+              ]
+            }
+          },
+          "course_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "edition",
+          "grade",
+          "volume",
+          "stage",
+          "version",
+          "units"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "owned": {
+            "type": "boolean"
+          },
+          "solved": {
+            "type": "boolean"
+          },
+          "equipped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "price",
+          "owned",
+          "solved",
+          "equipped"
+        ]
+      },
+      "RuleTier": {
+        "type": "object",
+        "required": [
+          "min",
+          "stars",
+          "xp",
+          "coins"
+        ],
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coins": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ChapterRule": {
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "pool",
+          "passStars",
+          "tiers"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pool": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "passStars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleTier"
+            }
+          },
+          "boss": {
+            "type": "boolean",
+            "description": "是否为首次通关前仅开放混合试炼的守关节点。可用于追加关卡。"
+          }
+        }
+      },
+      "RuleRelease": {
+        "type": "object",
+        "required": [
+          "version",
+          "chapters"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "chapters": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChapterRule"
+            },
+            "description": "按稳定的学段序号-关卡序号发布。每个学段从零连续编号，可在末尾追加。"
+          }
+        }
+      },
+      "ClinicOffer": {
+        "type": "object",
+        "required": [
+          "plan_id",
+          "words",
+          "price",
+          "owned"
+        ],
+        "properties": {
+          "plan_id": {
+            "type": "string"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "owned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ClinicReceipt": {
+        "type": "object",
+        "required": [
+          "plan_id",
+          "debit",
+          "balance"
+        ],
+        "properties": {
+          "plan_id": {
+            "type": "string"
+          },
+          "debit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CheckInToday": {
+        "type": "object",
+        "required": [
+          "day",
+          "state",
+          "reward"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "claimed"
+            ]
+          },
+          "reward": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "可领取的经验值"
+          }
+        }
+      },
+      "CheckInReceipt": {
+        "type": "object",
+        "required": [
+          "day",
+          "xp_awarded",
+          "reward_kind",
+          "xp_after",
+          "entry_id"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "xp_awarded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reward_kind": {
+            "type": "string",
+            "enum": [
+              "xp",
+              "legacy_coins"
+            ]
+          },
+          "xp_after": {
+            "type": "integer",
+            "nullable": true,
+            "description": "领取时总经验；旧金币回执可能为空"
+          },
+          "entry_id": {
+            "type": "string"
+          }
+        }
+      },
+      "WordPreview": {
+        "type": "object",
+        "required": [
+          "words",
+          "draw_count"
+        ],
+        "properties": {
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "en",
+                "zh"
+              ],
+              "properties": {
+                "en": {
+                  "type": "string"
+                },
+                "zh": {
+                  "type": "string"
+                },
+                "audio_url": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "sense_id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "draw_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule_version": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "SourceBook": {
+        "type": "object",
+        "properties": {
+          "book_id": {
+            "type": "integer"
+          },
+          "book_slug": {
+            "type": "string"
+          },
+          "title_zh": {
+            "type": "string",
+            "nullable": true
+          },
+          "cover_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "word_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "本册已收录的词条数，0 表示已有册次但尚未收词。"
+          },
+          "category_id": {
+            "type": "string"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "series_name": {
+            "type": "string"
+          },
+          "section_name": {
+            "type": "string"
+          },
+          "leaf_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "word_count"
+        ]
+      },
+      "SourceWord": {
+        "type": "object",
+        "properties": {
+          "word_id": {
+            "type": "integer"
+          },
+          "book_slug": {
+            "type": "string"
+          },
+          "word_slug": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string",
+            "nullable": true
+          },
+          "phonetic_us": {
+            "type": "string",
+            "nullable": true
+          },
+          "phonetic_uk": {
+            "type": "string",
+            "nullable": true
+          },
+          "memory_hint": {
+            "type": "string",
+            "nullable": true
+          },
+          "audio_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "audio_locale": {
+            "type": "string",
+            "nullable": true
+          },
+          "audio_format": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SourceDetail": {
+        "type": "object",
+        "properties": {
+          "word_id": {
+            "type": "integer"
+          },
+          "book_slug": {
+            "type": "string"
+          },
+          "word_slug": {
+            "type": "string"
+          },
+          "headword": {
+            "type": "string",
+            "nullable": true
+          },
+          "phonetic_us": {
+            "type": "string",
+            "nullable": true
+          },
+          "phonetic_uk": {
+            "type": "string",
+            "nullable": true
+          },
+          "memory_hint": {
+            "type": "string",
+            "nullable": true
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "translation_id": {
+                  "type": "integer"
+                },
+                "gloss_zh": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "part_of_speech": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "gloss_en": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phrase_id": {
+                  "type": "integer"
+                },
+                "gloss_zh": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "phrase_en": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sentence_id": {
+                  "type": "integer"
+                },
+                "gloss_zh": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "sentence_en": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "audio_url": {
+                  "type": "string",
+                  "format": "uri",
+                  "nullable": true
+                },
+                "audio_locale": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "audio_format": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "synonyms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "synonym_id": {
+                  "type": "integer"
+                },
+                "gloss_zh": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "part_of_speech": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "synonym_en": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "cognates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cognate_id": {
+                  "type": "integer"
+                },
+                "gloss_zh": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "part_of_speech": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "cognate_en": {
+                  "type": "string",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "audio_url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "audio_locale": {
+            "type": "string",
+            "nullable": true
+          },
+          "audio_format": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TrainingMetrics": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "covered": {
+            "type": "integer"
+          },
+          "mastered": {
+            "type": "integer"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "max_points": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "number"
+          }
+        }
+      },
+      "ReviewQueue": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "integer"
+          },
+          "unavailable": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "book_id": {
+                  "type": "string"
+                },
+                "unit_id": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "integer"
+                },
+                "unavailable": {
+                  "type": "integer"
+                },
+                "abilities": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "TrainingReceipt": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string"
+          },
+          "book_id": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "primary_action": {
+            "type": "string"
+          },
+          "next_unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "recommended_game": {
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "shortfall": {
+            "type": "integer"
+          },
+          "attempts_claimed": {
+            "type": "integer"
+          },
+          "correct_claimed": {
+            "type": "integer"
+          },
+          "coins": {
+            "type": "integer"
+          },
+          "xp": {
+            "type": "integer"
+          },
+          "first_coins": {
+            "type": "integer"
+          },
+          "first_xp": {
+            "type": "integer"
+          },
+          "balance": {
+            "type": "integer"
+          },
+          "total_xp": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": "number"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "covered": {
+                "type": "integer"
+              },
+              "mastered": {
+                "type": "integer"
+              },
+              "points": {
+                "type": "integer"
+              },
+              "max_points": {
+                "type": "integer"
+              },
+              "percent": {
+                "type": "number"
+              }
+            }
+          },
+          "missing_abilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "growth_words": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mistakes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word_id": {
+                  "type": "string"
+                },
+                "ability": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TrainingRound": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "book_id": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "game": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "answered": {
+            "type": "integer"
+          },
+          "resolved": {
+            "type": "integer"
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "new_clear": {
+            "type": "boolean"
+          },
+          "next_unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word_id": {
+                  "type": "string"
+                },
+                "form_id": {
+                  "type": "string"
+                },
+                "game": {
+                  "type": "string"
+                },
+                "ability": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "object",
+                  "properties": {
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "mask": {
+                      "type": "string"
+                    },
+                    "part_of_speech": {
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "audio_url": {
+                      "type": "string"
+                    },
+                    "passage": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "meanings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "chunks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "segments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          },
+                          "choice_id": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "retry",
+                    "reveal",
+                    "resolved"
+                  ]
+                },
+                "hint": {
+                  "type": "boolean"
+                },
+                "played": {
+                  "type": "boolean"
+                },
+                "correct": {
+                  "type": "boolean"
+                },
+                "hint_letter": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer"
+                    },
+                    "letter": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "feedback": {
+                  "type": "string"
+                },
+                "solution": {},
+                "last_answer": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingReceipt"
+              }
+            ],
+            "nullable": true
+          },
+          "actual_count": {
+            "type": "integer"
+          },
+          "accuracy": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

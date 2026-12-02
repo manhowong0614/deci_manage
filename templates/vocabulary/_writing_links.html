@@ -1,0 +1,3 @@
+<a href="{{ request.path }}?mode=writing&amp;exercise=zh-en&amp;format={{ writing_format|default('parts') }}">{{ t('中译英','Chinese to English') }}</a>
+<a href="{{ request.path }}?mode=writing&amp;exercise=en-zh&amp;format={{ writing_format|default('parts') }}">{{ t('英译中','English to Chinese') }}</a>
+<a href="{{ request.path }}?mode=writing&amp;exercise=dictation&amp;format={{ writing_format|default('parts') }}">{{ t('听写','Dictation') }}</a>

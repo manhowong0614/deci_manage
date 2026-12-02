@@ -1,0 +1,1704 @@
+{
+  "version": "2026.11.v1",
+  "chapters": [
+    {
+      "id": "primary-1",
+      "stage": "primary",
+      "seq": 1,
+      "theme": "森林伙伴",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "primary-1.rabbit",
+          "en": "rabbit",
+          "zh": "兔子",
+          "audio": "assets/voice/rabbit.wav",
+          "chunks": [
+            "The white rabbit",
+            "has",
+            "two long ears."
+          ],
+          "translation": "这只白兔有两只长耳朵。"
+        },
+        {
+          "sense_id": "primary-1.bird",
+          "en": "bird",
+          "zh": "鸟",
+          "audio": "assets/voice/bird.wav",
+          "chunks": [
+            "A little bird",
+            "builds a nest",
+            "in the tree."
+          ],
+          "translation": "一只小鸟在树上筑巢。"
+        },
+        {
+          "sense_id": "primary-1.fox",
+          "en": "fox",
+          "zh": "狐狸",
+          "audio": "assets/voice/fox.wav",
+          "chunks": [
+            "The red fox",
+            "hides",
+            "behind a log."
+          ],
+          "translation": "那只红狐狸躲在一根原木后面。"
+        },
+        {
+          "sense_id": "primary-1.deer",
+          "en": "deer",
+          "zh": "鹿",
+          "audio": "assets/voice/deer.wav",
+          "chunks": [
+            "The deer",
+            "drinks water",
+            "by the lake."
+          ],
+          "translation": "这只鹿在湖边喝水。"
+        },
+        {
+          "sense_id": "primary-1.bear",
+          "en": "bear",
+          "zh": "熊",
+          "audio": "assets/voice/bear.wav",
+          "chunks": [
+            "A brown bear",
+            "looks for honey",
+            "in the forest."
+          ],
+          "translation": "一只棕熊在森林里找蜂蜜。"
+        },
+        {
+          "sense_id": "primary-1.tree",
+          "en": "tree",
+          "zh": "树",
+          "audio": "assets/voice/tree.wav",
+          "chunks": [
+            "This tall tree",
+            "gives us",
+            "cool shade."
+          ],
+          "translation": "这棵大树为我们遮阴。"
+        },
+        {
+          "sense_id": "primary-1.flower",
+          "en": "flower",
+          "zh": "花",
+          "audio": "assets/voice/flower.wav",
+          "chunks": [
+            "A yellow flower",
+            "grows",
+            "beside the path."
+          ],
+          "translation": "小路旁长着一朵黄花。"
+        },
+        {
+          "sense_id": "primary-1.grass",
+          "en": "grass",
+          "zh": "草",
+          "audio": "assets/voice/grass.wav",
+          "chunks": [
+            "The sheep",
+            "eats",
+            "green grass."
+          ],
+          "translation": "这只羊吃青草。"
+        }
+      ],
+      "article": "A rabbit sits in the grass. A bird sings in a tree. A fox walks past a flower. A deer and a bear drink by the river.",
+      "mystery": {
+        "name": "树洞里的来信",
+        "prompt": "谁把摇摇欲坠的窝安在树上？",
+        "hypotheses": [
+          "一只鸟",
+          "一只兔子"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "primary-1.tree",
+            "text": "The nest is high in a tree."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "primary-1.bird",
+            "text": "A small bird brings a feather to the nest."
+          }
+        ],
+        "solution": 0,
+        "required_evidence": [
+          "c8"
+        ],
+        "explanation": "送羽毛的鸟正往高处的窝里飞。",
+        "transfer": {
+          "prompt": "另一个窝上写着 A bird lives here. 里面住着谁？",
+          "choices": [
+            "鸟",
+            "狐狸"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "primary-2",
+      "stage": "primary",
+      "seq": 2,
+      "theme": "我的书包",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "primary-2.pencil",
+          "en": "pencil",
+          "zh": "铅笔",
+          "audio": "assets/voice/pencil.wav",
+          "chunks": [
+            "I sharpen",
+            "my pencil",
+            "before class."
+          ],
+          "translation": "我在上课前削铅笔。"
+        },
+        {
+          "sense_id": "primary-2.ruler",
+          "en": "ruler",
+          "zh": "尺子",
+          "audio": "assets/voice/ruler.wav",
+          "chunks": [
+            "Use a ruler",
+            "to draw",
+            "a straight line."
+          ],
+          "translation": "用直尺画一条直线。"
+        },
+        {
+          "sense_id": "primary-2.book",
+          "en": "book",
+          "zh": "书",
+          "audio": "assets/voice/book.wav",
+          "chunks": [
+            "I read",
+            "my book",
+            "after lunch."
+          ],
+          "translation": "我午饭后读书。"
+        },
+        {
+          "sense_id": "primary-2.eraser",
+          "en": "eraser",
+          "zh": "橡皮",
+          "audio": "assets/voice/eraser.wav",
+          "chunks": [
+            "My pink eraser",
+            "removes",
+            "the pencil mark."
+          ],
+          "translation": "我的粉色橡皮擦掉了铅笔印。"
+        },
+        {
+          "sense_id": "primary-2.pen",
+          "en": "pen",
+          "zh": "钢笔",
+          "audio": "assets/voice/pen.wav",
+          "chunks": [
+            "This pen",
+            "writes",
+            "in blue ink."
+          ],
+          "translation": "这支钢笔写出来的是蓝色墨水。"
+        },
+        {
+          "sense_id": "primary-2.bag",
+          "en": "bag",
+          "zh": "包",
+          "audio": "assets/voice/bag.wav",
+          "chunks": [
+            "My school bag",
+            "holds",
+            "three books."
+          ],
+          "translation": "我的书包装着三本书。"
+        },
+        {
+          "sense_id": "primary-2.crayon",
+          "en": "crayon",
+          "zh": "蜡笔",
+          "audio": "assets/voice/crayon.wav",
+          "chunks": [
+            "I colour",
+            "the sun",
+            "with a yellow crayon."
+          ],
+          "translation": "我用黄色蜡笔给太阳涂色。"
+        },
+        {
+          "sense_id": "primary-2.paper",
+          "en": "paper",
+          "zh": "纸",
+          "audio": "assets/voice/paper.wav",
+          "chunks": [
+            "Fold the paper",
+            "to make",
+            "a little plane."
+          ],
+          "translation": "把纸折成一架小飞机。"
+        }
+      ],
+      "article": "I open my bag and take out a book. I draw a line on paper with a pencil and a ruler. I use an eraser, then add colour with a crayon. My pen is blue.",
+      "mystery": {
+        "name": "消失的铅笔线",
+        "prompt": "哪件文具让错字从纸上消失了？",
+        "hypotheses": [
+          "尺子",
+          "橡皮"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "primary-2.pencil",
+            "text": "The mark is from a pencil."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "primary-2.eraser",
+            "text": "Bits of an eraser lie beside the clean page."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c8"
+        ],
+        "explanation": "铅笔痕迹消失，旁边还留着橡皮屑。",
+        "transfer": {
+          "prompt": "Please pass the eraser. 同桌想借什么？",
+          "choices": [
+            "直尺",
+            "橡皮"
+          ],
+          "correct": 1
+        }
+      }
+    },
+    {
+      "id": "primary-3",
+      "stage": "primary",
+      "seq": 3,
+      "theme": "水果集市",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "primary-3.apple",
+          "en": "apple",
+          "zh": "苹果",
+          "audio": "assets/voice/apple.wav",
+          "chunks": [
+            "I bite",
+            "into",
+            "a red apple."
+          ],
+          "translation": "我咬了一口红苹果。"
+        },
+        {
+          "sense_id": "primary-3.pear",
+          "en": "pear",
+          "zh": "梨",
+          "audio": "assets/voice/pear.wav",
+          "chunks": [
+            "The green pear",
+            "is narrow",
+            "at the top."
+          ],
+          "translation": "这个绿色的梨上面窄。"
+        },
+        {
+          "sense_id": "primary-3.peach",
+          "en": "peach",
+          "zh": "桃子",
+          "audio": "assets/voice/peach.wav",
+          "chunks": [
+            "The peach",
+            "has",
+            "soft fuzzy skin."
+          ],
+          "translation": "这个桃子的皮上有柔软的细毛。"
+        },
+        {
+          "sense_id": "primary-3.grape",
+          "en": "grape",
+          "zh": "葡萄",
+          "audio": "assets/voice/grape.wav",
+          "chunks": [
+            "I pick",
+            "one purple grape",
+            "from the bunch."
+          ],
+          "translation": "我从一串葡萄上摘下一颗紫葡萄。"
+        },
+        {
+          "sense_id": "primary-3.orange",
+          "en": "orange",
+          "zh": "橙子",
+          "audio": "assets/voice/orange.wav",
+          "chunks": [
+            "I peel",
+            "an orange",
+            "for my sister."
+          ],
+          "translation": "我给妹妹剥了一个橙子。"
+        },
+        {
+          "sense_id": "primary-3.banana",
+          "en": "banana",
+          "zh": "香蕉",
+          "audio": "assets/voice/banana.wav",
+          "chunks": [
+            "The monkey",
+            "peels",
+            "a yellow banana."
+          ],
+          "translation": "猴子剥开一根黄香蕉。"
+        },
+        {
+          "sense_id": "primary-3.lemon",
+          "en": "lemon",
+          "zh": "柠檬",
+          "audio": "assets/voice/lemon.wav",
+          "chunks": [
+            "A slice of lemon",
+            "makes my water",
+            "taste sour."
+          ],
+          "translation": "一片柠檬让我的水喝起来酸酸的。"
+        },
+        {
+          "sense_id": "primary-3.watermelon",
+          "en": "watermelon",
+          "zh": "西瓜",
+          "audio": "assets/voice/watermelon.wav",
+          "chunks": [
+            "We share",
+            "a big watermelon",
+            "on a hot day."
+          ],
+          "translation": "热天里我们分吃一个大西瓜。"
+        }
+      ],
+      "article": "At the fruit shop, I choose an apple and a pear. Mum buys a peach, an orange and a banana. I taste a grape. We take home a lemon and a big watermelon.",
+      "mystery": {
+        "name": "果汁摊的便条",
+        "prompt": "哪种水果被放进了酸味饮料？",
+        "hypotheses": [
+          "柠檬",
+          "香蕉"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "primary-3.banana",
+            "text": "The banana is still on the table."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "primary-3.lemon",
+            "text": "The label says water with lemon."
+          }
+        ],
+        "solution": 0,
+        "required_evidence": [
+          "c8"
+        ],
+        "explanation": "香蕉还在桌上，饮料标签写着 lemon。",
+        "transfer": {
+          "prompt": "新菜单写着 lemon ice，你会画哪种水果？",
+          "choices": [
+            "柠檬",
+            "葡萄"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "primary-4",
+      "stage": "primary",
+      "seq": 4,
+      "theme": "海岛寻宝",
+      "boss": true,
+      "words": [
+        {
+          "sense_id": "primary-4.beach",
+          "en": "beach",
+          "zh": "沙滩",
+          "audio": "assets/voice/beach.wav",
+          "chunks": [
+            "We walk",
+            "along the beach",
+            "after lunch."
+          ],
+          "translation": "午饭后我们沿着沙滩散步。"
+        },
+        {
+          "sense_id": "primary-4.shell",
+          "en": "shell",
+          "zh": "贝壳",
+          "audio": "assets/voice/shell.wav",
+          "chunks": [
+            "I find",
+            "a pink shell",
+            "by the sea."
+          ],
+          "translation": "我在海边找到一枚粉色贝壳。"
+        },
+        {
+          "sense_id": "primary-4.boat",
+          "en": "boat",
+          "zh": "小船",
+          "audio": "assets/voice/boat.wav",
+          "chunks": [
+            "Our little boat",
+            "floats",
+            "on the lake."
+          ],
+          "translation": "我们的小船浮在湖面上。"
+        },
+        {
+          "sense_id": "primary-4.wave",
+          "en": "wave",
+          "zh": "海浪",
+          "audio": "assets/voice/wave.wav",
+          "chunks": [
+            "A big wave",
+            "splashes",
+            "my feet."
+          ],
+          "translation": "一个大浪打湿了我的脚。"
+        },
+        {
+          "sense_id": "primary-4.sand",
+          "en": "sand",
+          "zh": "沙子",
+          "audio": "assets/voice/sand.wav",
+          "chunks": [
+            "We build",
+            "a castle",
+            "with wet sand."
+          ],
+          "translation": "我们用湿沙子堆城堡。"
+        },
+        {
+          "sense_id": "primary-4.map",
+          "en": "map",
+          "zh": "地图",
+          "audio": "assets/voice/map.wav",
+          "chunks": [
+            "This map",
+            "shows",
+            "the way home."
+          ],
+          "translation": "这张地图标出了回家的路。"
+        },
+        {
+          "sense_id": "primary-4.fish",
+          "en": "fish",
+          "zh": "鱼",
+          "audio": "assets/voice/fish.wav",
+          "chunks": [
+            "A silver fish",
+            "swims",
+            "under the bridge."
+          ],
+          "translation": "一条银色的鱼在桥下游动。"
+        },
+        {
+          "sense_id": "primary-4.stone",
+          "en": "stone",
+          "zh": "石头",
+          "audio": "assets/voice/stone.wav",
+          "chunks": [
+            "I put",
+            "a smooth stone",
+            "in my pocket."
+          ],
+          "translation": "我把一块光滑的石头装进口袋。"
+        }
+      ],
+      "article": "We take a boat to the beach. I use a map to find a stone in the sand. A wave brings a shell to my feet. A small fish swims away.",
+      "mystery": {
+        "name": "沙滩上的藏宝图",
+        "prompt": "宝盒藏在贝壳下还是石头下？",
+        "hypotheses": [
+          "贝壳下",
+          "石头下"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "primary-4.shell",
+            "text": "The shell marks the start."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "primary-4.stone",
+            "text": "The map says to look under the stone."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "贝壳是起点，地图最后指向石头。",
+        "transfer": {
+          "prompt": "Look behind the stone. 下一张纸条在哪里？",
+          "choices": [
+            "贝壳下面",
+            "石头后面"
+          ],
+          "correct": 1
+        }
+      }
+    },
+    {
+      "id": "junior-1",
+      "stage": "junior",
+      "seq": 1,
+      "theme": "校园探索",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "junior-1.subject",
+          "en": "subject",
+          "zh": "学科",
+          "audio": "assets/voice/subject.wav",
+          "chunks": [
+            "History",
+            "is",
+            "my favourite subject."
+          ],
+          "translation": "历史是我最喜欢的学科。"
+        },
+        {
+          "sense_id": "junior-1.library",
+          "en": "library",
+          "zh": "图书馆",
+          "audio": "assets/voice/library.wav",
+          "chunks": [
+            "We borrow books",
+            "from the library",
+            "every Friday."
+          ],
+          "translation": "我们每周五去图书馆借书。"
+        },
+        {
+          "sense_id": "junior-1.practice",
+          "en": "practice",
+          "zh": "练习",
+          "audio": "assets/voice/practice.wav",
+          "chunks": [
+            "Daily practice",
+            "helps me",
+            "play the piano better."
+          ],
+          "translation": "每天练习帮我把钢琴弹得更好。"
+        },
+        {
+          "sense_id": "junior-1.project",
+          "en": "project",
+          "zh": "项目",
+          "audio": "assets/voice/project.wav",
+          "chunks": [
+            "Our group",
+            "designed a bridge",
+            "for the science project."
+          ],
+          "translation": "我们小组为科学项目设计了一座桥。"
+        },
+        {
+          "sense_id": "junior-1.exam",
+          "en": "exam",
+          "zh": "考试",
+          "audio": "assets/voice/exam.wav",
+          "chunks": [
+            "She revised",
+            "her notes",
+            "before the exam."
+          ],
+          "translation": "她在考试前复习了笔记。"
+        },
+        {
+          "sense_id": "junior-1.notice",
+          "en": "notice",
+          "zh": "通知",
+          "audio": "assets/voice/notice.wav",
+          "chunks": [
+            "The notice",
+            "lists",
+            "the new club times."
+          ],
+          "translation": "这张通知列出了新的社团活动时间。"
+        },
+        {
+          "sense_id": "junior-1.classmate",
+          "en": "classmate",
+          "zh": "同班同学",
+          "audio": "assets/voice/classmate.wav",
+          "chunks": [
+            "My classmate",
+            "shared her notes",
+            "when I missed school."
+          ],
+          "translation": "我缺课时，一位同班同学把笔记分享给了我。"
+        },
+        {
+          "sense_id": "junior-1.lesson",
+          "en": "lesson",
+          "zh": "课",
+          "audio": "assets/voice/lesson.wav",
+          "chunks": [
+            "Today's lesson",
+            "begins",
+            "with a question."
+          ],
+          "translation": "今天这节课从一个问题开始。"
+        }
+      ],
+      "article": "My favourite subject is science. After our lesson, a classmate and I go to the library to work on a project. A notice on the wall says the exam is on Friday. We do some practice together.",
+      "mystery": {
+        "name": "失踪的社团海报",
+        "prompt": "读书会改去了哪里？",
+        "hypotheses": [
+          "图书馆",
+          "原来的教室"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "junior-1.notice",
+            "text": "A notice says the room has changed."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "junior-1.library",
+            "text": "The reading group now meets in the library."
+          }
+        ],
+        "solution": 0,
+        "required_evidence": [
+          "c8"
+        ],
+        "explanation": "通知先确认变更，再从 library 找到新地点。",
+        "transfer": {
+          "prompt": "The library opens at nine. 九点可以去哪儿借书？",
+          "choices": [
+            "图书馆",
+            "操场"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "junior-2",
+      "stage": "junior",
+      "seq": 2,
+      "theme": "绿色生活",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "junior-2.protect",
+          "en": "protect",
+          "zh": "保护",
+          "audio": "assets/voice/protect.wav",
+          "chunks": [
+            "Tall trees",
+            "protect our house",
+            "from strong winds."
+          ],
+          "translation": "高大的树木保护我们的房子免受强风侵袭。"
+        },
+        {
+          "sense_id": "junior-2.recycle",
+          "en": "recycle",
+          "zh": "回收利用",
+          "audio": "assets/voice/recycle.wav",
+          "chunks": [
+            "We recycle",
+            "old newspapers",
+            "to save paper."
+          ],
+          "translation": "我们回收旧报纸来节约纸张。"
+        },
+        {
+          "sense_id": "junior-2.pollution",
+          "en": "pollution",
+          "zh": "污染",
+          "audio": "assets/voice/pollution.wav",
+          "chunks": [
+            "Smoke from cars",
+            "adds to",
+            "air pollution."
+          ],
+          "translation": "汽车尾气加重了空气污染。"
+        },
+        {
+          "sense_id": "junior-2.energy",
+          "en": "energy",
+          "zh": "能源",
+          "audio": "assets/voice/energy.wav",
+          "chunks": [
+            "These panels",
+            "turn sunlight",
+            "into energy."
+          ],
+          "translation": "这些面板把阳光转化为能源。"
+        },
+        {
+          "sense_id": "junior-2.climate",
+          "en": "climate",
+          "zh": "气候",
+          "audio": "assets/voice/climate.wav",
+          "chunks": [
+            "The island",
+            "has",
+            "a warm climate."
+          ],
+          "translation": "这座岛气候温暖。"
+        },
+        {
+          "sense_id": "junior-2.waste",
+          "en": "waste",
+          "zh": "浪费",
+          "audio": "assets/voice/waste.wav",
+          "chunks": [
+            "We turn off the tap",
+            "so we do not waste",
+            "clean water."
+          ],
+          "translation": "我们关上水龙头，以免浪费干净的水。"
+        },
+        {
+          "sense_id": "junior-2.environment",
+          "en": "environment",
+          "zh": "环境",
+          "audio": "assets/voice/environment.wav",
+          "chunks": [
+            "Planting trees",
+            "helps improve",
+            "our local environment."
+          ],
+          "translation": "植树有助于改善当地环境。"
+        },
+        {
+          "sense_id": "junior-2.reduce",
+          "en": "reduce",
+          "zh": "减少",
+          "audio": "assets/voice/reduce.wav",
+          "chunks": [
+            "Sharing a bus",
+            "can reduce",
+            "traffic on this road."
+          ],
+          "translation": "共乘公交车可以减少这条路上的车流量。"
+        }
+      ],
+      "article": "Our community wants to protect the environment. We recycle paper, save energy and reduce waste. Less pollution means cleaner air. In class, we learn how our choices affect the climate.",
+      "mystery": {
+        "name": "纸杯去了哪里",
+        "prompt": "同样少了三只废纸杯，哪组从源头减少了使用？",
+        "hypotheses": [
+          "蓝组",
+          "绿组"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "junior-2.recycle",
+            "text": "Team Blue used three paper cups. The sign on their bin says 'Recycle paper here.'"
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "junior-2.reduce",
+            "text": "Team Green chose to reduce waste by bringing their own mugs."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "蓝组处理用过的纸杯，绿组带杯子避免使用。",
+        "transfer": {
+          "prompt": "食堂鼓励自带餐盒以减少一次性包装。标语选哪个词？",
+          "choices": [
+            "recycle",
+            "reduce"
+          ],
+          "correct": 1
+        }
+      }
+    },
+    {
+      "id": "junior-3",
+      "stage": "junior",
+      "seq": 3,
+      "theme": "旅行日志",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "junior-3.journey",
+          "en": "journey",
+          "zh": "旅行",
+          "audio": "assets/voice/journey.wav",
+          "chunks": [
+            "Our train journey",
+            "took",
+            "nearly five hours."
+          ],
+          "translation": "我们的火车之旅用了将近五个小时。"
+        },
+        {
+          "sense_id": "junior-3.abroad",
+          "en": "abroad",
+          "zh": "在国外",
+          "audio": "assets/voice/abroad.wav",
+          "chunks": [
+            "My aunt",
+            "studied abroad",
+            "for two years."
+          ],
+          "translation": "我的姑姑在国外学习了两年。"
+        },
+        {
+          "sense_id": "junior-3.passenger",
+          "en": "passenger",
+          "zh": "乘客",
+          "audio": "assets/voice/passenger.wav",
+          "chunks": [
+            "The last passenger",
+            "stepped off",
+            "the bus."
+          ],
+          "translation": "最后一名乘客下了公交车。"
+        },
+        {
+          "sense_id": "junior-3.ticket",
+          "en": "ticket",
+          "zh": "票",
+          "audio": "assets/voice/ticket.wav",
+          "chunks": [
+            "Keep your ticket",
+            "until you leave",
+            "the station."
+          ],
+          "translation": "请保管好车票，直到出站。"
+        },
+        {
+          "sense_id": "junior-3.guide",
+          "en": "guide",
+          "zh": "向导",
+          "audio": "assets/voice/guide.wav",
+          "chunks": [
+            "Our guide",
+            "explained the history",
+            "of the old town."
+          ],
+          "translation": "我们的向导讲解了古镇的历史。"
+        },
+        {
+          "sense_id": "junior-3.luggage",
+          "en": "luggage",
+          "zh": "行李",
+          "audio": "assets/voice/luggage.wav",
+          "chunks": [
+            "We left our luggage",
+            "at the hotel",
+            "before the walk."
+          ],
+          "translation": "散步前我们把行李留在了酒店。"
+        },
+        {
+          "sense_id": "junior-3.arrive",
+          "en": "arrive",
+          "zh": "到达",
+          "audio": "assets/voice/arrive.wav",
+          "chunks": [
+            "We will arrive",
+            "at the airport",
+            "before sunset."
+          ],
+          "translation": "我们会在日落前抵达机场。"
+        },
+        {
+          "sense_id": "junior-3.island",
+          "en": "island",
+          "zh": "岛屿",
+          "audio": "assets/voice/island.wav",
+          "chunks": [
+            "A narrow bridge",
+            "links the island",
+            "to the mainland."
+          ],
+          "translation": "一座窄桥连接着小岛与大陆。"
+        }
+      ],
+      "article": "On my first journey abroad, I keep my ticket in my pocket. Another passenger helps me with my luggage. When we arrive at the island, a guide meets us at the port.",
+      "mystery": {
+        "name": "无主的行李箱",
+        "prompt": "箱子属于向导还是旅客？",
+        "hypotheses": [
+          "向导",
+          "旅客"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "junior-3.guide",
+            "text": "The guide has only a small bag."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "junior-3.passenger",
+            "text": "A passenger shows a photo of the missing case."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c8"
+        ],
+        "explanation": "向导的包很小，旅客出示了箱子的照片。",
+        "transfer": {
+          "prompt": "The passenger needs a seat. 谁需要座位？",
+          "choices": [
+            "乘客",
+            "向导"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "junior-4",
+      "stage": "junior",
+      "seq": 4,
+      "theme": "应急营地",
+      "boss": true,
+      "words": [
+        {
+          "sense_id": "junior-4.shelter",
+          "en": "shelter",
+          "zh": "庇护所",
+          "audio": "assets/voice/shelter.wav",
+          "chunks": [
+            "The hikers",
+            "found shelter",
+            "inside a cave."
+          ],
+          "translation": "徒步者在山洞里找到了庇护所。"
+        },
+        {
+          "sense_id": "junior-4.rescue",
+          "en": "rescue",
+          "zh": "营救",
+          "audio": "assets/voice/rescue.wav",
+          "chunks": [
+            "The team",
+            "used a rope",
+            "to rescue the climber."
+          ],
+          "translation": "队员们用绳子营救登山者。"
+        },
+        {
+          "sense_id": "junior-4.signal",
+          "en": "signal",
+          "zh": "信号",
+          "audio": "assets/voice/signal.wav",
+          "chunks": [
+            "The flashing light",
+            "sent a signal",
+            "across the lake."
+          ],
+          "translation": "闪烁的灯光向湖对岸发出信号。"
+        },
+        {
+          "sense_id": "junior-4.compass",
+          "en": "compass",
+          "zh": "指南针",
+          "audio": "assets/voice/compass.wav",
+          "chunks": [
+            "The compass",
+            "points north",
+            "even in thick fog."
+          ],
+          "translation": "即使在浓雾中，指南针也指向北方。"
+        },
+        {
+          "sense_id": "junior-4.supply",
+          "en": "supply",
+          "zh": "补给品",
+          "audio": "assets/voice/supply.wav",
+          "chunks": [
+            "Clean water",
+            "is our most important supply",
+            "on this trip."
+          ],
+          "translation": "这次旅行中，净水是我们最重要的补给品。"
+        },
+        {
+          "sense_id": "junior-4.route",
+          "en": "route",
+          "zh": "路线",
+          "audio": "assets/voice/route.wav",
+          "chunks": [
+            "The longer route",
+            "avoids",
+            "the broken bridge."
+          ],
+          "translation": "较长的路线绕开了断桥。"
+        },
+        {
+          "sense_id": "junior-4.survive",
+          "en": "survive",
+          "zh": "生存",
+          "audio": "assets/voice/survive.wav",
+          "chunks": [
+            "These plants",
+            "can survive",
+            "a long dry summer."
+          ],
+          "translation": "这些植物能熬过漫长干燥的夏季。"
+        },
+        {
+          "sense_id": "junior-4.prepare",
+          "en": "prepare",
+          "zh": "准备",
+          "audio": "assets/voice/prepare.wav",
+          "chunks": [
+            "We prepare",
+            "for the hike",
+            "by checking our equipment."
+          ],
+          "translation": "我们检查装备，为徒步做准备。"
+        }
+      ],
+      "article": "We prepare for a night in the hills. A compass helps us find a route to a shelter. Water is our most important supply. If we need a rescue team, we can send a signal. These skills help us survive.",
+      "mystery": {
+        "name": "雾里的营地",
+        "prompt": "地图上的哪条路能带大家到避风处？",
+        "hypotheses": [
+          "北线",
+          "南线"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "junior-4.compass",
+            "text": "The compass points north along the blue route."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "junior-4.shelter",
+            "text": "The route card marks a shelter on the blue route."
+          }
+        ],
+        "solution": 0,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "把指南针的方向与路线卡上的庇护所对应起来。",
+        "transfer": {
+          "prompt": "Follow the route to the shelter. 这条指令的目的地是哪里？",
+          "choices": [
+            "信号塔",
+            "庇护所"
+          ],
+          "correct": 1
+        }
+      }
+    },
+    {
+      "id": "senior-1",
+      "stage": "senior",
+      "seq": 1,
+      "theme": "科学发现",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "senior-1.hypothesis",
+          "en": "hypothesis",
+          "zh": "假设",
+          "audio": "assets/voice/hypothesis.wav",
+          "chunks": [
+            "The team",
+            "tested its hypothesis",
+            "in a second experiment."
+          ],
+          "translation": "团队在第二次实验中检验了假设。"
+        },
+        {
+          "sense_id": "senior-1.evidence",
+          "en": "evidence",
+          "zh": "证据",
+          "audio": "assets/voice/evidence.wav",
+          "chunks": [
+            "The new evidence",
+            "supports",
+            "the original claim."
+          ],
+          "translation": "新证据支持原先的主张。"
+        },
+        {
+          "sense_id": "senior-1.analyse",
+          "en": "analyse",
+          "zh": "分析",
+          "audio": "assets/voice/analyse.wav",
+          "chunks": [
+            "We analyse",
+            "the water samples",
+            "for signs of pollution."
+          ],
+          "translation": "我们分析水样，寻找污染迹象。"
+        },
+        {
+          "sense_id": "senior-1.phenomenon",
+          "en": "phenomenon",
+          "zh": "现象",
+          "audio": "assets/voice/phenomenon.wav",
+          "chunks": [
+            "A rainbow",
+            "is an optical phenomenon",
+            "caused by light and water."
+          ],
+          "translation": "彩虹是由光和水产生的光学现象。"
+        },
+        {
+          "sense_id": "senior-1.variable",
+          "en": "variable",
+          "zh": "变量",
+          "audio": "assets/voice/variable.wav",
+          "chunks": [
+            "Temperature",
+            "was the only variable",
+            "in our experiment."
+          ],
+          "translation": "温度是我们实验中的唯一变量。"
+        },
+        {
+          "sense_id": "senior-1.observe",
+          "en": "observe",
+          "zh": "观察",
+          "audio": "assets/voice/observe.wav",
+          "chunks": [
+            "Researchers observe",
+            "the birds from a distance",
+            "to avoid disturbing them."
+          ],
+          "translation": "研究人员远距离观察鸟类，以免惊扰它们。"
+        },
+        {
+          "sense_id": "senior-1.accurate",
+          "en": "accurate",
+          "zh": "精确的",
+          "audio": "assets/voice/accurate.wav",
+          "chunks": [
+            "An accurate measurement",
+            "requires",
+            "a carefully calibrated scale."
+          ],
+          "translation": "精确的测量需要仔细校准的秤。"
+        },
+        {
+          "sense_id": "senior-1.conclusion",
+          "en": "conclusion",
+          "zh": "结论",
+          "audio": "assets/voice/conclusion.wav",
+          "chunks": [
+            "The findings",
+            "led us",
+            "to a different conclusion."
+          ],
+          "translation": "这些发现使我们得出了不同的结论。"
+        }
+      ],
+      "article": "We observe a strange phenomenon in the garden. To test our hypothesis, we change one variable at a time. We analyse the evidence and check that each measurement is accurate before drawing a conclusion.",
+      "mystery": {
+        "name": "会误导人的图表",
+        "prompt": "两组植物高度不同，能直接断定是浇水次数造成的吗？",
+        "hypotheses": [
+          "可以",
+          "还需对照"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "senior-1.variable",
+            "text": "Light was another variable in the first test."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "senior-1.evidence",
+            "text": "The new evidence shows that only one group stood by a window."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "除了浇水，光照也不同，单凭这组数据无法归因。",
+        "transfer": {
+          "prompt": "试验只改变盐量。盐量是 evidence 还是 variable？",
+          "choices": [
+            "variable",
+            "evidence"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "senior-2",
+      "stage": "senior",
+      "seq": 2,
+      "theme": "人与社会",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "senior-2.community",
+          "en": "community",
+          "zh": "社区",
+          "audio": "assets/voice/community.wav",
+          "chunks": [
+            "The local community",
+            "raised money",
+            "for a new playground."
+          ],
+          "translation": "当地社区为新游乐场筹集了资金。"
+        },
+        {
+          "sense_id": "senior-2.identity",
+          "en": "identity",
+          "zh": "身份",
+          "audio": "assets/voice/identity.wav",
+          "chunks": [
+            "Her first language",
+            "is central",
+            "to her cultural identity."
+          ],
+          "translation": "她的母语对她的文化身份非常重要。"
+        },
+        {
+          "sense_id": "senior-2.diversity",
+          "en": "diversity",
+          "zh": "多样性",
+          "audio": "assets/voice/diversity.wav",
+          "chunks": [
+            "The festival",
+            "celebrates",
+            "the cultural diversity of the city."
+          ],
+          "translation": "这个节日赞颂这座城市的文化多样性。"
+        },
+        {
+          "sense_id": "senior-2.tradition",
+          "en": "tradition",
+          "zh": "传统",
+          "audio": "assets/voice/tradition.wav",
+          "chunks": [
+            "Making lanterns",
+            "is a family tradition",
+            "we still enjoy."
+          ],
+          "translation": "做灯笼是我们至今仍喜爱的家庭传统。"
+        },
+        {
+          "sense_id": "senior-2.perspective",
+          "en": "perspective",
+          "zh": "观点",
+          "audio": "assets/voice/perspective.wav",
+          "chunks": [
+            "Reading her diary",
+            "gave me",
+            "a different perspective."
+          ],
+          "translation": "读她的日记让我有了不同的看法。"
+        },
+        {
+          "sense_id": "senior-2.equality",
+          "en": "equality",
+          "zh": "平等",
+          "audio": "assets/voice/equality.wav",
+          "chunks": [
+            "The campaign",
+            "calls for equality",
+            "in access to education."
+          ],
+          "translation": "这场运动呼吁平等地获得教育机会。"
+        },
+        {
+          "sense_id": "senior-2.cooperate",
+          "en": "cooperate",
+          "zh": "合作",
+          "audio": "assets/voice/cooperate.wav",
+          "chunks": [
+            "The two schools",
+            "cooperate",
+            "on a shared art programme."
+          ],
+          "translation": "两所学校合作开展一项艺术计划。"
+        },
+        {
+          "sense_id": "senior-2.responsibility",
+          "en": "responsibility",
+          "zh": "责任",
+          "audio": "assets/voice/responsibility.wav",
+          "chunks": [
+            "Caring for the garden",
+            "became",
+            "our shared responsibility."
+          ],
+          "translation": "照看花园成了我们共同的责任。"
+        }
+      ],
+      "article": "A community can honour tradition and welcome diversity. Each person brings a different identity and perspective. When neighbours cooperate, they share the responsibility of building a town that values equality.",
+      "mystery": {
+        "name": "两份节日邀请",
+        "prompt": "怎样让新同学参与节日筹备？",
+        "hypotheses": [
+          "让所有人照抄一个方案",
+          "一起协商各自的贡献"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "senior-2.diversity",
+            "text": "The club wants its festival to reflect cultural diversity."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "senior-2.cooperate",
+            "text": "The invitation asks families to cooperate on the programme."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "活动同时强调多样性与合作，分工协商符合两个条件。",
+        "transfer": {
+          "prompt": "Two clubs cooperate on a concert. 两社团采取什么行动？",
+          "choices": [
+            "各自取消",
+            "合作筹办"
+          ],
+          "correct": 1
+        }
+      }
+    },
+    {
+      "id": "senior-3",
+      "stage": "senior",
+      "seq": 3,
+      "theme": "思考与表达",
+      "boss": false,
+      "words": [
+        {
+          "sense_id": "senior-3.interpret",
+          "en": "interpret",
+          "zh": "解释",
+          "audio": "assets/voice/interpret.wav",
+          "chunks": [
+            "Different readers",
+            "may interpret",
+            "the same poem differently."
+          ],
+          "translation": "不同读者可能会以不同方式解读同一首诗。"
+        },
+        {
+          "sense_id": "senior-3.evaluate",
+          "en": "evaluate",
+          "zh": "评价",
+          "audio": "assets/voice/evaluate.wav",
+          "chunks": [
+            "We evaluate",
+            "each proposal",
+            "against the same criteria."
+          ],
+          "translation": "我们用相同的标准评估每项提案。"
+        },
+        {
+          "sense_id": "senior-3.summarise",
+          "en": "summarise",
+          "zh": "概括",
+          "audio": "assets/voice/summarise.wav",
+          "chunks": [
+            "Please summarise",
+            "the main findings",
+            "in two sentences."
+          ],
+          "translation": "请用两句话概括主要发现。"
+        },
+        {
+          "sense_id": "senior-3.illustrate",
+          "en": "illustrate",
+          "zh": "阐明",
+          "audio": "assets/voice/illustrate.wav",
+          "chunks": [
+            "The writer",
+            "uses a story",
+            "to illustrate her point."
+          ],
+          "translation": "作者用一个故事阐明她的观点。"
+        },
+        {
+          "sense_id": "senior-3.assumption",
+          "en": "assumption",
+          "zh": "假定",
+          "audio": "assets/voice/assumption.wav",
+          "chunks": [
+            "The plan",
+            "rests on the assumption",
+            "that demand will rise."
+          ],
+          "translation": "这个计划基于需求会上升的假定。"
+        },
+        {
+          "sense_id": "senior-3.argument",
+          "en": "argument",
+          "zh": "论点",
+          "audio": "assets/voice/argument.wav",
+          "chunks": [
+            "The author",
+            "builds her argument",
+            "on three examples."
+          ],
+          "translation": "作者用三个例子构建她的论证。"
+        },
+        {
+          "sense_id": "senior-3.logical",
+          "en": "logical",
+          "zh": "合乎逻辑的",
+          "audio": "assets/voice/logical.wav",
+          "chunks": [
+            "Each step",
+            "follows a logical sequence",
+            "from cause to effect."
+          ],
+          "translation": "每一步都遵循从原因到结果的逻辑顺序。"
+        },
+        {
+          "sense_id": "senior-3.distinguish",
+          "en": "distinguish",
+          "zh": "区分",
+          "audio": "assets/voice/distinguish.wav",
+          "chunks": [
+            "The test",
+            "helps us distinguish",
+            "fact from opinion."
+          ],
+          "translation": "这项测试帮助我们区分事实和观点。"
+        }
+      ],
+      "article": "First, summarise the argument. Then identify its main assumption and evaluate the evidence. Use an example to illustrate your point. Try to distinguish a logical claim from a guess when you interpret the text.",
+      "mystery": {
+        "name": "辩论稿的空白",
+        "prompt": "作者写下的是已经核实的事实，还是尚待检验的前提？",
+        "hypotheses": [
+          "待检验的前提",
+          "已核实的事实"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "senior-3.assumption",
+            "text": "The speaker labels future demand as an assumption."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "senior-3.evaluate",
+            "text": "No survey has been run to evaluate that assumption."
+          }
+        ],
+        "solution": 0,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "假定尚未接受调查检验，不能当作既定事实。",
+        "transfer": {
+          "prompt": "文章称预算一定翻倍，却未给依据。这是哪个词？",
+          "choices": [
+            "assumption",
+            "conclusion"
+          ],
+          "correct": 0
+        }
+      }
+    },
+    {
+      "id": "senior-4",
+      "stage": "senior",
+      "seq": 4,
+      "theme": "未来城市",
+      "boss": true,
+      "words": [
+        {
+          "sense_id": "senior-4.sustainable",
+          "en": "sustainable",
+          "zh": "可持续的",
+          "audio": "assets/voice/sustainable.wav",
+          "chunks": [
+            "The town",
+            "needs a sustainable way",
+            "to supply clean water."
+          ],
+          "translation": "小镇需要一种可持续的净水供应方式。"
+        },
+        {
+          "sense_id": "senior-4.innovation",
+          "en": "innovation",
+          "zh": "创新",
+          "audio": "assets/voice/innovation.wav",
+          "chunks": [
+            "One simple innovation",
+            "doubled the output",
+            "of the old machine."
+          ],
+          "translation": "一项简单的创新让旧机器的产量翻倍。"
+        },
+        {
+          "sense_id": "senior-4.efficient",
+          "en": "efficient",
+          "zh": "高效的",
+          "audio": "assets/voice/efficient.wav",
+          "chunks": [
+            "An efficient engine",
+            "uses less fuel",
+            "for the same journey."
+          ],
+          "translation": "同样的行程中，高效的发动机消耗的燃料更少。"
+        },
+        {
+          "sense_id": "senior-4.resource",
+          "en": "resource",
+          "zh": "资源",
+          "audio": "assets/voice/resource.wav",
+          "chunks": [
+            "Fresh water",
+            "is a limited resource",
+            "in this region."
+          ],
+          "translation": "淡水是这一地区的有限资源。"
+        },
+        {
+          "sense_id": "senior-4.strategy",
+          "en": "strategy",
+          "zh": "策略",
+          "audio": "assets/voice/strategy.wav",
+          "chunks": [
+            "The new strategy",
+            "gives priority",
+            "to public transport."
+          ],
+          "translation": "新策略优先发展公共交通。"
+        },
+        {
+          "sense_id": "senior-4.adapt",
+          "en": "adapt",
+          "zh": "适应",
+          "audio": "assets/voice/adapt.wav",
+          "chunks": [
+            "Coastal towns",
+            "must adapt",
+            "to rising sea levels."
+          ],
+          "translation": "沿海城镇必须适应海平面上升。"
+        },
+        {
+          "sense_id": "senior-4.forecast",
+          "en": "forecast",
+          "zh": "预测",
+          "audio": "assets/voice/forecast.wav",
+          "chunks": [
+            "The researchers",
+            "forecast demand",
+            "using last year's figures."
+          ],
+          "translation": "研究人员用去年的数据预测需求。"
+        },
+        {
+          "sense_id": "senior-4.urban",
+          "en": "urban",
+          "zh": "城市的",
+          "audio": "assets/voice/urban.wav",
+          "chunks": [
+            "The study",
+            "compares urban gardens",
+            "with rural farms."
+          ],
+          "translation": "这项研究比较城市花园与农村农场。"
+        }
+      ],
+      "article": "Our urban garden tests a sustainable way to grow food. Water is a limited resource. An efficient watering system is our latest innovation. We forecast demand and adapt our strategy when the weather changes.",
+      "mystery": {
+        "name": "明日之城的水账",
+        "prompt": "应该先扩大管道，还是先用预测检查用水需求？",
+        "hypotheses": [
+          "先扩管",
+          "先核对预测"
+        ],
+        "clues": [
+          {
+            "id": "c4",
+            "after": 4,
+            "sense_id": "senior-4.resource",
+            "text": "The last reservoir is a limited resource."
+          },
+          {
+            "id": "c8",
+            "after": 8,
+            "sense_id": "senior-4.forecast",
+            "text": "The city's forecast predicts lower demand after repairs."
+          }
+        ],
+        "solution": 1,
+        "required_evidence": [
+          "c4",
+          "c8"
+        ],
+        "explanation": "水源有限且修复会改变需求，应先核对预测再决定工程规模。",
+        "transfer": {
+          "prompt": "The city updates its forecast after rain. 它更新了什么？",
+          "choices": [
+            "资源储备",
+            "预测"
+          ],
+          "correct": 1
+        }
+      }
+    }
+  ]
+}

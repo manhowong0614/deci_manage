@@ -1,0 +1,22 @@
+{
+  "word": {
+    "total": 152543,
+    "linked": 152543,
+    "distinct_files": 24145
+  },
+  "sentence": {
+    "total": 251136,
+    "linked": 251136,
+    "distinct_files": 52173
+  },
+  "word_41157_url": "https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/resource/hdjustice/deci/audio/en-GB/daniel-150-v1/d8/d835a94d030062e8c2aa7aedd6f041a1069a38552619634ce322f1030d9eeb35.mp3",
+  "word_66963_url": "https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/resource/hdjustice/deci/audio/en-GB/daniel-150-v1/2d/2dd2a8d7d5f731f3593b13abfe3c6de49ff4d9b7ec8f025e5d9cd91c6ad41263.mp3",
+  "sentence_113057_url": "https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/resource/hdjustice/deci/audio/en-GB/daniel-150-v1/8a/8a30199c4df7dd41b70eb52ae1b27ef05802ee35ebe1cb4fd50699922e010e2e.mp3",
+  "sentence_29900_url": "https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/resource/hdjustice/deci/audio/en-GB/daniel-150-v1/f1/f1acb7ab424cecbe36f08f7fc463e2d4d042b3b6b5b499c2636874b51f9b4d96.mp3",
+  "sentence_77237_url": "https://hdjustice2026.oss-cn-shenzhen.aliyuncs.com/resource/hdjustice/deci/audio/en-GB/daniel-150-v1/30/30812096137397b632cdad61549eb95579162567a805092097af6ebead57a5e0.mp3",
+  "oss": {
+    "objects": 76307,
+    "bytes": 1644601330,
+    "missing": 0
+  }
+}

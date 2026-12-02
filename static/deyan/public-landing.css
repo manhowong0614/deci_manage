@@ -1,0 +1,83 @@
+/* The landing page shares the reference's density while keeping Deyan's own content. */
+body.public-shell:has(#deyan-landing) {
+  --landing-bg:#f0f2f1;
+  background:radial-gradient(ellipse at 49% -30%,#e7ede9 0,transparent 59%),var(--landing-bg);
+}
+[data-study-appearance=dark] body.public-shell:has(#deyan-landing) {--landing-bg:#111813;background:radial-gradient(ellipse at 60% -20%,#253a2c,transparent 57%),var(--landing-bg)}
+.public-shell:has(#deyan-landing) #main {min-height:calc(100svh - 61px)}
+.public-shell #navigation .public-nav {width:min(1360px,calc(100% - 2 * clamp(16px,4vw,76px)));max-width:none;height:60px;padding:0;gap:17px}
+.public-nav .public-brand {gap:7px;margin-right:10px}
+.public-nav .deyan-wordmark {font-size:17px}.public-nav .deyan-roman {font-size:9px}
+.public-nav .public-help {display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 9px;font-size:13px}
+.public-nav .study-icon {width:15px;height:15px;flex:none}
+.public-nav .public-help {margin-left:auto;color:var(--muted);white-space:nowrap}
+.public-nav .public-help:hover,.public-nav .public-help[aria-current] {color:var(--brand)}
+.public-nav .club-theme {margin-left:0;width:32px;height:32px}
+.public-nav>.btn {min-height:34px;padding:6px 11px;font-size:12px}
+
+.public-shell #deyan-landing {
+  width:min(1360px,calc(100% - 2 * clamp(16px,4vw,76px)));max-width:none;
+  margin:0 auto;padding:clamp(22px,2.08vw,41px) 0 58px;overflow:visible;background:none;
+  --landing-line:color-mix(in srgb,var(--line) 75%,transparent);
+  --landing-radius:19px;
+}
+#deyan-landing .club-courses {padding-block:clamp(28px,3.7vw,58px) clamp(28px,3.1vw,48px)}
+#deyan-landing .club-sample-section {padding-block:clamp(24px,3vw,42px) 0}
+.landing-hero {position:relative;isolation:isolate;min-height:clamp(268px,16.7vw,320px);overflow:hidden;
+  background:radial-gradient(ellipse at 69% 44%,#dcebe2 0%,transparent 61%),var(--card);
+  border:1px solid var(--landing-line);border-radius:var(--landing-radius);box-shadow:0 2px 4px #17201a08}
+.landing-hero-copy {position:relative;z-index:2;width:56%;padding:clamp(28px,2.6vw,50px) clamp(19px,2.35vw,45px) 32px}
+.landing-hero h1 {margin:0;color:var(--text);font:740 clamp(38px,2.7vw,51px)/1.14 var(--sans);letter-spacing:-.055em}
+.landing-hero h1 span {color:var(--brand)}
+.landing-hero-action {display:inline-flex;align-items:center;gap:8px;padding:4px 13px 4px 4px;min-height:40px;
+  border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 68%,transparent);
+  box-shadow:0 6px 14px #17201a0a;color:var(--text);font-size:13px;text-decoration:none;margin-top:24px}
+.landing-hero-action:hover {color:var(--brand);border-color:var(--brand);text-decoration:none}
+.landing-hero-action i {display:grid;place-items:center;width:29px;height:29px;border-radius:50%;color:var(--brand);background:var(--brand-soft)}
+.landing-hero-art {position:absolute;inset:0 0 0 37%;pointer-events:none}
+.landing-portrait {position:absolute;left:33%;bottom:0;width:auto;height:95%;max-width:39%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 2px 12px #17382325)}
+.landing-type-field {position:absolute;inset:-11px 8% -6px 4%;overflow:hidden;white-space:nowrap;user-select:none;
+  font:600 9px/1.55 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--brand);opacity:.085;
+  mask-image:radial-gradient(ellipse at 55% 52%,#000 0%,transparent 75%)}
+.landing-art-caption {position:absolute;top:26%;left:19%;display:grid;gap:5px;font-size:10px;color:var(--muted);line-height:1.45}
+.landing-art-caption>b {font-size:11px;letter-spacing:.155em;color:var(--text)}
+.landing-art-caption>span {border-inline-start:1px solid color-mix(in srgb,var(--brand) 24%,var(--line));padding-inline-start:10px}
+.landing-art-brand {position:absolute;right:4.1%;top:32%;display:grid;gap:6px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em}
+.landing-art-brand strong {margin-bottom:12px;font:450 clamp(28px,3.1vw,45px)/1.1 var(--sans);letter-spacing:-.055em;color:var(--text)}
+.landing-art-brand small {font-size:8px;letter-spacing:.18em}
+[data-study-appearance=dark] .landing-hero {background:radial-gradient(ellipse at 68% 44%,#31543c 0%,transparent 60%),var(--card)}
+
+.club-home .club-course[data-chosen-practice] {border-color:color-mix(in srgb,var(--brand) 50%,var(--line));background:color-mix(in srgb,var(--brand-soft) 38%,var(--card))}
+
+@media(prefers-reduced-motion:no-preference) {
+  .landing-hero-copy {animation:landing-in .38s ease-out both}
+  .landing-portrait,.landing-art-brand {animation:landing-in .55s .09s ease-out both}
+  @keyframes landing-in {from {opacity:0}to {opacity:1}}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .landing-hero::after {content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:radial-gradient(ellipse 275px 160px at var(--hover-x,50%) var(--hover-y,50%),#8bb89a35,transparent 82%);
+    transition:opacity .25s ease}
+  .landing-hero.landing-pointer-active::after {opacity:1}
+  .landing-portrait,.landing-type-field {transition:translate .28s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+  .landing-pointer-active .landing-portrait {translate:var(--portrait-x,0) 0}
+  .landing-pointer-active .landing-type-field {translate:var(--letters-x,0) var(--letters-y,0);opacity:.16}
+}
+@media(max-width:1080px) {
+  .landing-art-caption {left:11%}.landing-art-brand {right:3%}
+}
+@media(max-width:850px) {
+  .landing-art-caption {display:none}.landing-portrait {left:21%;height:88%;max-width:48%}
+}
+@media(max-width:640px) {
+  .public-shell #navigation .public-nav {height:auto;min-height:70px;gap:4px 8px;padding:8px 0 6px}
+  .public-nav .public-brand {margin:0}.public-nav .deyan-roman {display:none}.public-nav .public-help {padding:3px 0;font-size:11px}
+  .public-nav .public-help svg {display:none}.public-nav .club-theme {height:26px;width:26px}.public-nav .club-theme svg {width:15px;height:15px}
+  .public-nav>.btn {padding:4px 9px;font-size:11px;min-height:29px}
+  .public-shell #deyan-landing {padding-top:13px}
+  .landing-hero {min-height:195px;border-radius:15px}.landing-hero-copy {padding:22px 0 15px 13px;width:61%}
+  .landing-hero h1 {font-size:clamp(27px,7.5vw,39px)}
+  .landing-hero-action {min-height:32px;padding:3px 8px 3px 3px;font-size:11px;margin-top:18px}.landing-hero-action i {width:23px;height:23px}
+  .landing-hero-art {inset-inline-start:38%}.landing-portrait {height:74%;left:auto;right:-7px;max-width:73%}
+  .landing-art-brand {top:10px;right:9px;gap:2px;font-size:7px}.landing-art-brand strong {font-size:21px;margin:0}.landing-art-brand small {display:none}
+}

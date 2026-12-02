@@ -1,0 +1,19 @@
+{% extends 'library/base.html' %}
+{% from 'portals/forms.html' import filters,pager with context %}
+{% block content %}
+<div class="workspace-page" data-paged-list="library">
+<header class="workspace-header">
+  <div><p class="context">得言英语学习</p><h1>课程库</h1></div>
+  <a class="button secondary" href="{{ url_for('deyan.learn', _anchor='/subjects') }}">按学段练习</a>
+</header>
+{{ filters(tracks,kinds) }}
+<p class="result-count">共 {{ page.total }} 门课程</p>
+<div class="course-grid" data-page-items>{% for edition in page.items %}{% set c=edition.content %}
+<article class="course-card" data-page-key="{{ edition.course_id }}"><div class="course-type"><span>{{ track_label(c.track) }}</span><span>{{ c.kind }}</span></div>
+  <h2><a href="{{ url_for('library.lesson',course_id=edition.course_id) }}">{{ c.title }}</a></h2><p>{{ c.intro }}</p>
+  <div class="card-foot"><span>{{ (c.questions|length ~ ' 道题') if c.questions else '写译练习' }}</span><div>
+    {% if learner and learner.audience=='teacher' %}<a class="under" href="{{ url_for('library.teaching',course_id=edition.course_id) }}">备课</a>{% elif learner and learner.audience=='parent' %}<a class="under" href="{{ url_for('library.family',course_id=edition.course_id) }}">陪练提示</a>{% endif %}
+    <a class="under" href="{{ url_for('library.lesson',course_id=edition.course_id) }}">开始学习</a></div></div>
+</article>{% else %}<div class="empty" data-page-empty>暂无符合条件的已发布课程。</div>{% endfor %}</div>
+{{ pager(page) }}</div>
+{% endblock %}

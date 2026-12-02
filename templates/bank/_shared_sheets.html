@@ -1,0 +1,9 @@
+{% if shared.total %}
+<section class="detail-section engagement-panel shared-sheets" id="shared-sheets" aria-labelledby="pack-shared-title" data-paged-list="shared-sheets">
+  <div class="engagement-heading"><h2 id="pack-shared-title">已分享的答卷 <span class="engagement-count">{{ shared.total }} 份</span></h2></div>
+  <div data-page-items>{% for a in shared.items %}
+    <div class="shared-sheet" data-page-key="{{ a.id }}"><a href="{{ url_for('bank.shared_answer',course_id=entry.course_id,attempt_id=a.id) }}">{{ a.author.nickname }}的答卷</a><time datetime="{{ a.created_at.date() }}">{{ a.created_at.strftime('%Y-%m-%d') }}</time></div>
+  {% else %}<p class="muted-note" data-page-empty>这一页没有答卷。</p>{% endfor %}</div>
+  {{ pager(shared,'sheets','答卷分页','shared-sheets') }}
+</section>
+{% endif %}

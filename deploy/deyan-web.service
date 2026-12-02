@@ -1,0 +1,16 @@
+﻿[Unit]
+Description=Deyan English learning website
+After=network.target
+
+[Service]
+User=deyan
+Group=deyan
+WorkingDirectory=/opt/deyan
+EnvironmentFile=/opt/deyan/.env
+ExecStart=/opt/deyan/.venv/bin/gunicorn -c wsgi.py app:create_app()
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

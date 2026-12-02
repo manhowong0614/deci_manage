@@ -1,0 +1,152 @@
+{% extends 'library/base.html' %}
+{% from 'portals/forms.html' import pager with context %}
+{% from 'study/navigation.html' import icon,stage_picker with context %}
+{% from 'bank/_catalog_card.html' import catalog_card with context %}
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% from 'library/_collection_topbar.html' import collection_topbar with context %}
+{% from 'vocabulary/_card.html' import book_card with context %}
+{% macro monthly_button(url) %}<a class="catalog-monthly-trigger" href="{{ url }}" data-monthly-open aria-haspopup="dialog">
+  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 16.5h14M5.5 13V9m4.5 4V4m4.5 9V7"/></svg><span>{{ ui('月度榜单') }}</span></a>{% endmacro %}
+{% block head %}{{ super() }}{% include 'bank/_course_assets.html' %}{% include 'vocabulary/_style.html' %}{% endblock %}
+{% set pack_name=track %}
+{% set topic_labels={'阅读':'阅读理解','段落匹配':'七选五' if stage=='senior' else '段落匹配'} %}
+{% set topic_listing=scope!='mine' and section=='specials' and (selected in kinds or selected=='写作') %}
+{% set catalog_labels=bank_categories if section=='papers' else topic_labels %}
+{% set selected_label=catalog_labels.get(selected,selected) %}
+{% set section_name='真题模拟' if section=='papers' else '题型专栏' %}
+{% set overview_name=ui(({'junior':'初中','senior':'高中'}.get(stage,pack_name))~section_name) if public_lang=='zh-CN' or stage in ('junior','senior') else ui(pack_name)~' · '~ui(section_name) %}
+{% block title %}{% if word_catalog %}{{ ui(pack_name) }} · {{ ui('词汇库') }}{% elif scope=='mine' %}{{ ui(pack_name) }} · 我的题库{% elif topic_listing %}{{ ui(pack_name) }} · {{ ui(selected_label) }}{% else %}{{ overview_name }}{% endif %} · 得言{% endblock %}
+{% block content %}
+{% set active_sort=sort if sort!='recommended' else none %}
+{% set filters=dict(section=section,stage=stage,scope=scope if scope!='public' else none,grade=request.args.get('grade') if stage=='junior' else none,q=request.args.get('q') or none,edition=word_edition or none) %}
+{% set refined=filters.grade or filters.q or scope in ('platform','members') %}
+{% set public_exam=not word_catalog and scope!='mine' %}
+<div class="pack-catalog" data-stage="{{ stage }}" data-catalog-layout="{{ 'personal' if scope=='mine' else 'topic' if topic_listing else 'overview' if public_exam else 'standard' }}" data-catalog-view{% if word_catalog %} data-vocabulary-catalog{% endif %}>
+{% if public_exam %}
+{% set modes=namespace(tabs=[]) %}
+{% for key,label in pack_sections.items() %}{% set modes.tabs=modes.tabs+[(url_for('bank.index',section=key,stage=stage),ui(label),key==section,ui('练习方式'))] %}{% endfor %}
+{% set monthly_url=url_for('bank.monthly',section=section,stage=stage) %}
+{% set headline=(selected_label~'题型专栏' if public_lang=='zh-CN' else ui(selected_label)~' · '~ui('题型专栏')) if topic_listing else overview_name %}
+{% call course_topbar(headline,url_for('bank.index',sort=active_sort,**filters) if topic_listing else none,ui('返回题型总览'),catalog_header=true,mode_tabs=modes.tabs if not topic_listing else ()) %}
+  {% if section=='specials' %}<div class="catalog-discover">{% include 'bank/_catalog_search.html' %}{{ monthly_button(monthly_url) }}</div>{% endif %}
+{% endcall %}
+{% elif scope=='mine' %}
+  {% call collection_topbar('bank',stage,section) %}
+    {% if section=='papers' and school_catalog %}<a class="collection-action" href="{{ url_for('bank.upload',section='papers',stage=stage,scope='mine') }}">{{ icon('add') }}{{ t('上传试卷','Upload paper') }}</a>{% endif %}
+  {% endcall %}
+{% else %}
+{% set vocabulary_tabs=[(url_for('bank.index',section='words',stage=stage), t('教材同步','Textbook vocabulary') if school_catalog else t('词汇训练','Vocabulary training'), true, t('词汇','Vocabulary'))] %}
+{% call course_topbar(ui(pack_name),catalog_header=true,mode_tabs=vocabulary_tabs) %}
+  <div class="catalog-discover">{% include 'bank/_catalog_search.html' %}{{ monthly_button(url_for('bank.monthly',section='words',stage=stage)) }}</div>
+{% endcall %}
+{% endif %}
+<div class="catalog-list-body">
+{% set featured_block %}<div data-catalog-featured{% if not weekly_items %} hidden{% endif %}>
+{% if weekly_items %}
+<section class="catalog-featured" aria-labelledby="featured-title">
+  <h2 id="featured-title">{{ ui('本周主编精选') }}</h2>
+  <div class="pack-grid">{% for e in weekly_items %}{{ catalog_card(e, 'weekly') }}{% endfor %}</div>
+</section>
+{% endif %}
+</div>{% endset %}
+{{ featured_block }}
+<div data-catalog-tools{% if grouped %} hidden{% endif %}>
+{% if not grouped %}
+{% if textbook_versions %}
+<nav class="vocab-edition-filter" aria-label="{{ t('教材版本','Textbook versions') }}" data-catalog-group="edition">
+  <a data-catalog-link href="{{ url_for('bank.index',sort=active_sort,**dict(filters,edition=none)) }}"{% if not word_edition %} aria-current="true"{% endif %}>{{ t('全部版本','All versions') }}</a>
+  {% for key,(zh,en,aliases) in textbook_versions.items() %}
+  <a data-catalog-link href="{{ url_for('bank.index',sort=active_sort,**dict(filters,edition=key)) }}"{% if key==word_edition %} aria-current="true"{% endif %}>{{ t(zh,en) }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% if not topic_listing and not word_catalog %}
+<div class="catalog-topic-row{% if section=='papers' %} catalog-paper-filters{% endif %}">
+{% if section=='papers' %}
+<form class="topic-choices segmented-control" aria-label="{{ ui('试卷类别') }}" method="get" action="{{ url_for('bank.index',section='papers') }}" data-catalog-paper-filter data-catalog-group="type">
+  <input type="hidden" name="stage" value="{{ stage }}">
+  {% for name,value in [('scope',filters.scope),('grade',filters.grade),('q',filters.q),('sort',active_sort)] if value %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  {% for key in ['','exam','mock'] %}<button type="submit" name="type" value="{{ key }}"{% if selected==key %} aria-current="true"{% endif %}>{{ ui(bank_categories[key] if key else '全部试卷') }}</button>{% endfor %}
+</form>
+<div class="catalog-discover">{% include 'bank/_catalog_search.html' %}{% if public_exam %}{{ monthly_button(monthly_url) }}{% endif %}</div>
+{% else %}
+<nav class="topic-choices segmented-control" aria-label="{{ ui('选择题型') }}" data-catalog-group="type">
+  {% for key in ['']+kinds|list %}
+    {% set label=topic_labels.get(key,key) if key else '全部题型' %}
+    <a data-catalog-link href="{{ url_for('bank.index',type=key or none,sort=active_sort,**filters) }}"{% if selected==key %} aria-current="true"{% endif %}>{{ ui(label) }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+</div>
+{% endif %}
+<div class="list-tools">
+<div class="catalog-refine">
+{% if scope=='mine' and school_catalog %}{{ stage_picker(stage,section,scope) }}{% endif %}
+{% if scope=='mine' and section!='papers' %}{% include 'bank/_catalog_search.html' %}{% endif %}
+{% if scope!='mine' or stage=='junior' %}
+<details class="catalog-filter catalog-dropdown" data-study-popup name="catalog-tools"><summary>{{ icon('filter') }}{{ ui('更多筛选') }}{% if filters.grade or scope in ('platform','members') %}<i class="filter-applied" aria-label="{{ t('已筛选','Filters applied') }}"></i>{% endif %}</summary>
+<form method="get" class="catalog-filter-form catalog-panel" action="{{ url_for('bank.index',section=section) }}" data-catalog-filter><input type="hidden" name="stage" value="{{ stage }}">{% if selected %}<input type="hidden" name="type" value="{{ selected }}">{% endif %}
+  {% if word_edition %}<input type="hidden" name="edition" value="{{ word_edition }}">{% endif %}
+  {% if active_sort %}<input type="hidden" name="sort" value="{{ active_sort }}">{% endif %}
+  {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
+  {% if stage=='junior' %}<label><span>{{ t('年级','Grade') }}</span><select name="grade" aria-label="{{ t('年级','Grade') }}"><option value="">全部</option>{% for grade in school_grades %}<option{% if request.args.get('grade')==grade %} selected{% endif %}>{{ grade }}</option>{% endfor %}</select></label>{% endif %}
+  {% if scope=='mine' %}<input type="hidden" name="scope" value="mine">{% else %}<label><span>{{ t('来源','Source') }}</span><select name="scope" aria-label="{{ t('来源','Source') }}">{% for key,label in [('public','全部公开'),('platform','D. 得言Deyan'),('members','用户分享')] %}<option value="{{ key }}"{% if scope==key %} selected{% endif %}>{{ ui(label) }}</option>{% endfor %}</select></label>{% endif %}
+  <button class="filter-action" data-catalog-apply type="submit">{{ t('应用筛选','Apply filters') }}</button>
+</form></details>
+{% endif %}
+{% if refined %}<a class="catalog-reset" data-catalog-link href="{{ url_for('bank.index',section=section,stage=stage,scope='mine' if scope=='mine' else none,type=selected or none,sort=active_sort,edition=word_edition or none) }}">{{ t('清除筛选','Clear filters') }}</a>{% endif %}
+</div>
+<div class="catalog-order">
+  <p class="exam-count">{{ t('共 ','') }}<strong>{{ catalog_total + (vocabulary_books|length if word_catalog else 0) }}</strong> {{ t('份试卷','papers') if section=='papers' else t('项','resources') if word_catalog else t('个课程包','practice sets') }}</p>
+  <details class="catalog-sort catalog-dropdown" data-study-popup name="catalog-tools">
+    <summary>{{ icon('sort') }}{{ ui(sort_options[sort]) }}</summary>
+    <nav class="sort-options catalog-panel" aria-label="{{ ui('课程包排序') }}">
+      {% for key,label in sort_options.items() %}
+      <a data-catalog-link href="{{ url_for('bank.index',type=selected or none,sort=key if key!='recommended' else none,**filters) }}"{% if sort==key %} aria-current="true"{% endif %}>{{ ui(label) }}{% if sort==key %}<span aria-hidden="true">✓</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+  </details>
+</div></div>
+{% endif %}
+</div>
+<div class="catalog-results" data-catalog-results data-paged-list="bank">
+<div class="catalog-feedback"><span data-catalog-status role="status"></span><button type="button" data-catalog-retry hidden>{{ t('重试','Retry') }}</button></div>
+{% if vocabulary_books %}
+  <section class="vocab-library" aria-labelledby="vocab-books-heading">
+    <h2 class="study-sr" id="vocab-books-heading">{{ t('教材词汇','Textbook vocabulary') }}</h2>
+    <div class="vocab-book-grid pack-grid">
+    {% for item in vocabulary_books %}
+      {{ book_card(item) }}
+    {% endfor %}
+    </div>
+  </section>
+  {% if page.items %}<h2 class="vocab-list-heading">{{ t('词包与练习','Word lists and exercises') }}</h2>{% endif %}
+{% endif %}
+{% if grouped and groups %}
+  <div class="catalog-topic-groups">
+  {% for kind,count,items in groups %}{% set label=catalog_labels.get(kind,kind) %}
+    <section class="catalog-topic-group" aria-labelledby="topic-group-{{ loop.index }}">
+      <a class="catalog-topic-heading" href="{{ url_for('bank.index',type=kind,sort=active_sort,**filters) }}" aria-label="{{ ui('查看全部') }}{{ ' ' if public_lang=='en' else '' }}{{ ui(label) }}">
+        <h2 id="topic-group-{{ loop.index }}">{{ ui(label) }}{% if public_lang=='zh-CN' and section=='specials' and topic_english(label) %}<span class="catalog-topic-english" lang="en">{{ topic_english(label) }}</span>{% endif %}</h2>
+        <span class="catalog-topic-link">{{ ui('查看全部') }} <svg class="study-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></span>
+      </a>
+      <div class="exam-list pack-grid">{% for e in items %}{{ catalog_card(e) }}{% endfor %}</div>
+    </section>
+  {% endfor %}
+  </div>
+{% else %}
+<div class="exam-list pack-grid" data-page-items>
+{% for e in (page.items if page else ()) %}{{ catalog_card(e) }}
+{% else %}{% if not vocabulary_books %}<div class="catalog-empty" data-page-empty>
+  <p>{% if word_edition and not refined %}{{ t('该版本暂未上线词汇','No vocabulary is available for this edition yet') }}{% else %}{{ ui('暂无符合条件的词包' if word_catalog and refined else '此栏目还没有发布词包' if word_catalog else '你还没有上传符合条件的练习' if scope=='mine' else '此栏目还没有发布资料' if not school_catalog and not (selected or refined) else '暂无符合条件的练习') }}{% endif %}</p>
+</div>{% endif %}{% endfor %}</div>{% if page %}{{ pager(page) }}{% endif %}
+{% endif %}
+</div>
+<dialog class="monthly-dialog" id="monthly-rankings" aria-labelledby="monthly-dialog-title">
+  <header><h2 id="monthly-dialog-title">{{ ui('月度榜单') }}</h2>
+  <form method="dialog"><button type="submit" aria-label="{{ ui('关闭') }}" autofocus>×</button></form></header>
+  <div data-monthly-body aria-live="polite" data-loading="{{ ui('加载中…') }}" data-error="{{ ui('榜单暂时无法加载。') }}"></div>
+</dialog>
+</div></div>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='deyan/catalog-navigation.js',v='14') }}"></script>{% endblock %}

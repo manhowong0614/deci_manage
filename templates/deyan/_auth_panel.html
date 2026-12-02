@@ -1,0 +1,29 @@
+{% from 'deyan/auth_fields.html' import identifier,password,profile with context %}
+{% set args = {'section': section} if section else {} %}
+  <h1>{{ t("创建学习账号","Create your account") if register else (t("密码登录","Log in with a password") if password_mode else t("微信扫码登录","Log in with WeChat")) }}</h1>
+  {% if password_mode %}
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('deyan.register' if register else 'deyan.login', **args) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if register %}{{ profile(audiences) }}{% endif %}
+      {{ identifier() }}{{ password(register) }}
+      <button class="primary" type="submit">{{ t("注册并开始学习","Sign up and start learning") if register else t("登录","Log in") }}</button>
+    </form>
+  {% elif wechat_ready %}
+    <div id="wechat-login" data-start="{{ url_for('wechat.start', **args) }}" data-status="{{ url_for('wechat.status', **args) }}">
+      <div class="code-box"><img id="qr-image" alt="{{ t("用微信扫描得言公众号登录二维码","WeChat login QR code for Deyan") }}" referrerpolicy="no-referrer" hidden><span id="qr-placeholder">{{ t("正在申请二维码…","Requesting a QR code…") }}</span></div>
+      <p id="qr-status" class="hint" role="status" aria-live="polite">{{ t("首次扫码，请在微信中确认关注公众号。","On your first scan, confirm that you want to follow the account in WeChat.") }}</p>
+      <button type="button" id="qr-refresh" class="text-button" hidden>{{ t("刷新二维码","Refresh QR code") }}</button>
+    </div>
+    <noscript><p class="hint">{{ t("扫码登录需要启用 JavaScript，也可使用下方的密码登录。","Scanning requires JavaScript. You can use the password option below instead.") }}</p></noscript>
+  {% else %}
+    <div class="pending-notice"><strong>{{ t("微信扫码暂未开通","WeChat login is not available yet") }}</strong><p>{{ t("你可以先用邮箱或手机号登录，继续学习。","Use your email or phone number to log in.") }}</p></div>
+  {% endif %}
+  {% if not register %}
+    <div class="divider"><span>{{ t("其他登录方式","Other ways to log in") }}</span></div>
+    <a class="alternate" data-auth-link href="{{ url_for('deyan.login', method='wechat' if password_mode else 'password', **args) }}">
+      {% if password_mode %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 10.2c-.6-3.5-3.8-5.8-7.6-5.2S2 8.5 2.5 12c.2 1.5 1.1 2.8 2.4 3.8l-.6 2.6 2.9-1.5 2 .2M20 17.8l.6 2-2.4-1.1c-3 .9-6.2-.5-7.1-3.1s.9-5.1 3.9-5.7c3.1-.7 6.1.9 6.7 3.7.3 1.6-.3 3-1.7 4.2Z"/></svg>{{ t("微信扫码","Scan with WeChat") }}
+      {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="8.5" r="4.5"/><path d="m12 12-8 8H2v-3l4-4h3"/></svg>{{ t("邮箱或手机号密码登录","Log in with email or phone") }}{% endif %}
+    </a>
+  {% endif %}
+  <p class="switch">{{ t("已经有账号？","Already have an account?") if register else t("还没有账号？","New to Deyan?") }} <a data-auth-link href="{{ url_for('deyan.login',method='password',**args) if register else url_for('deyan.register',**args) }}">{{ t("去登录","Log in") if register else t("创建账号","Create an account") }}</a></p>

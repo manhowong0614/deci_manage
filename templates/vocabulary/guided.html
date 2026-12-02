@@ -1,0 +1,64 @@
+{% extends 'library/base.html' %}
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% block head %}{{ super() }}{% include 'library/_course_chrome_asset.html' %}{% include 'vocabulary/_style.html' %}{% endblock %}
+{% block title %}{{ title }} · {{ t('词汇训练','Vocabulary training') }} · 得言{% endblock %}
+{% block content %}
+{{ course_topbar(title,back,t('返回小课目录','Back to lessons')) }}
+<section class="vocab-guided" aria-label="{{ t('词汇训练','Vocabulary training') }}" data-guided-vocab data-csrf="{{ csrf_token }}">
+  <div class="vocab-guided-top">
+    <div class="vocab-training-meter"><progress data-guide="meter" max="{{ view.total or 1 }}" value="{{ view.complete }}" aria-label="{{ t('本轮进度','Round progress') }}"></progress><span data-guide="count">{{ view.complete }} / {{ view.total }}</span></div>
+    <details class="vocab-guided-menu">
+      <summary>{{ t('更多玩法','More ways to practise') }}</summary>
+      <nav aria-label="{{ t('更多玩法','More ways to practise') }}">
+        {% include 'vocabulary/_writing_links.html' %}
+        <a class="vocab-guided-menu-break" href="{{ request.path }}?mode=game&amp;game=match">{{ t('单词配对','Match pairs') }}</a>
+        <a href="{{ request.path }}?mode=game&amp;game=meaning">{{ t('词义快选','Meaning quiz') }}</a>
+        <a href="{{ request.path }}?mode=game&amp;game=listen">{{ t('听音辨义','Listen and choose') }}</a>
+        <a href="{{ request.path }}?mode=game&amp;game=retry">{{ t('错词挑战','Missed-word challenge') }}</a>
+        <a href="{{ request.path }}?task=copy&amp;typing=1">{{ t('单词打字','Word typing') }}</a>
+        {% if has_examples %}<a href="{{ request.path }}?mode=sentence&amp;typing=1">{{ t('整句打字','Sentence typing') }}</a>{% endif %}
+      </nav>
+    </details>
+  </div>
+  <div class="vocab-guided-stage" data-guide="stage" hidden>
+    <p class="vocab-guided-phase" data-guide="phase"></p>
+    <div class="vocab-guided-word" data-guide="wordline">
+      <h1 id="guided-word" lang="en" data-guide="word"></h1>
+      <button type="button" class="vocab-speak" data-guide="speak" aria-label="{{ t('播放发音','Play pronunciation') }}">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zm13-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+    </div>
+    <p class="vocab-phonetics" data-guide="ipa"></p>
+    <h2 id="guided-prompt" class="vocab-guided-prompt"><span data-guide="gloss"></span><span data-guide="context" lang="en" hidden><span data-guide="before"></span><span class="vocab-guided-blank" aria-label="{{ t('空格','Blank') }}"></span><span data-guide="after"></span></span></h2>
+    <div class="vocab-guided-example" data-guide="example" hidden><p lang="en"></p><p lang="zh-CN"></p></div>
+    <div class="vocab-actions vocab-guided-actions" data-guide="learn" hidden>
+      <button type="button" class="button" data-guide="study" aria-describedby="guided-word guided-prompt">{{ t('跟打一次','Type it once') }}</button>
+      <button type="button" class="vocab-quiet" data-guide="quick">{{ t('认识，直接默写','I know it. Test me.') }}</button>
+    </div>
+    <form class="vocab-typing vocab-guided-typing" data-guide="form" hidden>
+      <div class="vocab-typing-guide" data-guide="letters" aria-hidden="true" hidden></div>
+      <label class="study-sr" for="guided-answer">{{ t('输入单词','Type the word') }}</label>
+      <input id="guided-answer" data-guide="answer" lang="en" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-describedby="guided-prompt guided-feedback" placeholder="{{ t('输入单词','Type the word') }}">
+      <p class="vocab-guided-hint" data-guide="hint-text" hidden></p>
+      <div class="vocab-actions vocab-guided-actions">
+        <button class="button" type="submit">{{ t('提交','Check') }}</button>
+        <button class="vocab-quiet" type="button" data-guide="hint">{{ t('给个提示','Hint') }}</button>
+        <button class="vocab-quiet" type="button" data-guide="later">{{ t('稍后再练','Practise later') }}</button>
+      </div>
+    </form>
+  </div>
+  <div class="vocab-guided-finish" data-guide="finish" hidden>
+    <h1 tabindex="-1" data-guide="end-title"></h1>
+    <p data-guide="results"></p>
+    <p class="vocab-guided-due" data-guide="due"></p>
+    <div class="vocab-actions">
+      <button type="button" class="button" data-guide="next-round">{{ t('继续训练','Continue training') }}</button>
+      <a class="button secondary" href="{{ back }}">{{ t('返回小课目录','Back to lessons') }}</a>
+    </div>
+  </div>
+  <p id="guided-feedback" class="vocab-guided-feedback" role="status" data-guide="feedback"></p>
+  <noscript><p class="vocab-status">{{ t('词汇训练需要启用 JavaScript。','Enable JavaScript to practise vocabulary.') }}</p></noscript>
+  <script type="application/json" data-guide="data">{{ {'view':view,'locale':public_lang}|tojson }}</script>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static',filename='deyan/vocab-guided.js',v='1') }}"></script>{% endblock %}

@@ -1,0 +1,49 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="screen">
+  <div class="hero">
+    <img class="land" :src="world.image">
+    <div class="shade"></div>
+    <div class="hero-copy"><span class="kicker">{{world.name}}</span><span class="headline">单词配对</span><span class="chapter">{{stageName}}篇 · 第 {{level + 1}} 关 · {{theme}}</span></div>
+  </div>
+  <template v-if="(sheet!=='result')">{% endraw %}{% include 'deci/guide.html' %}{% raw %}
+</template>
+  <div class="panel">
+    <word-preview v-if="(!hasPicked &amp;&amp; !sheet)" :words="review" :title="theme" label="预览本局词"></word-preview>
+    <div class="title-row"><div class="title">词卡配对</div><div class="progress">已消除 <span class="number">{{matches}}</span> / {{total}}</div></div>
+    <div class="track"><div class="fill" :style="'width:' + (matches / total * 100) + '%'"></div></div>
+    <div class="stats"><div>得分 <span>{{score}}</span></div><div>连击 <span>×{{combo}}</span></div><div>用时 <span>{{time}}</span></div></div>
+    <div class="column-labels"><span>英文单词</span><span>中文释义</span></div>
+    <div class="columns">
+      <div class="column" v-for="(column, index) in columns" :key="column.side">
+        <button v-for="(item, index) in column.cards" :key="item.id" :class="'card ' + (item.state) + ' ' + (item.long ? 'long' : '')" :disabled="(item.state === 'gone' || locked)" :data-side="column.side" :data-id="item.id" @click="act('pick', $event)" :aria-label="item.text">{{item.text}}</button>
+      </div>
+    </div>
+    <div class="message">{{message}}</div>
+    <div class="actions"><button @click="act('hint', $event)" :disabled="(!hints || locked || matches === total)">提示 ×{{hints}}</button><button @click="act('shuffle', $event)" :disabled="(locked || matches === total)">洗牌</button><button @click="act('openMenu', $event)">音效设置</button></div>
+  </div>
+  <div class="record"><span>本关最高分</span><span>{{best || '—'}}</span></div>
+</div>
+<div v-if="sheet" class="overlay">
+  <div class="sheet"><div class="sheet-scroll"><div class="sheet-body">
+    <template v-if="(sheet === 'menu')">
+      <div class="sheet-title">音效设置</div>
+      <button class="option" @click="act('toggleSound', $event)">游戏音效　{{sound ? '开' : '关'}}</button>
+      <button class="primary" @click="act('closeMenu', $event)">返回当前游戏</button>
+    </template>
+    <template v-else>
+      <div class="glints" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div><div class="sheet-stars">{{stars}}</div><div class="sheet-title">{{theme}} · 完成</div>
+      <div class="intro">{{score}} 分　·　用时 {{time}}</div><div class="sub">金币 +{{reward.coins || 0}} · +{{reward.gain}} 经验值 · Lv.{{reward.level}} · {{reward.rank}}{{reward.promoted?' · 段位晋升':reward.levelUp?' · 升级':''}}</div>
+      <div class="review" v-for="(item, index) in review" :key="item.en"><span>{{item.en}}</span><span>{{item.zh}}</span></div>
+      <button class="soft" @click="act('shop', $event)">去发现小铺</button><button class="primary" @click="act('nextRound', $event)">{{nextLabel}}</button><button class="option" @click="act('replay', $event)">再玩一次</button><button class="option" @click="act('library', $event)">查看词库与错题</button>
+    </template>
+  </div></div></div>
+</div>
+
+<div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

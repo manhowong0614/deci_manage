@@ -1,0 +1,23 @@
+{% extends 'deyan/auth_layout.html' %}
+{% from 'portals/inline_help.html' import inline_help %}
+{% from 'portals/forms.html' import csrf with context %}
+{% block title %}{{ '激活运营账号' if activating else '运营者登录' }} · 得言管理后台{% endblock %}
+{% block brand_subtitle %}管理后台{% endblock %}
+{% block auth_art %}
+<aside class="study-photo" aria-label="学生在英语读本上用铅笔标出句子">
+  <img src="{{ url_for('static',filename='deyan/english-reading-desk.webp') }}" alt="" fetchpriority="high">
+  <p>得一分知，<br>言一分明。</p>
+</aside>
+{% endblock %}
+{% block content %}
+  <h1>{{ '激活运营账号' if activating else '运营者登录' }}</h1>
+  {% if activating %}{{ inline_help("请使用管理员提供的一次性邀请码。","运营账号激活说明") }}{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">{{ csrf() }}
+    {% if activating %}<label>邀请码<input type="password" required name="code" autocomplete="off"></label>{% endif %}
+    <label>运营邮箱<input type="email" required name="email" maxlength="254" autocomplete="username" value="{{ request.form.get('email','') }}"></label>
+    <label>密码<input type="password" required name="password" minlength="10" maxlength="128" autocomplete="{{ 'new-password' if activating else 'current-password' }}" {% if activating %}placeholder="至少 10 个字符"{% endif %}></label>
+    <button class="primary" type="submit">{{ '激活并进入后台' if activating else '登录管理后台' }}</button>
+  </form>
+  <p class="switch"><a href="{{ url_for('admin.login') if activating else url_for('admin.activate') }}">{{ '已有运营账号，去登录' if activating else '使用邀请码激活账号' }}</a></p>
+{% endblock %}

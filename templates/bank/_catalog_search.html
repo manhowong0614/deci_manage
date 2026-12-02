@@ -1,0 +1,10 @@
+<form class="catalog-search" method="get" role="search" action="{{ url_for('bank.index',section=section) }}" data-catalog-search{% if search_hints %} data-search-hints='{{ search_hints|tojson }}' data-search-popular="{{ t('大家都在搜：','Trending: ') }}" data-search-suggest="{{ t('试试搜索：','Try searching for: ') }}"{% if section!='words' %} data-search-track="{{ url_for('bank.catalog_search_popularity',section=section) }}" data-csrf="{{ csrf_token }}"{% endif %}{% endif %}>
+  <input type="hidden" name="stage" value="{{ stage }}">
+  {% if filters.scope %}<input type="hidden" name="scope" value="{{ filters.scope }}">{% endif %}
+  {% if filters.grade %}<input type="hidden" name="grade" value="{{ filters.grade }}">{% endif %}
+  {% if filters.edition %}<input type="hidden" name="edition" value="{{ filters.edition }}">{% endif %}
+  {% if selected %}<input type="hidden" name="type" value="{{ selected }}">{% endif %}
+  {% if active_sort %}<input type="hidden" name="sort" value="{{ active_sort }}">{% endif %}
+  <button type="submit" aria-label="{{ t('搜索题库','Search the bank') }}" title="{{ t('搜索题库','Search the bank') }}">{{ icon('search') }}</button>
+  <input type="search" name="q" value="{{ filters.q or '' }}" aria-label="{{ t('按名称搜索','Search by title') }}" placeholder="{{ t('按名称搜索','Search by title') }}" maxlength="120" autocomplete="off">
+</form>

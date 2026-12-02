@@ -1,0 +1,7 @@
+{% extends 'deyan/auth_layout.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}{% include 'deyan/_auth_panel.html' %}{% endblock %}
+{% block scripts %}
+  <script defer src="{{ url_for('static',filename='deyan/auth-panel.js',v='1') }}"></script>
+  <script defer src="{{ url_for('static',filename='deyan/auth-wechat.js',v='3') }}"></script>
+{% endblock %}

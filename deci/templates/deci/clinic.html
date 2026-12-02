@@ -1,0 +1,10 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+<div class="wrap"><div class="heading">我的错词处方</div>
+<template v-if="(total &amp;&amp; !done)">{% endraw %}{% include 'deci/guide.html' %}{% raw %}
+</template>
+<div v-if="(!done)" class="block"><div class="small">语境回忆 · {{index+1}} / {{total}}</div><div class="section group">{{word.cloze}}</div><div class="sub">{{word.translation}}</div><input class="soft" placeholder="写出缺少的英文单词" :value="input" @input="act('type', $event)" :disabled="checked" @keyup.enter="act('check', $event)"><button v-if="(!checked)" class="cta" @click="act('check', $event)">核对</button><template v-else><div :class="'banner group ' + (correct?'cheer':'')">{{correct?'答对了':'再记一遍'}} · {{word.en}}　{{word.zh}}<div class="sub">{{word.sentence}}</div></div><button class="cta" @click="act('next', $event)">{{index+1===total?'查看练习结果':'下一词'}}</button></template></div>
+<div v-else class="block"><div class="section">本次独立写对 {{report.correct}} / {{total}}</div><div v-if="report.missed" class="sub">下次重点练：{{report.missed}}</div><div v-if="last" class="small">上次写对 {{last.correct}} / {{last.total}}</div><div class="sub">练习已保存，可以从小铺免费重测。</div><button class="cta" @click="act('back', $event)">返回小铺</button></div></div><div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div></div>
+
+{% endraw %}

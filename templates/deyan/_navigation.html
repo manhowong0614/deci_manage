@@ -1,0 +1,14 @@
+{% from 'study/navigation.html' import icon %}
+{% from 'deyan/_brand.html' import brand_mark %}
+{% set support_label = t('专属客服','Dedicated support') %}
+<nav class="public-nav" aria-label="{{ t('首页导航','Main navigation') }}">
+  <a href="{{ url_for('deyan.home') }}" class="public-brand">{{ brand_mark() }}<span class="deyan-wordmark">得言</span><span class="deyan-roman">Deyan</span></a>
+  <div class="public-tools">
+    <a class="public-help" href="{{ url_for('deci.screen') }}">{{ t('得词','Deci') }}</a>
+    <a class="public-support" href="{{ url_for('static',filename='deyan/wechat-support.jpg') }}" data-support-open aria-haspopup="dialog" aria-controls="public-support-dialog" aria-label="{{ support_label }}" title="{{ support_label }}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M16.7 9.2a6.7 6.7 0 0 1-6.9 6.4 7 7 0 0 1-3-.6l-3.5 1 .8-3A6 6 0 0 1 3 9.2a6.7 6.7 0 0 1 6.9-6.4 6.7 6.7 0 0 1 6.8 6.4Z"/></svg><span>{{ support_label }}</span></a>
+    <a class="public-help" href="{{ url_for('deyan.help_page') }}" aria-label="{{ t('帮助中心','Help center') }}" title="{{ t('帮助中心','Help center') }}"{% if public_page=='help' %} aria-current="page"{% endif %}>{{ icon('notes') }}<span>{{ t('帮助中心','Help') }}</span></a>
+    {% include 'deyan/_language_menu.html' %}
+    <button class="club-theme" type="button" data-public-theme aria-label="{{ t('切换到深色模式','Switch to dark mode') }}" title="{{ t('切换外观','Change appearance') }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <a class="btn primary" href="{{ url_for('deyan.learn') if learner else url_for('deyan.login') }}">{{ t('进入学习空间','Start learning') if learner else t('注册/登录','Sign up / Log in') }}</a>
+  </div>
+</nav>

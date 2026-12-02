@@ -1,0 +1,72 @@
+.club-home .club-course[data-course-link],
+.pack-card .pack-open[data-course-link] {
+  isolation: isolate;
+  position: relative;
+  transform: none;
+}
+.course-title-mask { display: block; overflow: clip; }
+[data-course-title] { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .club-home .club-course[data-course-link], .pack-card .pack-open[data-course-link] {
+    transition: scale 380ms cubic-bezier(.24,1.28,.45,1), transform 190ms ease-out,
+      border-color 140ms, box-shadow 180ms;
+  }
+  .club-home .club-course[data-course-link]:is(:active,[data-course-pressed]),
+  .pack-card .pack-open[data-course-link]:is(:active,[data-course-pressed]) {
+    scale: .975;
+    box-shadow: none;
+    transition-duration: 100ms;
+  }
+  html[data-course-motion] {
+    --course-enter-x: clamp(22px, 3vw, 44px);
+    --course-exit-x: -22px;
+  }
+  html[data-course-motion="return"] {
+    --course-enter-x: clamp(-44px, -3vw, -22px);
+    --course-exit-x: 22px;
+  }
+  html[data-course-motion] #main { view-transition-name: deyan-course-content; }
+  html[data-course-motion]::view-transition-old(root) { animation: none; opacity: 0; }
+  html[data-course-motion]::view-transition-new(root) { animation: none; }
+  html[data-course-motion="open"] [data-course-title] {
+    animation: course-title-reveal 380ms 145ms cubic-bezier(.2,.84,.3,1) both;
+  }
+  ::view-transition-group(deyan-course-content) {
+    animation-duration: 530ms;
+    animation-timing-function: cubic-bezier(.22,1,.36,1);
+  }
+  ::view-transition-old(deyan-course-content) {
+    animation: course-leave 165ms ease-in both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(deyan-course-content) {
+    animation: course-reveal 230ms ease-out both, course-slide 520ms cubic-bezier(.2,1.15,.42,1) both;
+    mix-blend-mode: normal;
+  }
+  @keyframes course-leave { to { opacity: 0; translate: var(--course-exit-x) 0; } }
+  @keyframes course-reveal { from { opacity: 0; } }
+  @keyframes course-slide { from { translate: var(--course-enter-x) 0; } }
+  @keyframes course-title-reveal {
+    from { translate: 16px 0; clip-path: inset(0 100% 0 0); opacity: 0; }
+    to { translate: 0 0; clip-path: inset(0); opacity: 1; }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .club-home .club-course[data-course-link]:hover, .pack-card .pack-open[data-course-link]:hover {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  [data-course-link]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 8px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse 65% 85% at var(--light-x, 50%) var(--light-y, 50%),
+      rgb(255 255 255 / .15), transparent 82%);
+    transition: opacity 200ms ease;
+  }
+  [data-course-link]:hover::after { opacity: 1; }
+}

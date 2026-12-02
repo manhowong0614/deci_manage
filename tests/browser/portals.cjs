@@ -1,0 +1,117 @@
+// Use the isolated MySQL-free server in deyan_server.py.
+const assert = require('node:assert/strict');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '../../.tools/browser/node_modules/playwright');
+
+const base = process.env.DEYAN_BROWSER_BASE || 'http://127.0.0.1:9010';
+const run = String(Date.now());
+async function register(page, role) {
+  await page.goto(base+'/register');
+  await page.getByRole('textbox',{name:'学习昵称'}).fill(role==='teacher'?'备课老师':'课程学生');
+  await page.locator('input[name=audience][value='+role+']').check();
+  await page.locator('[name=identifier]').fill(role+run+'@browser.test');
+  await page.locator('[name=password]').fill('isolated-learner-test');
+  await page.locator('#main button[type=submit]').click();
+}
+async function main() {
+  const browser = await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  try {
+    const context=await browser.newContext({viewport:{width:1440,height:920}});
+    assert.equal((await (await context.request.get(base+'/_test/identity')).json()).mode,'deyan-isolated-browser-test');
+    const errors=[];
+    const studio=await context.newPage();
+    const student=await context.newPage();
+    const teacher=await browser.newPage({viewport:{width:390,height:844}});
+    for(const page of [studio,student,teacher]) page.on('pageerror',error=>errors.push(error.message));
+    const title='Evidence in context '+run;
+    await studio.goto(base+'/admin/');
+    await studio.locator('[name=email]').fill('ops@browser.test');
+    await studio.locator('[name=password]').fill('isolated-browser-test');
+    await studio.getByRole('button',{name:'登录管理后台'}).click();
+    await studio.getByRole('heading',{name:'运营工作台'}).waitFor();
+    await studio.screenshot({path:'instance/deyan-studio.png'});
+    await studio.getByRole('navigation',{name:'运营导航'}).getByRole('link',{name:'初中课程包'}).click();
+    await studio.goto(base+'/admin/courses?stage=junior');
+    await studio.getByRole('link',{name:'新建课程'}).click();
+    await studio.locator('[name=title]').fill(title);
+    await studio.locator('[name=intro]').fill('Identify the claim supported by the passage.');
+    await studio.locator('[name=material]').fill('Ben joined the library on Monday.');
+    await studio.getByRole('button',{name:'添加选择题'}).click();
+    await studio.locator('[name=q_1_stem]').fill('When did Ben join?');
+    await studio.locator('[name=q_1_choices]').fill('Monday\nFriday');
+    await studio.locator('[name=q_1_answer]').fill('1');
+    await studio.locator('[name=q_1_explanation]').fill('Monday is stated directly.');
+    await studio.getByRole('button',{name:'保存草稿并预览'}).click();
+    await studio.getByRole('heading',{name:title}).waitFor();
+    await student.goto(base+'/learn/courses?q='+encodeURIComponent(title));
+    assert.equal(await student.locator('.course-card').count(),0);
+    await studio.locator('[name=source]').fill('得言测试原创');
+    await studio.locator('[name=confirm]').check();
+    await studio.getByRole('button',{name:'发布到学习端'}).click();
+    await studio.getByText('课程已发布到学习端。').waitFor();
+    await student.reload();
+    await student.getByRole('link',{name:title}).click();
+    await student.getByRole('link',{name:'创建账号'}).click();
+    await register(student,'student');
+    await student.getByRole('heading',{name:title}).waitFor();
+    const lessonUrl=student.url();
+    const parent=await browser.newPage({viewport:{width:390,height:844}});
+    parent.on('pageerror',error=>errors.push(error.message));
+    await register(parent,'parent');
+    await parent.getByRole('button',{name:/初中英语/}).click();
+    const parentNav=parent.getByRole('navigation',{name:'学习导航'});
+    await parentNav.getByText('得 · 应试',{exact:true}).click();
+    await parentNav.getByRole('link',{name:'初中英语',exact:true}).click();
+    await parent.getByRole('dialog',{name:'初中英语',exact:true}).getByRole('link',{name:'题型专项',exact:true}).click();
+    await parent.getByRole('link',{name:title}).click();
+    await parent.getByRole('link',{name:'开始作答',exact:true}).click();
+    await parent.getByRole('link',{name:'查看陪练提示'}).click();
+    await parent.getByRole('heading',{name:'一起试一试'}).waitFor();
+    await parent.locator('summary').filter({hasText:'练完后一起核对'}).click();
+    assert.match(await parent.locator('details[open]').innerText(),/Monday is stated directly/);
+    assert.ok(await parent.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+    await student.getByLabel('Monday',{exact:true}).check();
+    await student.getByRole('button',{name:'交卷看结果'}).click();
+    await student.locator('.score').waitFor();
+    assert.match(await student.locator('.score').innerText(),/1 \/ 1/);
+    const resultUrl=student.url();
+    await studio.getByRole('link',{name:'继续编辑'}).click();
+    await studio.locator('[name=title]').fill(title+' II');
+    await studio.getByRole('button',{name:'保存草稿并预览'}).click();
+    await studio.locator('[name=source]').fill('得言测试原创');
+    await studio.locator('[name=confirm]').check();
+    await studio.getByRole('button',{name:'发布到学习端'}).click();
+    await studio.getByText('课程已发布到学习端。').waitFor();
+    await teacher.goto(lessonUrl+'/teaching');
+    await register(teacher,'teacher');
+    await teacher.getByRole('heading',{name:title+' II'}).waitFor();
+    await teacher.getByRole('button',{name:'打印讲义'}).waitFor();
+    assert.match(await teacher.locator('main').innerText(),/Monday is stated directly/);
+    await teacher.emulateMedia({media:'print'});
+    assert.equal(await teacher.locator('#print-sheet').isVisible(),false);
+    await teacher.emulateMedia({media:'screen'});
+    await teacher.goto(base+'/learn/courses');
+    await teacher.getByRole('heading',{name:'课程库'}).waitFor();
+    assert.ok(await teacher.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await teacher.screenshot({path:'instance/deyan-library-mobile.png'});
+    await student.goto(base+'/learn/courses');
+    await student.screenshot({path:'instance/deyan-library.png'});
+    await studio.locator('details.withdraw summary').click();
+    await studio.getByRole('button',{name:'确认下架'}).click();
+    await studio.getByText('已从学习端下架，已提交的学习记录仍可查看。').waitFor();
+    await student.goto(base+'/learn/courses?q='+encodeURIComponent(title));
+    assert.equal(await student.locator('.course-card').count(),0);
+    await student.goto(resultUrl);
+    await student.getByRole('heading',{name:title,exact:true}).waitFor();
+    assert.match(await student.locator('main').innerText(),/第 1 版/);
+    await studio.locator('.account-menu summary').click();
+    await studio.getByRole('button',{name:'退出管理后台'}).click();
+    await studio.getByRole('heading',{name:'运营者登录'}).waitFor();
+    await student.getByRole('link',{name:'查看我的作答记录'}).click();
+    await student.getByRole('heading',{name:'作答记录'}).waitFor();
+    assert.deepEqual(errors,[]);
+    console.log('Passed: draft, publish, student submission, parent coaching, teacher handout and print, mobile catalog, revised edition, withdrawal, saved history and independent sessions.');
+  } finally {await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
+

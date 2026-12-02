@@ -1,0 +1,14 @@
+{% extends 'library/base.html' %}
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% block head %}{{ super() }}{% include 'library/_result_assets.html' %}{% endblock %}
+{% block title %}我的作答 · 得言{% endblock %}
+{% block content %}
+{{ course_topbar('答卷详情',url_for('library.history'),'返回课程记录') }}
+<div class="pack-page result-desk">
+  <header class="detail-section course-overview pack-summary"><div>
+    <h1>我的作答</h1><p class="pack-intro">原题当前已停止共享。你仍可回看自己提交的答案。</p>
+  </div></header>
+  <section class="detail-section result-sheet"><h2>已提交的答案</h2>
+    <ol class="archived-answers">{% for a in attempt.answers %}<li class="prose">{{ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[a] if a is integer else a }}</li>{% endfor %}</ol>
+  </section>
+</div>{% endblock %}

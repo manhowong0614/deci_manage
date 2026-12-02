@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ public_lang }}"{% if learner %} data-study-user="{{ learner.id }}" data-study-appearance="{{ 'dark' if bootstrap is defined and bootstrap.state.get('theme')=='dark' else 'light' }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ t('得言 Deyan：面向初高中学生、家长与老师的英语学习空间。得一分知，言一分明。','Deyan is an English learning space for middle and high school students, parents, and teachers.') }}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}{{ t('得言 Deyan · 英语学习空间','Deyan · English learning space') }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='deyan/favicon.svg',v='2') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='deyan/deyan.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='deyan/app.css') }}">
+  {% if learner and bootstrap is defined %}<link rel="stylesheet" href="{{ url_for('static',filename='deyan/study.css',v='14') }}"><script src="{{ url_for('static',filename='deyan/study-shell.js',v='11') }}"></script>{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/design-system.css',v='20261128') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/public-navigation.css', v='3') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/course-motion.css', v='2') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/workspace.css',v='11') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/public-landing.css',v='4') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/brand.css',v='1') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/public-chrome.css',v='3') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='deyan/list-controls.css',v='2') }}">
+  <script src="{{ url_for('static',filename='deyan/design-system.js', v='3') }}" defer></script>
+  <script src="{{ url_for('static',filename='deyan/public-tools.js',v='2') }}" defer></script>
+  <script src="{{ url_for('static',filename='deyan/course-navigation.js', v='5') }}" defer></script>
+  <script src="{{ url_for('static',filename='deyan/paged-lists.js',v='1') }}" defer></script>
+  {% if request.endpoint in ('deyan.home','deyan.learn') %}<script src="{{ url_for('static',filename='deyan/landing-pointer.js',v='1') }}" defer></script>{% endif %}
+</head>
+<body class="public-shell">
+  <a class="skip-link" href="#main">{{ t('跳转到主要内容','Skip to main content') }}</a>
+  <header id="navigation">{% include 'deyan/_navigation.html' %}</header>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% if request.endpoint=='deyan.home' or (request.endpoint=='deyan.learn' and not learner) %}{% include 'deyan/_public_footer.html' %}{% endif %}
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="word-popup" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  {% include 'deyan/_support_dialog.html' %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

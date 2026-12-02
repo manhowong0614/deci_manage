@@ -1,0 +1,47 @@
+{% from 'portals/inline_help.html' import inline_help %}
+{% set question_total = content.questions|length or 1 %}
+{% set format_label = topic_name(content) if entry.category=='special' else bank_categories[entry.category] %}
+<header class="pack-hero">
+  {{ cover(edition) }}
+  <div class="pack-summary">
+    <div class="pack-heading-row">
+      <h1><span class="course-title-mask"><span data-course-title>{{ display_practice_name(content,full=true) }}</span></span></h1>
+      {% if entry.is_public %}
+        <a class="pack-share-trigger" href="{{ url_for('bank.share_qr',course_id=entry.course_id) }}" data-pack-share aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+          {{ ui('分享给好友') }}
+        </a>
+      {% endif %}
+    </div>
+    {% if entry.blocked %}<p class="notice">运营已暂停这份资料的公开分享。你仍可在“我的题库”中作答和下载。</p>{% endif %}
+
+    <ul class="pack-tags" aria-label="课程标签">
+      <li>{{ ui(track_label(content.track)) }}</li>
+      {% if content.grade and content.grade!=track_label(content.track) %}<li>{{ content.grade }}</li>{% endif %}
+      <li>{{ ui(format_label) }}</li>
+      {% if practice_count %}<li>{{ practice_count }}{{ t(' 题',' questions') }}</li>{% endif %}
+      {% if content.intro and not content.exam_material %}<li>{{ inline_help(content.intro,"课程简介") }}</li>{% endif %}
+    </ul>
+    <div class="pack-hero-footer">
+      <div class="hero-facts">
+        {{ publisher_label() if entry.owner_id is none else '用户上传' }}
+        <span>{{ counts.get(entry.course_id,0) }} {{ ui('人在学') }}</span>
+        {% if entry.is_public %}
+          <a href="#reviews"><span class="pack-rating"{% if review_total %} data-rated{% endif %}><span aria-hidden="true">{{ '★' if review_total else '☆' }}</span> {{ '%.1f'|format(average) if review_total else ui('暂无评分') }}</span> <span>{{ review_total }}{{ t(' 条评论',' comments') }}</span></a>
+        {% else %}<span>{{ t('仅自己可见','Only you can see this') }}</span>{% endif %}
+      </div>
+      <div class="pack-actions">
+        {% if learner.audience=='teacher' %}<a class="pack-role-link" href="{{ url_for('library.teaching',course_id=entry.course_id,origin=origin,from_page='detail') }}">备课讲义</a>
+        {% elif learner.audience=='parent' %}<a class="pack-role-link" href="{{ url_for('library.family',course_id=entry.course_id,origin=origin,from_page='detail') }}">陪练提示</a>{% endif %}
+        {% if timed_paper and entry.category=='exam' and entry.is_public and not content.paper_based %}<a class="button secondary" data-exam-board="{{ display_practice_name(content,full=true) }}" aria-haspopup="dialog" href="{{ url_for('library.exam_leaderboard',course_id=entry.course_id) }}">{{ t('本卷排行榜','Paper leaderboard') }}</a>{% endif %}
+        {% if content.vocabulary %}
+        <a class="button" href="{{ url_for('vocabulary.word_list',course_id=entry.course_id) }}">{{ ui('开始自测') }}</a>
+        {% else %}
+        <a class="button"{% if paper_mode %} data-launch-exam{% if timed_paper %} data-exam-start-url="{{ url_for('library.start_timed_exam',course_id=entry.course_id,origin=origin) }}"{% endif %}{% endif %}
+           href="{{ url_for('library.lesson',course_id=entry.course_id,origin=origin) }}">{{ ui('开始作答') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+{% if entry.is_public %}{% include 'bank/_pack_share.html' %}{% endif %}

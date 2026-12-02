@@ -1,0 +1,110 @@
+{% extends 'library/base.html' %}
+{% from 'portals/forms.html' import csrf,pager,page_links with context %}
+{% from 'bank/forms.html' import rights_fields,attachments,original_download with context %}
+{% from 'bank/exam_material.html' import exam_blocks %}
+{% from 'study/navigation.html' import publisher_label %}
+{% from 'portals/inline_help.html' import inline_help %}
+{% from 'bank/cover.html' import cover with context %}
+{% from 'vocabulary/_card.html' import activity_badge with context %}
+{% from 'library/_course_topbar.html' import course_topbar %}
+{% block head %}{{ super() }}{% include 'bank/_course_assets.html' %}{% endblock %}
+{% block title %}{{ display_practice_name(content,full=true) }} · {{ t('得言题库','Deyan Question Bank') }}{% endblock %}
+{% block content %}
+{% set origin=request.args.get('origin') %}{% set label,back=practice_origin(content,entry) %}
+{{ course_topbar(ui('题型专栏' if entry.category=='special' else '真题模拟'),back,ui('返回')~ui(label),animated=true) }}
+<div class="pack-page{% if content.exam_material %} pack-exam-detail{% endif %}">
+{% include 'bank/_pack_header.html' %}
+<section class="detail-section" aria-labelledby="pack-outline-title"><div class="detail-heading"><h2 id="pack-outline-title">{{ ui('词汇表') if content.vocabulary else ui('题目大纲') }}</h2>{% if content.vocabulary or practice_count %}<span>{{ t('共 ','') }}{{ content.vocabulary|length if content.vocabulary else practice_count }}{{ t(' 个词条',' words') if content.vocabulary else t(' 题',' questions') }}</span>{% endif %}</div>
+{% macro outline_row(q,n) %}{% set printed=q.printed_number|default(q.number|default(n),true) %}<a class="outline-row{% if q.outline %} outline-excerpt{% endif %}" href="{{ url_for('library.lesson',course_id=entry.course_id,origin=origin,_anchor='question-'~n) }}"><span>{{ '%02d'|format(printed) }}</span><b>{{ q.outline or q.stem or '自由作答' }}</b><small>{{ ui({'choice':'选择题','blank':'填空题','written':'书面作答'}.get(q.get('type','choice'),'练习')) }} ›</small></a>{% endmacro %}
+{% set letter=content.exam_material|default([])|selectattr('label','equalto','应用文')|first if content.kind=='写作' else none %}
+{% set continuation=content.exam_material|default([])|selectattr('label','equalto','读后续写')|first if content.kind=='写作' else none %}
+{% if paper_outline and not (content.kind=='综合卷' and content.exam_material and content.questions|length>8) %}
+  <div class="outline-groups">
+  {% for group in paper_outline %}
+    <details class="outline-group">
+      <summary><strong>{{ ui(group.label) }}</strong>{% if group.first is not none %}<small>{{ t('第 ','Q') }}{{ group.first }}{% if group.last!=group.first %}–{{ group.last }}{% endif %}{{ t(' 题','') }}</small>{% endif %}</summary>
+      {% if group.excerpt %}<p class="paper-outline-excerpt">{{ group.excerpt }}</p>{% endif %}
+      {% if group.page %}{% set original=paper_origin or url_for('bank.attachment',course_id=entry.course_id,slot='paper',view=1) %}
+      {% if paper_origin or content.paper_based %}<a class="paper-outline-link under" href="{{ original }}#page={{ group.page }}" target="_blank" rel="noopener">{{ ui('查看原卷') }} · {{ t('第 ','Page ') }}{{ group.page }}{{ t(' 页','') }}</a>{% endif %}
+      {% endif %}
+    </details>
+  {% endfor %}
+  </div>
+{% elif content.paper_based %}
+  <ol class="paper-outline">
+    {% for item in content.questions if item.stem not in ('其他题目','全卷答题') %}
+    <li><span>{{ '%02d'|format(loop.index) }}</span><strong>{{ ui(item.stem) }}</strong></li>
+    {% else %}
+    <li><strong>整卷</strong> {{ inline_help("此卷尚未拆分题型，具体题目可查看原卷。","大纲说明") }}</li>
+    {% endfor %}
+  </ol>
+{% elif content.vocabulary %}
+  {% set word_page=request.args.get('word_page',1)|int(1) %}
+  {% set word_page=[1,word_page]|max %}
+  {% set word_start=(word_page-1)*30 %}
+  <div id="vocabulary-list" data-paged-list="vocabulary-list">
+    <dl class="vocabulary-list" data-page-items>
+      {% for row in content.vocabulary[word_start:word_start+30] %}<div data-page-key="{{ word_start+loop.index }}"><dt lang="en">{{ row.word }}</dt><dd>{{ row.meanings|join('；') }}</dd></div>
+      {% else %}<div data-page-empty><dd>这一页没有词条。</dd></div>{% endfor %}
+    </dl>
+    {% if word_page>1 or word_start+30<content.vocabulary|length %}<nav class="pager" aria-label="词汇分页">
+      {{ page_links('词汇分页',word_page,word_page-1 if word_page>1 else none,word_page+1 if word_start+30<content.vocabulary|length else none,'word_page',dict(request.args.to_dict(),course_id=entry.course_id),'vocabulary-list') }}
+    </nav>{% endif %}
+  </div>
+{% elif letter %}
+  <div class="writing-outline">
+    {% set prompt=writing_outline(letter.blocks,letter.first) %}
+    {% if prompt %}{{ exam_blocks(prompt,'bank.attachment',entry.course_id) }}{% else %}<p>{{ content.questions[0].outline or content.questions[0].stem }}</p>{% endif %}
+  </div>
+{% elif continuation %}
+  {% set task=continuation_task(continuation.blocks,continuation.first) %}
+  <a class="outline-row continuation-outline" href="{{ url_for('library.lesson',course_id=entry.course_id,origin=origin,_anchor='question-1') }}">
+    <span>{{ continuation.first }}</span><div><strong>{{ task.instruction or content.questions[0].stem }}</strong>
+      {% if task.excerpt %}<p lang="en">{{ task.excerpt }}</p>{% endif %}</div><small>{{ ui('书面作答') }} ›</small>
+  </a>
+{% elif content.kind=='综合卷' and content.exam_material and content.exam_material|length>1 and content.questions|length>8 %}
+  {% set first=content.questions[0].number %}
+  <div class="outline-groups">
+    {% for group in content.exam_material %}
+    <details class="outline-group"{% if loop.first and content.kind!='综合卷' %} open{% endif %}>
+      {% set start=group.printed_first|default(group.first) %}{% set end=group.printed_last|default(group.last) %}
+      <summary><strong>{{ ui(group.label) }}</strong>{% if start is not none %}<small>{{ t('第 ','Q') }}{{ start }}{% if end!=start %}–{{ end }}{% endif %}{{ t(' 题','') }}</small>{% endif %}</summary>
+      {% if group.archive_group %}<p class="paper-outline-excerpt">{{ t('按原卷题号作答','Use the numbers in the original paper') }}</p>
+      {% else %}{% for q in content.questions[group.first-first:group.last-first+1] %}{{ outline_row(q,q.number-first+1) }}{% endfor %}{% endif %}
+    </details>
+    {% endfor %}
+  </div>
+{% else %}
+  {% set limit=6 %}
+  {% for q in content.questions[:limit] %}{{ outline_row(q,loop.index) }}{% else %}{{ outline_row(dict(type='written'),1) }}{% endfor %}
+  {% if content.questions|length>limit %}
+    <details class="outline-more"><summary><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="outline-expand">{{ t('展开全部大纲','Expand outline') }} ({{ content.questions|length-limit }})</span><span class="outline-collapse">{{ t('收起大纲','Collapse outline') }}</span></summary>
+      {% for q in content.questions[limit:] %}{{ outline_row(q,loop.index+limit) }}{% endfor %}
+    </details>
+  {% endif %}
+{% endif %}
+{{ original_download(exam_original_url(content,entry)) }}
+{{ attachments(entry,include_paper=false) }}</section>
+{% if entry.owner_id==learner.id %}<details class="passage"><summary>管理可见范围</summary>
+<form class="fields" method="post" action="{{ url_for('bank.visibility',course_id=entry.course_id) }}">{{ csrf() }}<input type="hidden" name="version" value="{{ entry.version }}">
+{% if entry.visibility=='private' %}<input type="hidden" name="visibility" value="public">{{ rights_fields(entry.rights,entry.source,public_only=true,category=entry.category) }}<button class="button">{{ '申请恢复公开分享' if entry.blocked else '公开到题库' }}</button>
+{% else %}<input type="hidden" name="visibility" value="private"><p>改为自用后，其他用户将无法打开原题、附件和评论，已分享答卷也会撤回。</p><button class="button secondary">改为仅自己可见</button>{% endif %}
+</form></details>{% endif %}
+{% if entry.is_public %}
+{% include 'bank/reviews.html' %}
+{% include 'bank/_shared_sheets.html' %}
+{% endif %}
+<section class="detail-section related-section" id="related" aria-labelledby="related-title">
+  <div class="engagement-heading">
+    <h2 id="related-title">{{ t('相关课程','Related practice') }}</h2>
+  </div>
+  {% if related %}
+  <div class="related-grid">{% for e,recent_count in related %}<a class="related-card" href="{{ url_for('bank.detail',course_id=e.course_id,origin=back) }}">
+    <div class="catalog-card-media">{{ cover(e,show_label=false) }}{{ activity_badge(related_states.get(e.course_id),e.content.kind=='词汇') }}</div><div class="related-card-info"><b>{{ display_practice_name(e.content) }}</b><small>{% if related_counts.get(e.course_id) %}{{ related_counts[e.course_id] }}{{ t(' 题',' questions') }}{% endif %}{% if recent_count %}{% if related_counts.get(e.course_id) %} · {% endif %}{{ ui('近 30 天') }} {{ recent_count }} {{ ui('人在学') }}{% endif %}</small></div>
+  </a>{% endfor %}</div>
+  {% else %}
+  <div class="engagement-empty"><p>{{ t('暂无热门推荐','No popular recommendations yet') }}</p></div>
+  {% endif %}
+</section>
+</div>{% endblock %}

@@ -1,0 +1,579 @@
+{
+  "book_slug": "WaiYanSheChuZhong_6",
+  "scope": "当前已导入词条",
+  "status": "核对稿，未写入数据库",
+  "reference_pages": "教材附录 Words and expressions pp.108–111",
+  "source": "https://yyld.51jiaoxi.com/jiuxia/wyb_danci.html",
+  "ordering": "模块内按源词条 ID 排列",
+  "word_count": 128,
+  "modules": [
+    {
+      "module_no": 1,
+      "label_zh": "旅行",
+      "word_count": 14,
+      "words": [
+        {
+          "word_id": 41126,
+          "headword": "as long as"
+        },
+        {
+          "word_id": 41129,
+          "headword": "because of"
+        },
+        {
+          "word_id": 41143,
+          "headword": "direct"
+        },
+        {
+          "word_id": 41150,
+          "headword": "exactly"
+        },
+        {
+          "word_id": 41157,
+          "headword": "flight"
+        },
+        {
+          "word_id": 41180,
+          "headword": "jacket"
+        },
+        {
+          "word_id": 41187,
+          "headword": "officer"
+        },
+        {
+          "word_id": 41196,
+          "headword": "pilot"
+        },
+        {
+          "word_id": 41207,
+          "headword": "school-leaver"
+        },
+        {
+          "word_id": 41215,
+          "headword": "sir"
+        },
+        {
+          "word_id": 41228,
+          "headword": "stupid"
+        },
+        {
+          "word_id": 41229,
+          "headword": "succeed"
+        },
+        {
+          "word_id": 41231,
+          "headword": "take care"
+        },
+        {
+          "word_id": 41232,
+          "headword": "take off"
+        }
+      ]
+    },
+    {
+      "module_no": 2,
+      "label_zh": "学校教育",
+      "word_count": 9,
+      "words": [
+        {
+          "word_id": 41123,
+          "headword": "absent"
+        },
+        {
+          "word_id": 41131,
+          "headword": "bell"
+        },
+        {
+          "word_id": 41190,
+          "headword": "ours"
+        },
+        {
+          "word_id": 41194,
+          "headword": "pass"
+        },
+        {
+          "word_id": 41197,
+          "headword": "pool"
+        },
+        {
+          "word_id": 41206,
+          "headword": "row"
+        },
+        {
+          "word_id": 41208,
+          "headword": "secondary"
+        },
+        {
+          "word_id": 41209,
+          "headword": "secondary school"
+        },
+        {
+          "word_id": 41235,
+          "headword": "tie"
+        }
+      ]
+    },
+    {
+      "module_no": 3,
+      "label_zh": "今昔生活",
+      "word_count": 21,
+      "words": [
+        {
+          "word_id": 41137,
+          "headword": "candle"
+        },
+        {
+          "word_id": 41140,
+          "headword": "cold"
+        },
+        {
+          "word_id": 41142,
+          "headword": "deaf"
+        },
+        {
+          "word_id": 41145,
+          "headword": "double"
+        },
+        {
+          "word_id": 41147,
+          "headword": "education"
+        },
+        {
+          "word_id": 41149,
+          "headword": "electric"
+        },
+        {
+          "word_id": 41155,
+          "headword": "fear"
+        },
+        {
+          "word_id": 41159,
+          "headword": "full-time"
+        },
+        {
+          "word_id": 41169,
+          "headword": "heat"
+        },
+        {
+          "word_id": 41185,
+          "headword": "light"
+        },
+        {
+          "word_id": 41198,
+          "headword": "postman"
+        },
+        {
+          "word_id": 41204,
+          "headword": "role"
+        },
+        {
+          "word_id": 41211,
+          "headword": "seldom"
+        },
+        {
+          "word_id": 41219,
+          "headword": "spare"
+        },
+        {
+          "word_id": 41220,
+          "headword": "spare time"
+        },
+        {
+          "word_id": 41222,
+          "headword": "speak up"
+        },
+        {
+          "word_id": 41236,
+          "headword": "tiny"
+        },
+        {
+          "word_id": 41237,
+          "headword": "transport"
+        },
+        {
+          "word_id": 41240,
+          "headword": "used to"
+        },
+        {
+          "word_id": 41241,
+          "headword": "wealth"
+        },
+        {
+          "word_id": 41242,
+          "headword": "wealthy"
+        }
+      ]
+    },
+    {
+      "module_no": 4,
+      "label_zh": "规则与建议",
+      "word_count": 26,
+      "words": [
+        {
+          "word_id": 41133,
+          "headword": "blood"
+        },
+        {
+          "word_id": 41146,
+          "headword": "edge"
+        },
+        {
+          "word_id": 41152,
+          "headword": "fairly"
+        },
+        {
+          "word_id": 41153,
+          "headword": "fall"
+        },
+        {
+          "word_id": 41154,
+          "headword": "fall asleep"
+        },
+        {
+          "word_id": 41162,
+          "headword": "go"
+        },
+        {
+          "word_id": 41163,
+          "headword": "go off"
+        },
+        {
+          "word_id": 41164,
+          "headword": "gun"
+        },
+        {
+          "word_id": 41166,
+          "headword": "hang"
+        },
+        {
+          "word_id": 41176,
+          "headword": "in one go"
+        },
+        {
+          "word_id": 41199,
+          "headword": "proper"
+        },
+        {
+          "word_id": 41202,
+          "headword": "rock"
+        },
+        {
+          "word_id": 41203,
+          "headword": "rock climbing"
+        },
+        {
+          "word_id": 41213,
+          "headword": "set off"
+        },
+        {
+          "word_id": 41216,
+          "headword": "smooth"
+        },
+        {
+          "word_id": 41217,
+          "headword": "sock"
+        },
+        {
+          "word_id": 41218,
+          "headword": "soft"
+        },
+        {
+          "word_id": 41224,
+          "headword": "starve"
+        },
+        {
+          "word_id": 41225,
+          "headword": "still"
+        },
+        {
+          "word_id": 41226,
+          "headword": "stone"
+        },
+        {
+          "word_id": 41227,
+          "headword": "straight"
+        },
+        {
+          "word_id": 41230,
+          "headword": "sudden"
+        },
+        {
+          "word_id": 41233,
+          "headword": "tent"
+        },
+        {
+          "word_id": 41245,
+          "headword": "whenever"
+        },
+        {
+          "word_id": 41248,
+          "headword": "wood"
+        },
+        {
+          "word_id": 41249,
+          "headword": "yourself"
+        }
+      ]
+    },
+    {
+      "module_no": 5,
+      "label_zh": "照顾好自己",
+      "word_count": 13,
+      "words": [
+        {
+          "word_id": 41125,
+          "headword": "agreement"
+        },
+        {
+          "word_id": 41132,
+          "headword": "blind"
+        },
+        {
+          "word_id": 41136,
+          "headword": "call off"
+        },
+        {
+          "word_id": 41138,
+          "headword": "catch up"
+        },
+        {
+          "word_id": 41148,
+          "headword": "effort"
+        },
+        {
+          "word_id": 41151,
+          "headword": "expect"
+        },
+        {
+          "word_id": 41167,
+          "headword": "harm"
+        },
+        {
+          "word_id": 41168,
+          "headword": "health care"
+        },
+        {
+          "word_id": 41188,
+          "headword": "once in a while"
+        },
+        {
+          "word_id": 41189,
+          "headword": "ouch"
+        },
+        {
+          "word_id": 41195,
+          "headword": "physical"
+        },
+        {
+          "word_id": 41201,
+          "headword": "require"
+        },
+        {
+          "word_id": 41234,
+          "headword": "thanks to"
+        }
+      ]
+    },
+    {
+      "module_no": 6,
+      "label_zh": "一起用餐",
+      "word_count": 20,
+      "words": [
+        {
+          "word_id": 41127,
+          "headword": "balloon"
+        },
+        {
+          "word_id": 41135,
+          "headword": "calendar"
+        },
+        {
+          "word_id": 41139,
+          "headword": "cheeseburger"
+        },
+        {
+          "word_id": 41141,
+          "headword": "cross"
+        },
+        {
+          "word_id": 41158,
+          "headword": "fork"
+        },
+        {
+          "word_id": 41160,
+          "headword": "gentleman"
+        },
+        {
+          "word_id": 41170,
+          "headword": "Heat"
+        },
+        {
+          "word_id": 41171,
+          "headword": "heat up"
+        },
+        {
+          "word_id": 41172,
+          "headword": "help yourself"
+        },
+        {
+          "word_id": 41178,
+          "headword": "invitation"
+        },
+        {
+          "word_id": 41179,
+          "headword": "Italian"
+        },
+        {
+          "word_id": 41182,
+          "headword": "knife"
+        },
+        {
+          "word_id": 41183,
+          "headword": "lady"
+        },
+        {
+          "word_id": 41191,
+          "headword": "paint"
+        },
+        {
+          "word_id": 41212,
+          "headword": "serve"
+        },
+        {
+          "word_id": 41214,
+          "headword": "similar"
+        },
+        {
+          "word_id": 41223,
+          "headword": "spoon"
+        },
+        {
+          "word_id": 41243,
+          "headword": "West"
+        },
+        {
+          "word_id": 41244,
+          "headword": "Westerner"
+        },
+        {
+          "word_id": 41247,
+          "headword": "wing"
+        }
+      ]
+    },
+    {
+      "module_no": 7,
+      "label_zh": "你我的英语",
+      "word_count": 10,
+      "words": [
+        {
+          "word_id": 41124,
+          "headword": "achieve"
+        },
+        {
+          "word_id": 41134,
+          "headword": "boss"
+        },
+        {
+          "word_id": 41173,
+          "headword": "including"
+        },
+        {
+          "word_id": 41174,
+          "headword": "Indian"
+        },
+        {
+          "word_id": 41175,
+          "headword": "industry"
+        },
+        {
+          "word_id": 41200,
+          "headword": "quarter"
+        },
+        {
+          "word_id": 41210,
+          "headword": "secretary"
+        },
+        {
+          "word_id": 41221,
+          "headword": "speaker"
+        },
+        {
+          "word_id": 41239,
+          "headword": "type"
+        },
+        {
+          "word_id": 41250,
+          "headword": "zero"
+        }
+      ]
+    },
+    {
+      "module_no": 8,
+      "label_zh": "我的未来生活",
+      "word_count": 15,
+      "words": [
+        {
+          "word_id": 41128,
+          "headword": "beat"
+        },
+        {
+          "word_id": 41130,
+          "headword": "bedside"
+        },
+        {
+          "word_id": 41144,
+          "headword": "disappointed"
+        },
+        {
+          "word_id": 41156,
+          "headword": "fetch"
+        },
+        {
+          "word_id": 41161,
+          "headword": "give up"
+        },
+        {
+          "word_id": 41165,
+          "headword": "handbag"
+        },
+        {
+          "word_id": 41177,
+          "headword": "intend"
+        },
+        {
+          "word_id": 41181,
+          "headword": "kindness"
+        },
+        {
+          "word_id": 41184,
+          "headword": "laugh at"
+        },
+        {
+          "word_id": 41186,
+          "headword": "note"
+        },
+        {
+          "word_id": 41192,
+          "headword": "pancake"
+        },
+        {
+          "word_id": 41193,
+          "headword": "pardon"
+        },
+        {
+          "word_id": 41205,
+          "headword": "rose"
+        },
+        {
+          "word_id": 41238,
+          "headword": "try one's best"
+        },
+        {
+          "word_id": 41246,
+          "headword": "whom"
+        }
+      ]
+    }
+  ]
+}

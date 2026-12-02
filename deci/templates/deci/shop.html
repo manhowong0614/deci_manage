@@ -1,0 +1,11 @@
+{% raw %}
+
+<div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
+{% endraw %}{% include 'deci/welcome.html' %}{% raw %}
+
+<div class="wrap"><div class="mast"><div class="heading">发现小铺</div><div class="sub">我的金币　{{balance}}</div></div><template v-if="(!reading)"><div class="block"><div class="section">错词处方</div><div class="sub">从本学段易错词中选 3–5 个，练习在完整语境里独立拼写。</div><div v-if="plan" class="note">{{planWords}}</div><button v-if="plan" class="cta" @click="act('getPlan', $event)">{{planOwned?'重新练习 · 已拥有':'兑换本组练习 · 12 金币'}}</button><div v-else class="small note">积累 3 个有例句的易错词后，这里会出现本次词单。</div><button v-for="(item, index) in plans" :key="item.id" :data-id="item.id" @click="act('openPlan', $event)" class="soft btn-link">{{item.label}} · 重测</button><button class="soft btn-link" @click="act('review', $event)">免费错词回练</button></div><div class="block"><div class="section">故事与徽章</div><div class="sub">兑换故事，解开谜题后把徽章戴到主页。</div><button class="soft btn-link" v-for="(item, index) in goods" :key="item.id" :data-i="index" @click="act('item', $event)">{{item.title}}　{{item.worn?'已佩戴':item.owned?'去阅读':item.price+' 金币'}}</button></div><div class="block"><div class="section">最近金币明细</div><div v-for="(item, index) in entries" :key="item.id" class="spread entry"><span>{{item.title}}</span><span>{{item.amount>0?'+':''}}{{item.amount}}</span></div><div v-if="(!entries.length)" class="empty">完成客观挑战并答对一个词，即可获得第一笔金币。</div></div></template><div v-else class="block"><div class="section">{{story.title}}</div><div class="note">{{story.passage}}</div><div class="strong">{{story.question}}</div><button class="soft" v-for="(item, index) in story.choices" :key="item" :data-i="index" @click="act('answer', $event)">{{item}}</button><div class="sub">{{feedback}}</div><button class="cta" @click="act('close', $event)">返回小铺</button></div></div>
+
+<div class="support">—— 深圳市泽帆宸科技提供技术支持 ——</div>
+</div>
+
+{% endraw %}

@@ -1,0 +1,10 @@
+{% macro identifier() -%}
+<label>{{ t('邮箱或手机号','Email or phone number') }}<input name="identifier" type="text" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ request.form.get('identifier', request.form.get('email','')) }}" placeholder="{{ t('输入邮箱或手机号','Enter your email or phone number') }}"></label>
+{%- endmacro %}
+{% macro password(new=false) -%}
+<label>{{ t('密码','Password') }}<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="{{ 'new-password' if new else 'current-password' }}" placeholder="{{ t('设置 10–128 位密码','Use 10–128 characters') if new else t('输入密码','Enter your password') }}"></label>
+{%- endmacro %}
+{% macro profile(audiences) -%}
+<label>{{ t('学习昵称','Display name') }}<input name="nickname" required maxlength="30" autocomplete="nickname" value="{{ request.form.get('nickname','') }}" placeholder="{{ t('怎么称呼你','What should we call you?') }}"></label>
+<fieldset><legend>{{ t('学习身份','Learning role') }}</legend><div class="roles">{% for value,label in audiences.items() %}<label><input type="radio" name="audience" value="{{ value }}" {% if request.form.get('audience','student')==value %}checked{% endif %}>{{ t(label,{'student':'Student','parent':'Parent','teacher':'Teacher'}[value]) }}</label>{% endfor %}</div></fieldset>
+{%- endmacro %}

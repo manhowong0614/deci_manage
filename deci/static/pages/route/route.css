@@ -1,0 +1,11 @@
+.route-hero{height:111px;position:relative;border-radius:12px;overflow:hidden;color:white;background:var(--deep)}
+.scene,.scene-shade{position:absolute;width:100%;height:100%}.scene-shade{background:linear-gradient(90deg,var(--deep) 12%,transparent)}
+.scene-title{position:relative;padding:14px;font-size:12.5px;line-height:1.5}.world-title{font-size:23px;font-weight:800;margin:2px 0 6px}
+.route-heading{font-size:18px;font-weight:800;margin:14px 0 3px}
+.trail{margin-top:12px}.station{position:relative;display:flex;gap:8px;padding-bottom:8px}.station:not(:last-child):before{content:'';position:absolute;left:11.5px;top:23px;bottom:-21px;border-left:1.5px dashed var(--line)}
+.pin{flex:none;position:relative;width:23px;height:23px;line-height:23px;text-align:center;margin-top:16px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--muted);font-size:12px;font-weight:bold}
+.pin.accessible{background:var(--accent);color:var(--on);border-color:var(--accent)}.stop-card{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}.expanded .stop-card{border-color:var(--accent)}
+.stop-summary{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;box-sizing:border-box}.summary-copy{min-width:0}.stop-title{font-size:15.5px;font-weight:750}
+.summary-status{display:flex;align-items:center;gap:4px;flex:none;color:var(--muted);font-size:11.5px}.chevron{font-size:15px}.expanded .stop-summary{background:var(--tint)}
+.chapter-detail{padding:1px 10px 10px;font-size:13px;line-height:1.55}.detail-label{margin:10px 0 3px;font-weight:750;color:var(--accent)}.chapter-detail word-preview{display:block;margin-top:5px}.chapter-detail .small{margin-top:4px;line-height:1.5}
+.reward-toggle{color:var(--accent);text-align:left;font-weight:650;padding:8.5px 0;width:100%}.tier{display:flex;padding:4px 0;border-bottom:0.5px solid var(--line);text-align:center;font-size:12px}.tier span{flex:1}.tier-head{background:var(--tint);font-weight:650}.chapter-detail .cta{width:100%}
