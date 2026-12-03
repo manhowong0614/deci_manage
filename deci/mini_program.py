@@ -57,8 +57,8 @@ def configure_wechat(app_id, app_secret):
     """Save the server-side AppID and encrypted AppSecret in MySQL."""
     if not re.fullmatch(r'wx[0-9a-f]{16}', app_id) or not re.fullmatch(r'[0-9a-fA-F]{32}', app_secret):
         raise click.ClickException('AppID 或 AppSecret 格式无效。')
-    if db.engine.dialect.name != 'mysql' or db.engine.url.database != 'deyan':
-        raise click.ClickException('请连接 deyan MySQL 数据库。')
+    if db.engine.dialect.name != 'mysql':
+        raise click.ClickException('请连接配置的得词 MySQL 数据库。')
     MiniProgramConfig.__table__.create(db.engine, checkfirst=True)
     try:
         box = cipher(initialize=db.session.get(MiniProgramConfig, 'deci') is None)

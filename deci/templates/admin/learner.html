@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import pages with context %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('.learners') }}">← 学员列表</a>
+<section class="surface">
+  <div class="section-head"><div><h2>{{ learner.nickname }}</h2><p class="muted">#{{ learner.id }} · {{ stage_label }} · 创建于 {{ fmt(learner.created_at) }}</p></div></div>
+  <div class="snapshot"><div><span>金币</span><strong>{{ profile.balance }}</strong></div><div><span>经验值</span><strong>{{ profile.xp }}</strong></div><div><span>掌握教材词</span><strong>{{ mastered }}</strong></div><div><span>驿站成长日</span><strong>{{ days }}</strong></div></div>
+  <dl class="info"><dt>动物驿站</dt><dd>{{ '已领养栗栗' if companion else '未领养' }}</dd><dt>今日抽奖</dt><dd>{{ '已获 ' ~ draw.coins ~ ' 金币' if draw else '未抽' }}</dd><dt>所选教材</dt><dd>{{ books.values()|join('、') if books else '未选择' }}</dd><dt>会员到期时间</dt><dd>{{ fmt(profile.member_until) if profile.member_until else '未领取体验' }}</dd></dl>
+</section>
+<section class="surface">
+  <h2>金币流水</h2><p class="muted">仅查看既有核算记录。</p>
+  <div class="table-wrap"><table><thead><tr><th>时间</th><th>来源</th><th>变动</th><th>入账后余额</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ fmt(row.value.at) }}</td><td>{{ row.value.reason }}</td><td>{{ '%+d'|format(row.value.amount) }}</td><td>{{ row.value.balance_after }}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">暂无金币流水。</td></tr>{% endfor %}</tbody></table></div>
+  {{ pages(pagination, filters) }}
+</section>
+{% endblock %}
+

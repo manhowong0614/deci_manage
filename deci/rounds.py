@@ -9,6 +9,7 @@ from .dictionary import book_flash_batch, module_deck, word_recordings
 from .accounts import DAY, active_id, day, member, money, record_word
 from .api import ROOT, api, endpoint, identify
 from .catalog import CHAPTERS, CONTENT, STAGES, WORDS, GLOBAL, chapter_access, growth, preview, published_word, rules
+from .learning_activity import client_reward, stamp_event
 
 rng = random.SystemRandom()
 BOARD_MODES = ('clear','pair')
@@ -371,17 +372,21 @@ def settle(body,round_id):
     if coins:
         s.log_event('coin_granted',round_id=round_id,amount=coins)
     p['xp'] += xp
+    source = 'review' if r['mode']=='review' else 'textbook'
+    objective = r['mode']!='flash'
+    check_in = stamp_event(p,source,round_id,settled_at,correct=n if objective else 0,
+                           total=r['total'] if objective else 0, observed=r['total'],book_id=r.get('book_id'))
     s.save_profile(p)
     reward = dict(round_id=round_id,independent=n,total=r['total'],stars=stars,gain_xp=xp,growth=growth(p['xp']),
                   next_chapter=upcoming,boss_passed=boss_passed,hinted=r['hinted'],coin_delta=coins,
                   balance_after=p['balance'],rule_version=r.get('rule_version'))
+    reward.update(check_in=check_in,wallet=client_reward(p,coins))
     if 'last_word_id' in r:
         s.put('dictionary_position',r['dictionary_slug'],
               dict(last_id=r['last_word_id'], completed=r['pool_completed_before']+r['total']))
     r.update(status='settled',reward=reward)
     save(r)
-    s.put('practiced',learning_day,True)
     s.put('history',round_id,dict(round_id=round_id,mode=r['mode'],correct=n,total=r['total'],
-                                  hinted=r['hinted'],settled_at=settled_at))
+                                  hinted=r['hinted'],settled_at=settled_at,learning_source=source))
     s.log_event('round_settled',round_id=round_id,stars=stars)
     return reward

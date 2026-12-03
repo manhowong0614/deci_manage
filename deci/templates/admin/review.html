@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field with context %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('.reviews') }}">← 待复核列表</a>
+<section class="surface">
+  <h2>学员 #{{ identifier }} 的作答</h2><p class="muted word-break">{{ round_id }} / {{ form_id }}</p>
+  <div class="review-data">
+    <div><h3>原题面</h3><pre>{{ question|tojson(indent=2) }}</pre></div>
+    <div><h3>学员提交</h3><pre>{{ response|tojson(indent=2) }}</pre></div>
+    <div><h3>判分参考</h3><pre>{{ rules|tojson(indent=2) }}</pre></div>
+  </div>
+  <form class="toolbar" method="post">{{ csrf_field() }}
+    <input type="hidden" name="round" value="{{ round_id }}"><input type="hidden" name="form" value="{{ form_id }}">
+    <button class="button primary" type="submit" name="verdict" value="correct">判定正确</button>
+    <button class="button danger" type="submit" name="verdict" value="incorrect">判定错误</button>
+  </form>
+</section>
+{% endblock %}
+

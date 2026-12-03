@@ -5,6 +5,8 @@ from . import store as s
 from .accounts import DAY, day, money, record_word
 from .api import api, endpoint
 from .catalog import STORIES, WORDS
+from .exchange import next_exchange, public_goods
+from .learning_activity import stamp_event
 from .rounds import load, options, public, shuffled
 
 
@@ -66,13 +68,15 @@ def product(id):
 
 @endpoint('GET','/shop')
 def shop():
-    badge = s.profile().get('badge')
+    profile = s.profile()
+    badge = profile.get('badge')
     items = []
     for id,p in STORIES.items():
         owned = s.get('story',id)
         items.append(dict(id=id,title=p['title'],price=p['price'],owned=bool(owned),
                           solved=bool(owned and owned['solved']),equipped=badge==id))
-    return dict(items=items)
+    goods, refresh_day = public_goods()
+    return dict(items=items,exchange=goods,refresh_day=refresh_day,suggested=next_exchange(profile['balance']))
 
 
 @endpoint('POST','/shop/{id}/redeem')
@@ -188,7 +192,11 @@ def clinic_submit(body,plan_id):
         record_word(word,ok)
         feedback.append(dict(item_id=i['item_id'],answer=word['en'],sentence=i['sentence'],
                              translation=i['translation'],correct=ok))
-    result = dict(correct=correct,total=len(items),feedback=feedback)
-    s.put('clinic_result',s.uid(),dict(plan_id=plan_id,at=s.now(),report=result))
-    s.put('practiced',day(),True)
+    identifier, at = s.uid(), s.now()
+    profile = s.profile()
+    check_in = stamp_event(profile,'clinic',identifier,at,correct=correct,total=len(items),observed=len(items))
+    if check_in:
+        s.save_profile(profile)
+    result = dict(correct=correct,total=len(items),feedback=feedback,check_in=check_in)
+    s.put('clinic_result',identifier,dict(id=identifier,plan_id=plan_id,at=at,report=result))
     return result

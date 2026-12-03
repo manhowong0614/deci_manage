@@ -1,0 +1,14 @@
+[Unit]
+Description=Settle Deci daily contests and pay queued awards
+After=network.target
+
+[Service]
+Type=oneshot
+User=deci
+Group=deci
+WorkingDirectory=/opt/deci
+EnvironmentFile=/opt/deci/.env
+ExecStart=/opt/deci/.venv/bin/python -m flask --app app:create_app deci-daily-finalize
+PrivateTmp=true
+NoNewPrivileges=true
+

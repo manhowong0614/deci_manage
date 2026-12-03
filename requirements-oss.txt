@@ -1,2 +1,0 @@
-# Optional CLI for uploading illustrated topic covers to Alibaba Cloud OSS.
-alibabacloud-oss-v2==1.4.1

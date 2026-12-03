@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import audit_table, pages with context %}
+{% block content %}
+<section class="surface">
+  <h2>后台操作日志</h2><p class="muted">显示成功的登录、退出、发布和管理变更。不会记录密码、AppSecret、作答正文或工单联系方式。</p>
+  {{ audit_table(rows, actions, fmt) }}
+  {{ pages(pagination, filters) }}
+</section>
+{% endblock %}
+

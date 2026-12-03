@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% from "admin/icons.html" import icon %}
+{% set title = "运营登录" %}
+{% block guest %}
+<div class="auth-label">{{ icon('lock') }} 仅限运营人员</div>
+<h1>登录管理后台</h1>
+<p class="auth-intro">请使用运营账号登录，小程序学习者账号不能访问。</p>
+{% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
+<form class="stack login-form" method="post" action="{{ url_for('.login') }}">
+  <input type="hidden" name="csrf" value="{{ token }}">
+  <label>运营邮箱<input name="email" type="email" autocomplete="username" required maxlength="254" placeholder="operator@example.com"></label>
+  <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="请输入密码"></label>
+  <button class="button primary" type="submit">登录工作台 {{ icon('arrow') }}</button>
+</form>
+{% endblock %}
+

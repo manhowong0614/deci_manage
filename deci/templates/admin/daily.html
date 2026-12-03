@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field, day_form with context %}
+{% block content %}
+<section class="surface">
+  <div class="section-head"><div><h2>年级场次</h2><p class="muted">{{ published }} / 9 个年级已发布 · 结算处理至 {{ finalize_through or '尚无检查点' }} · 待发奖励 {{ queued }} 笔</p></div></div>
+  {{ day_form(day_selected) }}
+  <div class="table-wrap"><table><thead><tr><th>年级</th><th>题包状态</th><th>版本</th><th>完赛人数</th><th>日榜</th></tr></thead><tbody>
+    {% for row in rows %}<tr><td>{{ row.grade }} 年级</td><td>
+      {% if row.pack and row.pack.state=='published' %}<span class="tag positive">已发布</span>
+      {% elif row.pack %}<span class="tag danger">已取消</span><small class="meta">{{ row.pack.reason }}</small>
+      {% else %}<span class="tag">待发布</span>{% endif %}</td>
+      <td>{{ row.pack.version|default('—') }}</td><td>{{ row.completed }}</td><td>{{ '已结算' if row.closed else '未结算' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="two-col">
+  <div class="surface"><h2>发布日题包</h2><p class="muted">题包须经审校，固定包含 4 道词义、3 道听音和 3 道拼写。</p>
+    <form class="stack" method="post" enctype="multipart/form-data" action="{{ url_for('.daily_publish') }}">{{ csrf_field() }}
+    <label>已审校 JSON 清单<textarea name="document" rows="8" placeholder='{"day":"YYYY-MM-DD","grade":1,"version":"...","reviewed":true,"questions":[...]}'></textarea></label>
+    <label>或上传 JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>
+    <button class="button primary" type="submit">校验并发布</button></form>
+  </div>
+  <div class="surface"><h2>取消异常场次</h2><p class="muted">符合取消条件的场次才能操作。已发完赛奖励的场次不可撤销。</p>
+    <form class="stack" method="post" action="{{ url_for('.daily_cancel') }}">{{ csrf_field() }}
+    <label>日期<input name="day" type="date" value="{{ day_selected }}" required></label>
+    <label>年级<select name="grade">{% for row in rows %}<option value="{{ row.grade }}">{{ row.grade }} 年级</option>{% endfor %}</select></label>
+    <label>取消原因<textarea rows="3" maxlength="250" name="reason" required></textarea></label>
+    <label class="check"><input type="checkbox" name="confirmed" value="yes" required>确认取消这个日期和年级的场次</label>
+    <button class="button danger" type="submit">取消场次</button></form>
+  </div>
+</section>
+{% endblock %}
+

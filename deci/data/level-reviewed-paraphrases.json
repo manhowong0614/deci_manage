@@ -1,0 +1,42 @@
+[
+  {
+    "head": "schedule",
+    "senses": "日程表|计划表|时间表",
+    "levels": ["medium", "high"],
+    "clue": "The group had enough time to finish the activity because the teacher changed the timetable.",
+    "equivalent": "The teacher changed the schedule so that the group had time to finish the activity.",
+    "foils": [
+      "The teacher kept the schedule as it was and told the group to shorten the activity.",
+      "The group finished the activity before the teacher made any changes to the schedule."
+    ],
+    "rationale": "正确片段同时保留了改日程的动作和给小组留足时间的目的。另两句把动作或先后关系改了。",
+    "drafts": [
+      "Please check the list of planned activity times before you leave home on Monday.",
+      "The school posted the timetable for Friday's activities before lunch."
+    ],
+    "edits": [
+      ["Please check the activity schedule before you leave home on Monday.", "Please check the schedule for the activities before you leave home on Monday."],
+      ["The school posted the schedule for Friday's activities before lunch.", "The school posted Friday's activity schedule before lunch."]
+    ]
+  },
+  {
+    "head": "volunteer",
+    "senses": "志愿者|义工|义务工作者",
+    "levels": ["medium", "high"],
+    "clue": "Jia helped new students at the welcome desk by choice and received no pay for it.",
+    "equivalent": "Jia worked as a volunteer at the welcome desk, where she helped new students.",
+    "foils": [
+      "Jia was paid to help new students at the welcome desk even though she first applied as a volunteer.",
+      "Jia asked the volunteer at the welcome desk for help because she was a new student."
+    ],
+    "rationale": "正确片段保留了贾是帮助者、帮助对象是新生，以及她是志愿者这三个要点。带薪和求助者是不同情形。",
+    "drafts": [
+      "On Saturday, Jia helped without pay as a person who offered extra time at the school book fair.",
+      "The reading club invited one person who would give time without pay to help children on Sunday."
+    ],
+    "edits": [
+      ["On Saturday, Jia helped as a volunteer at the school book fair.", "On Saturday, Jia was a volunteer at the school book fair."],
+      ["The reading club invited one volunteer to help children on Sunday.", "The reading club invited a volunteer to help children on Sunday."]
+    ]
+  }
+]

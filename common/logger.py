@@ -27,4 +27,4 @@ def configure_logging(level="INFO"):
     root.setLevel(level.upper())
 
 
-ilogger = logging.getLogger("deyan")
+ilogger = logging.getLogger("deci")

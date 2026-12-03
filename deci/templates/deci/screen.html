@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('deci.static', filename='web.css') }}">
 </head>
 <body data-page="{{ page }}" data-owner="{{ owner }}">
-  <header class="web-header"><a href="{{ url_for('deci.screen') }}">得词</a><a href="{{ url_for('deyan.home') }}">返回得言</a></header>
+  <header class="web-header"><a href="{{ url_for('deci.screen') }}">得词</a><a href="{{ url_for('deci.screen', page='daily') }}">每日挑战赛</a></header>
   <main id="challenge" v-cloak>{% include 'deci/' ~ page ~ '.html' %}</main>
   <noscript>请启用 JavaScript 以开始词汇挑战。</noscript>
   {% if page in tabs %}

@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<section class="surface"><h2>本次操作未保存</h2><p class="flash error" role="alert">{{ message }}</p><a class="button" href="{{ return_url }}">返回 {{ title }}</a></section>
+{% endblock %}
+

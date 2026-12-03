@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import pages with context %}
+{% block content %}
+<section class="surface">
+  <h2>待复核作答</h2><p class="muted">按提交时间排列。复核复用原评分规则，不改已发出的金币或经验。</p>
+  <div class="table-wrap"><table><thead><tr><th>时间</th><th>学员</th><th>玩法</th><th>题面 ID</th><th>操作</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ fmt(row.value.submitted_at) }}</td><td>#{{ row.owner.split(':')[-1] }}</td><td>{{ row.value.game }}</td>
+  <td class="word-break">{{ row.value.form_id }}</td><td><a href="{{ url_for('.review_detail', identifier=row.owner.split(':')[-1], round=row.value.round_id, form=row.value.form_id) }}">查看作答 →</a></td></tr>
+  {% else %}<tr><td colspan="5" class="empty">暂无待复核作答。</td></tr>{% endfor %}</tbody></table></div>
+  {{ pages(pagination, filters) }}
+</section>
+{% endblock %}
+

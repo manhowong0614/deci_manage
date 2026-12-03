@@ -1,0 +1,11 @@
+[Unit]
+Description=Settle ended Deci contests and retry award delivery every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:15
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+

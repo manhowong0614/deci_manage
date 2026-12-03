@@ -1,0 +1,21 @@
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ admin_csrf() }}">{% endmacro %}
+{% macro pages(pagination, filters) %}
+{% if pagination.prev or pagination.next %}
+<nav class="pager" aria-label="分页">
+{% if pagination.prev %}<a class="button plain compact" href="{{ url_for(request.endpoint, page=pagination.prev, **filters) }}">上一页</a>{% endif %}
+<span>第 {{ pagination.number }} 页</span>
+{% if pagination.next %}<a class="button plain compact" href="{{ url_for(request.endpoint, page=pagination.next, **filters) }}">下一页</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+{% macro day_form(selected) %}
+<form class="toolbar filter" method="get">
+  <label for="day">业务日期</label><input id="day" type="date" name="day" value="{{ selected }}" required><button class="button compact" type="submit">查看</button>
+</form>
+{% endmacro %}
+{% macro audit_table(logs, actions, fmt) %}
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>运营人员</th><th>动作</th><th>对象</th></tr></thead>
+<tbody>{% for entry in logs %}<tr><td class="nowrap">{{ fmt(entry.at) }}</td><td>{{ entry.email }}</td><td>{{ actions.get(entry.action, entry.action) }}</td><td class="word-break">{{ entry.target }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">暂无审计记录。</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+

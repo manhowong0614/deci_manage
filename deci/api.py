@@ -13,15 +13,14 @@ from flask.cli import with_appcontext
 from itsdangerous import BadData, URLSafeTimedSerializer
 from sqlalchemy.exc import SQLAlchemyError
 
-from deyan.accounts import new_learner
-from deyan.models import Learner, Operator
+from .identity import Learner, Operator, new_learner
 from ext import db
 from . import store as s
 from .mini_program import MiniProgramConfig, credentials
 
 api = Blueprint('deci_api', __name__, url_prefix='/deci/v1')
 ROOT = Path(__file__).parent
-SPEC = json.loads((ROOT/'docs/openapi.json').read_text())
+SPEC = json.loads((ROOT/'docs/openapi.json').read_text(encoding="utf-8"))
 
 
 def validate(value, spec):
@@ -35,9 +34,13 @@ def validate(value, spec):
         s.check(value in spec['enum'])
     if isinstance(value, dict):
         props = spec.get('properties', {})
-        s.check(all(k in value for k in spec.get('required', [])) and value.keys() <= props.keys())
+        extra = spec.get('additionalProperties', False)
+        s.check(all(k in value for k in spec.get('required', [])) and (extra or value.keys() <= props.keys()))
         for key, val in value.items():
-            validate(val, props[key])
+            if key in props:
+                validate(val, props[key])
+            elif isinstance(extra, dict):
+                validate(val, extra)
     elif isinstance(value, list):
         s.check(spec.get('minItems', 0) <= len(value) <= spec.get('maxItems', 4096))
         for val in value:
@@ -45,7 +48,7 @@ def validate(value, spec):
     elif type(value) is int:
         s.check(spec.get('minimum', -2**31) <= value <= spec.get('maximum', 2**31-1))
     elif isinstance(value, str):
-        s.check(len(value) <= 8192)
+        s.check(spec.get('minLength', 0) <= len(value) <= spec.get('maxLength', 8192))
 
 
 def signer():
@@ -67,6 +70,10 @@ def identify(staff):
             s.check(role in allowed and db.session.get(Operator, user), 'STAFF_REQUIRED', 403)
         else:
             s.check(role == 'learner' and db.session.get(Learner, user), 'SESSION_EXPIRED', 401)
+            if identity.get('device'):
+                grant = s.get('mini_session', identity['device'], {}, owner=f'learner:{user}')
+                s.check(grant.get('nonce') == identity.get('nonce'), 'SESSION_EXPIRED', 401)
+                g.mini_session = identity
         return f'staff:{user}' if staff else f'learner:{user}'
     s.check(not staff, 'STAFF_REQUIRED', 403)
     user = session.get('learner_id')
@@ -105,6 +112,10 @@ def endpoint(method, path):
                 # Start a fresh transaction after identity lookup, before taking the write lock.
                 db.session.rollback()
                 s.lock('catalog' if staff else g.owner)
+                grant = getattr(g, 'mini_session', None)
+                if grant:
+                    fresh = s.get('mini_session', grant['device'], {})
+                    s.check(fresh.get('nonce') == grant['nonce'], 'SESSION_EXPIRED', 401)
                 fingerprint = s.digest([method, request.path, body])
                 if path == '/check-in/claim':
                     from .accounts import day
@@ -142,10 +153,13 @@ def openapi():
 @api.get('/training-guide')
 def training_guide():
     from flask import Response
-    return Response((ROOT/'docs/教材挑战V2前端对接.md').read_text(),mimetype='text/plain')
+    return Response((ROOT/'docs/24款游戏开发对接.md').read_text(encoding="utf-8"), mimetype='text/plain')
 
 
-def exchange(code):
+AGREEMENT = 'deci-1'
+
+
+def wechat_openid(code):
     appid, secret = credentials()
     query = urlencode(dict(appid=appid, secret=secret, js_code=code, grant_type='authorization_code'))
     try:
@@ -155,12 +169,21 @@ def exchange(code):
         raise s.Failure('WECHAT_UNAVAILABLE', 503) from None
     s.check(isinstance(reply,dict) and isinstance(reply.get('openid'),str) and reply['openid'],
             'INVALID_LOGIN_CODE', 401)
-    return s.digest([appid, reply['openid']])
+    return appid, reply['openid']
+
+
+def exchange(code):
+    return s.digest(wechat_openid(code))
 
 
 @endpoint('POST','/sessions')
 def login(body):
     s.check(0 < len(body['code']) <= 256)
+    device = body.get('device_id')
+    agreement = body.get('agreement')
+    s.check(bool(device) == bool(agreement))
+    if device:
+        s.check(agreement == AGREEMENT and device.isalnum(), 'AGREEMENT_REQUIRED', 422)
     link_id = None
     if body.get('link_current'):
         s.check(not request.headers.get('Authorization'), 'WEB_SESSION_REQUIRED', 403)
@@ -176,10 +199,20 @@ def login(body):
     identity = db.session.get(s.DeciIdentity, subject)
     s.check(not identity or link_id is None or identity.learner_id==link_id,'IDENTITY_CONFLICT',409)
     if not identity:
-        learner_id = link_id or new_learner('得词学习者','student').id
+        learner_id = link_id or new_learner('得词学习者').id
         identity = s.DeciIdentity(subject=subject, learner_id=learner_id)
         db.session.add(identity)
-    token = signer().dumps(dict(role='learner', id=identity.learner_id))
+    claims = dict(role='learner', id=identity.learner_id)
+    if device:
+        owner = f'learner:{identity.learner_id}'
+        if link_id is None:
+            s.lock(owner)
+        nonce = s.uid()
+        s.put('mini_session', device, dict(nonce=nonce, at=s.now()), owner=owner)
+        if not s.get('agreement', agreement, owner=owner):
+            s.put('agreement', agreement, dict(version=agreement, accepted_at=s.now()), owner=owner)
+        claims.update(device=device, nonce=nonce)
+    token = signer().dumps(claims)
     return dict(access_token=token, expires_at=s.now()+7200)
 
 
@@ -197,6 +230,6 @@ def staff_token(email, role):
 @click.command('init-deci')
 @with_appcontext
 def init_deci():
-    for model in (s.DeciLock, s.DeciRecord, s.DeciIdentity, MiniProgramConfig):
+    for model in (Learner, Operator, s.DeciLock, s.DeciRecord, s.DeciIdentity, MiniProgramConfig):
         model.__table__.create(db.engine, checkfirst=True)
     click.echo('Deci schema ready.')

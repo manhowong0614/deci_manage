@@ -15,7 +15,7 @@ if (-not $PythonPath) { $PythonPath = (Get-Command python -ErrorAction Stop).Sou
 $PythonPath = (Resolve-Path -LiteralPath $PythonPath).Path
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $Port)
 try { $listener.Start() } finally { $listener.Stop() }
-$pidFile = Join-Path $projectRoot 'instance/deyan-web-process.json'
+$pidFile = Join-Path $projectRoot 'instance/deci-web-process.json'
 if (Test-Path -LiteralPath $pidFile) {
     $record = Get-Content -LiteralPath $pidFile -Raw | ConvertFrom-Json
     $running = Get-Process -Id $record.id -ErrorAction SilentlyContinue
@@ -36,7 +36,7 @@ for ($attempt = 0; $attempt -lt 30; $attempt++) {
     try {
         $response = Invoke-WebRequest -Uri "$url/health/live" -UseBasicParsing -TimeoutSec 1
         if ($response.StatusCode -eq 200) {
-            Write-Output "Deyan running: $url (PID $($process.Id))"
+            Write-Output "Deci running: $url (PID $($process.Id))"
             Write-Output "Logs: $logFolder"
             if ($OpenBrowser) { Start-Process "$url" }
             exit 0

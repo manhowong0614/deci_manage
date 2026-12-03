@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('.content', stage=book.stage) }}">← 教材目录</a>
+<section class="surface">
+  <h2>{{ book.edition }} · {{ book.grade }} · {{ book.volume }}</h2><p class="muted">{{ book.id }} · {{ book.units|length }} 个单元</p>
+  <div class="table-wrap"><table><thead><tr><th>单元</th><th>词量</th><th>已发布题库</th><th>题面管理</th></tr></thead><tbody>
+  {% for unit in book.units %}{% set entry=versions.get(unit.id) %}<tr>
+    <td>{{ unit.name }}<small class="meta">{{ unit.id }}</small></td><td>{{ unit.word_count }}</td>
+    <td>{% if entry %}<span class="tag positive">{{ entry.version }}</span>{% else %}<span class="tag">未发布</span>{% endif %}</td>
+    <td><a href="{{ url_for('.unit_detail', book=book.id, unit=unit.id) }}">查看题面 →</a></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">此教材没有单元。</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="surface">
+  <h2>闯关地图主题章</h2>
+  {% if chapters %}<dl class="info">{% for chapter in chapters %}<dt>{{ chapter.title }}</dt><dd>{{ chapter.theme }} · {{ chapter.units|join('、') }}</dd>{% endfor %}</dl>
+  {% else %}<p class="muted">未自定义主题章，使用教材地图默认分组。</p>{% endif %}
+</section>
+{% endblock %}
+

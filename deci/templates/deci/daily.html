@@ -1,0 +1,205 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>每日挑战赛 · 得词</title>
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='pages/daily/daily.css') }}">
+</head>
+<body data-owner="{{ owner }}">
+  <header class="site-head">
+    <a href="{{ url_for('deci.screen') }}">得词</a><span>词汇竞技场</span>
+  </header>
+  <main id="daily-app" v-cloak>
+    <header class="hero">
+      <p>同年级 · 同一题包</p>
+      <h1>每日挑战赛</h1>
+      <p v-if="home">[[ home.day ]] · [[ phaseName(home.phase) ]] <span v-if="home.grade"> · [[ gradeName(home.grade) ]]</span></p>
+      <p v-else>10 道词汇题，争取今日的星星。</p>
+    </header>
+
+    <nav v-if="home" aria-label="赛事页面" class="tabs">
+      <button v-for="tab in tabs" :key="tab.id" type="button" :aria-current="panel === tab.id ? 'page' : null"
+              @click="navigate(tab.id)">[[ tab.label ]]</button>
+    </nav>
+    <p v-if="error" class="notice" role="alert">[[ error ]]</p>
+    <button v-if="pending" type="button" class="primary retry" :disabled="busy" @click="retry">重试未确认的操作</button>
+
+    <section v-if="needLogin" class="card" aria-label="登录">
+      <h2>请登录得词后参赛</h2>
+      <p>赛事成绩与金币记录在你的学员档案中。</p>
+      <form v-if="local" @submit.prevent="connect">
+        <label for="credential">本地联调令牌</label>
+        <input id="credential" name="credential" v-model="credential" type="password" autocomplete="off" required>
+        <button type="button" class="primary" :disabled="busy" @click="connect">连接本地测试账号</button>
+      </form>
+    </section>
+
+    <section v-if="panel === 'play' && home && !round" class="card ticket">
+      <div class="split">
+        <div><small>今日场次</small><h2>[[ stateLabel(home.state) ]]</h2></div>
+        <div class="number">[[ home.opportunities_left ]] <small>次可挑战</small></div>
+      </div>
+      <p v-if="home.maintenance_reason">[[ home.maintenance_reason ]]</p>
+      <template v-if="home.enrolled">
+        <p v-if="home.fee">返还进度 [[ home.completed_days ]]／[[ home.refund_days ]] 天 · [[ home.refunded ? '已退回 ' + home.fee + ' 金币' : '达标后自动返还' ]]</p>
+        <p v-else>本赛季免费参加 · 已完赛 [[ home.completed_days ]] 天</p>
+        <div v-if="home.fee" class="stamps" aria-hidden="true"><i v-for="n in home.refund_days" :key="n" :class="{filled:n <= home.completed_days}"></i></div>
+        <p>连胜 [[ home.streak ]] 天 · 护盾 [[ home.shields ]] 张 · 余额 [[ home.balance ]] 金币</p>
+        <p v-if="home.grade_change">[[ home.grade_change.from ]] 起改为 [[ gradeName(home.grade_change.grade) ]]。</p>
+        <p>[[ finalLabel(home.final_status) ]]<span v-if="home.qualification_paid"> · 晋级奖已到账</span></p>
+        <button v-if="home.state === 'ready'" type="button" class="primary" :disabled="locked" @click="start">开始今日挑战</button>
+        <button v-if="home.round_id" type="button" class="primary" :disabled="locked" @click="loadRound(home.round_id)">
+          [[ home.state === 'active' ? '恢复今日挑战' : '看今日战报' ]]
+        </button>
+        <button v-if="home.previous_round_id" type="button" class="secondary" :disabled="locked" @click="loadRound(home.previous_round_id)">看昨日记录</button>
+        <details v-if="home.can_upgrade">
+          <summary>上调年级</summary>
+          <label for="upgrade">次日起生效</label>
+          <select id="upgrade" v-model.number="grade">
+            <option v-for="n in upgrades" :key="n" :value="n">[[ gradeName(n) ]]</option>
+          </select>
+          <button type="button" class="secondary" :disabled="locked || !upgrades.includes(grade)" @click="upgrade">确认上调</button>
+        </details>
+      </template>
+      <template v-else>
+        <p v-if="home.fee">本月报名 [[ home.fee ]] 金币，累计完成 [[ home.refund_days ]] 天返还全额。</p>
+        <p v-else>本赛季免费报名，不消耗金币。</p>
+        <label for="grade">选择参赛年级</label>
+        <select id="grade" v-model.number="grade">
+          <option v-for="n in 9" :key="n" :value="n">[[ gradeName(n) ]]</option>
+        </select>
+        <div v-if="home.fee" class="bill"><span>当前 [[ home.balance ]] 金币</span><span>费用 −[[ home.fee ]]</span>
+          <span v-if="home.balance >= home.fee">扣后 [[ home.balance-home.fee ]]</span></div>
+        <p v-if="home.fee && !home.refund_possible" class="warning">本月剩余赛日不足 [[ home.refund_days ]] 天，报名后无法达标返还。</p>
+        <p v-if="home.balance < home.fee" class="warning">余额不足，仍可浏览赛制和榜单。</p>
+        <button class="primary" type="button" :disabled="locked || home.balance < home.fee" @click="enroll">[[ home.fee ? '确认报名' : '确认免费报名' ]]</button>
+      </template>
+    </section>
+
+    <section v-if="panel === 'play' && round?.state === 'active'" class="card question-card">
+      <div class="split"><h2>第 [[ Math.min(10, round.answered + 1) ]]／10 题</h2>
+        <output aria-label="总用时">[[ seconds(elapsed) ]] 秒</output></div>
+      <p v-if="round.next_pending">上一题已接收，正在准备下一题。</p>
+      <template v-if="round.question">
+        <p class="eyebrow">[[ questionLabel(round.question.kind) ]]</p>
+        <div v-if="round.question.kind === 'listening'" class="audio-deck">
+          <button type="button" :disabled="locked" @click="listen">[[ round.question.played ? '重听' : '播放词音' ]]</button>
+        </div>
+        <div v-else class="prompt">
+          <strong>[[ round.question.headword || round.question.gloss ]]</strong>
+          <p>[[ round.question.phonetics ]]</p>
+        </div>
+        <div v-if="round.question.options" class="choices">
+          <button v-for="option in round.question.options" :key="option.id" type="button"
+                  :disabled="locked || (round.question.kind === 'listening' && !round.question.played)"
+                  @click="submit({choice_id:option.id})">[[ option.label ]]</button>
+        </div>
+        <template v-else>
+          <div class="slots" aria-label="拼写答案">
+            <span v-for="n in round.question.length" :key="n">[[ letters[n-1]?.letter || '＿' ]]</span>
+          </div>
+          <div class="keyboard">
+            <button v-for="key in round.question.keys" :key="key.id" type="button"
+                    :disabled="locked || letters.some(k => k.id === key.id)" @click="type(key)">[[ key.letter ]]</button>
+            <button type="button" :disabled="locked || !letters.length" @click="letters.pop()">退格</button>
+          </div>
+        </template>
+      </template>
+      <button type="button" class="secondary" :disabled="locked" @click="abandon">放弃本日机会</button>
+    </section>
+
+    <section v-if="panel === 'play' && round && round.state !== 'active'" class="card">
+      <p class="eyebrow">[[ round.day ]] · [[ gradeName(round.grade) ]]</p>
+      <h2>[[ stateLabel(round.state) ]]</h2>
+      <template v-if="round.result">
+        <div class="result-score">[[ round.result.correct ]]／10</div>
+        <p>[[ seconds(round.result.elapsed_ms) ]] 秒 · 秒答 × [[ round.result.fast_correct ]] <span v-if="round.result.royal"> · 王者局</span></p>
+        <p>完赛 +[[ round.result.rewards.completion ]] · 全对 +[[ round.result.rewards.perfect ]] 金币<span v-if="round.result.rewards.refund"> · 报名费返还 +[[ round.result.rewards.refund ]]</span></p>
+        <p v-if="round.result.check_in?.new">已自动打卡 · +[[ round.result.check_in.xp_awarded ]] 经验</p>
+        <p>连胜 [[ round.result.streak ]] 天<span v-if="round.result.shield_used"> · 本次已用护盾</span></p>
+        <p v-if="round.ranking?.rank">[[ boardState(round.ranking.state) ]]第 [[ round.ranking.rank ]] 名 <span v-if="round.ranking.stars !== null"> · [[ round.ranking.stars ]] 星</span></p>
+        <p v-else>未入榜 · 日榜至少答对 8 题。</p>
+        <button type="button" class="secondary" :disabled="locked" @click="loadRound(round.id, !wrongOnly)">[[ wrongOnly ? '查看全部作答' : '查看错题' ]]</button>
+        <details>
+          <summary>分享战报</summary>
+          <label><input v-model="shareScore" type="checkbox">公开正确题数</label>
+          <label><input v-model="shareTime" type="checkbox">公开用时</label>
+          <button type="button" class="secondary" :disabled="locked" @click="share">生成战报文案</button>
+          <p v-if="shareText">[[ shareText ]]</p>
+        </details>
+      </template>
+      <p v-else>已保存 [[ round.answered ]] 题，不计完赛奖励。</p>
+      <ol v-if="round.review?.length" class="answers">
+        <li v-for="row in round.review" :key="row.question.id">
+          <strong>[[ row.question.headword || row.question.gloss || '听音题' ]]</strong>
+          <span>我的答案 [[ row.submitted ]]</span>
+          <p v-if="row.solution">参考 [[ row.solution ]] · [[ row.explanation ]]</p>
+        </li>
+      </ol>
+      <p v-if="wrongOnly && !round.review?.length">本局没有错题。</p>
+      <button type="button" class="secondary" :disabled="locked" @click="returnHome">返回赛事首页</button>
+    </section>
+
+    <section v-if="panel === 'boards' && home" class="card">
+      <h2>竞技榜单</h2>
+      <form class="filters" @submit.prevent="loadBoard">
+        <label>榜单<select v-model="scope"><option value="day">日榜</option><option value="month">月星榜</option>
+          <option value="final">决赛周</option><option value="final_day">决赛日榜</option></select></label>
+        <label>赛日<input type="date" v-model="boardDay" :max="home.day" required></label>
+        <label>年级<select v-model.number="boardGrade"><option v-for="n in 9" :key="n" :value="n">[[ gradeName(n) ]]</option></select></label>
+        <button type="submit" class="secondary" :disabled="locked">查询</button>
+      </form>
+      <template v-if="board">
+        <p>[[ board.scope === 'month' || board.scope === 'final' ? board.month : board.day ]] · [[ gradeName(board.grade) ]] · [[ boardState(board.state) ]]</p>
+        <p v-if="board.scope === 'month'">资格期截止 [[ board.qualification_ends ]] · 每年级最多 30 席
+          <span v-if="board.qualification_line"> · 第 30 席 [[ board.qualification_line.stars ]] 星</span></p>
+        <div v-if="board.scope === 'final'">
+          <p>[[ board.finals_start ]] 至 [[ board.last_day ]] · [[ board.qualified ? '已入围' : '未入围' ]]</p>
+          <p v-if="board.champion">冠军 [[ board.champion.alias ]] · [[ board.champion.stars ]] 星</p>
+          <ul class="schedule"><li v-for="d in board.calendar" :key="d.day">[[ d.day ]] · [[ boardState(d.state) ]]</li></ul>
+        </div>
+        <p v-if="board.me" class="self-rank">我的名次 [[ board.me.rank ]] · [[ board.me.stars === null ? '待定榜' : board.me.stars + ' 星' ]]</p>
+        <p v-else-if="board.reason">[[ rankReason(board.reason) ]]</p>
+        <ol v-if="board.items.length" class="ranks">
+          <li v-for="row in board.items" :key="row.alias" :value="row.rank">
+            <span>[[ row.alias ]]</span><span>[[ row.correct ]] 题 · [[ seconds(row.elapsed_ms) ]] 秒</span>
+            <strong>[[ row.stars === null ? '预计 ' + row.projected_stars : row.stars ]] 星</strong>
+          </li>
+        </ol>
+        <p v-else>本榜暂无成绩。</p>
+      </template>
+    </section>
+
+    <section v-if="panel === 'history' && home" class="card">
+      <h2>历史战报与图腾</h2>
+      <p>已收集 [[ home.totems.length ]]／12 款图腾<span v-if="home.collection_rewarded"> · 集齐奖已到账</span></p>
+      <ul v-if="home.totems.length" class="schedule"><li v-for="month in home.totems" :key="month">[[ month ]] 月冠军图腾</li></ul>
+      <form class="filters" @submit.prevent="loadHistory">
+        <label>赛事月份<input v-model="historyMonth" type="month" :max="home.month" required></label>
+        <button type="submit" class="secondary" :disabled="locked">查看</button>
+      </form>
+      <ul v-if="history.length" class="answers"><li v-for="row in history" :key="row.id">
+        <button type="button" class="secondary" :disabled="locked" @click="loadRound(row.id)">
+          [[ row.day ]] · [[ stateLabel(row.state) ]] <span v-if="row.result"> · [[ row.result.correct ]]／10</span>
+        </button>
+      </li></ul>
+      <p v-else>本月暂无比赛记录。</p>
+    </section>
+
+    <details class="card rules">
+      <summary>玩法规则</summary>
+      <ul>
+        <li>同年级每日同题，共 10 题。词义选择 4 题、听音 3 题、拼写 3 题。</li>
+        <li>每天仅一次。首题起计时，重播和断网等待不停表。主动退出用掉当天机会，局内无道具。</li>
+        <li>完赛 +20 金币，全对再 +30。报名费用与返还条件以当月规则和个人票根为准。</li>
+        <li>答对至少 8 题进入日榜，午夜后定榜。资格期每年级前 30 名进入决赛周，决赛星重新累计。</li>
+      </ul>
+    </details>
+  </main>
+  <noscript>请启用 JavaScript 以参加每日挑战赛。</noscript>
+  <script type="module" src="{{ url_for('deci.static', filename='pages/daily/daily.js') }}"></script>
+</body>
+</html>
+

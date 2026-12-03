@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<section class="surface">
+  <h2>环境状态</h2><p class="muted">仅显示配置状态，不返回 MySQL 账号、密码、AppSecret 或访问令牌。</p>
+  <dl class="info"><dt>数据库</dt><dd>{{ database }} · {{ database_name }}</dd><dt>微信小程序</dt><dd>{{ wechat }}</dd>
+  <dt>AppID</dt><dd>{{ appid or '—' }}</dd><dt>配置更新</dt><dd>{{ fmt(updated) }}</dd>
+  <dt>一次性学习提醒</dt><dd>{{ '已配置模板' if reminder else '未配置模板' }}</dd></dl>
+</section>
+<section class="surface"><h2>运维入口</h2><p class="muted">后台复用现有运营账号。凭据配置、赛事定时结算和提醒批处理仍由服务主机运行。</p>
+  <dl class="info"><dt>创建运营账号</dt><dd><code>deci-create-operator</code></dd><dt>更新小程序凭据</dt><dd><code>deci-configure-wechat</code></dd>
+  <dt>每日赛结算</dt><dd><code>deci-daily-finalize</code></dd><dt>发送已订阅的提醒</dt><dd><code>deci-send-study-reminders</code></dd></dl>
+  <p><a href="{{ url_for('deci_api.openapi') }}">查看学习 API 契约 ↗</a></p>
+</section>
+{% endblock %}
+

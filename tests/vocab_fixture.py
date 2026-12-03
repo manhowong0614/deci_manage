@@ -7,8 +7,6 @@ from ext import db
 
 
 BOOK = 'fixture-2026-hs-1'
-BOOK_URL = f'/learn/vocabulary/books/{BOOK}'
-LESSON_URL = BOOK_URL + '/units/u1/lessons/l1'
 
 
 def textbook_fixture():

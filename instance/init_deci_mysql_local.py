@@ -11,7 +11,7 @@ from config import database_url
 from sqlalchemy.engine import make_url
 from sqlalchemy import text
 from deci.api import signer
-from deyan.accounts import new_learner
+from deci.identity import new_learner
 from ext import db
 os.umask(0o077)
 folder=root/'instance'
@@ -27,7 +27,7 @@ if result.exit_code: raise RuntimeError('init-deci failed') from result.exceptio
 print(result.output.strip())
 with app.app_context():
     # A new unique test identity avoids signing in as a pre-existing real account.
-    user=new_learner('得词前端联调','student',email='deci-frontend-'+secrets.token_hex(8)+'@localhost.invalid')
+    user=new_learner('得词前端联调',email='deci-frontend-'+secrets.token_hex(8)+'@localhost.invalid')
     token=signer().dumps(dict(role='learner',id=user.id))
     db.session.commit()
     (folder/'deci-local-token.txt').write_text(token+'\n')

@@ -1,6 +1,6 @@
-﻿import os
+import os
 
-bind = os.getenv('DEYAN_BIND', '127.0.0.1:9004')
+bind = os.getenv('DECI_BIND', '127.0.0.1:9004')
 workers = int(os.getenv('WEB_CONCURRENCY', '2'))
 worker_class = 'gthread'
 threads = int(os.getenv('WEB_THREADS', '4'))
