@@ -1,0 +1,14 @@
+[Unit]
+Description=Send opted-in Deci study reminders
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=deci
+Group=deci
+WorkingDirectory=/opt/deci
+EnvironmentFile=/opt/deci/.env
+ExecStart=/opt/deci/.venv/bin/python -m flask --app app:create_app deci-send-study-reminders
+PrivateTmp=true
+NoNewPrivileges=true
+

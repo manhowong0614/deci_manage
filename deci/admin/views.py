@@ -1,0 +1,644 @@
+"""Jinja pages and form handlers. Domain services own publication and grading rules."""
+
+from contextlib import contextmanager
+from datetime import date, datetime, timezone
+import json
+import re
+
+from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
+
+from ext import db
+from .. import catalog, challenge, daily_rules, daily_settlement, station, store as s, textbook_map
+from ..accounts import day
+from ..api import SPEC, validate
+from ..challenge_bank import GAMES
+from ..challenge_release import CATALOG, mastery_inventory, publish_manifest, selected_level_inventory, set_form_availability
+from ..training_levels import TRAINING_LEVELS
+from ..identity import Learner
+from ..learning_reminders import settings as reminder_settings
+from ..lottery import DRAW_KIND, PRIZES
+from ..mini_program import MiniProgramConfig, credentials
+from . import admin, operator_required, record_action
+from .queries import (
+    RECORD,
+    STAGE_LABEL,
+    by_number,
+    by_text,
+    catalog_rows,
+    count_model,
+    count_records,
+    day_range,
+    grade_counts,
+    lottery_distribution,
+    lottery_metrics,
+    page,
+    shanghai_time,
+    value_query,
+)
+
+SUPPORT = "support:deci"
+SUPPORT_TYPES = dict(feedback="意见反馈", partner="合伙人计划", author="作者与合作", close_account="注销申请")
+STATUS = dict(received="待受理", processing="处理中", resolved="已处理")
+TRANSITIONS = {"received": ("processing", "resolved"), "processing": ("resolved",), "resolved": ()}
+ACTIONS = {
+    "login": "后台登录",
+    "logout": "后台退出",
+    "book_draft": "保存教材草稿",
+    "book_publish": "发布自建教材",
+    "unit_publish": "发布单元题库",
+    "map_publish": "更新地图章节",
+    "form_status": "更新题面状态",
+    "daily_publish": "发布每日赛题包",
+    "daily_cancel": "取消每日赛场次",
+    "task_status": "更新驿站任务状态",
+    "support_status": "处理工单",
+    "answer_review": "复核学员作答",
+}
+TITLES = {
+    "dashboard": "运营总览",
+    "learners": "学员档案",
+    "content": "教材与题库",
+    "daily": "每日挑战赛",
+    "station_page": "动物驿站",
+    "lottery_page": "每日抽奖",
+    "support_page": "服务工单",
+    "reviews": "答题复核",
+    "settings": "服务配置",
+    "audit": "操作审计",
+}
+
+
+def view(template, active, **context):
+    return render_template(
+        "admin/" + template + ".html",
+        active=active,
+        title=TITLES[active],
+        nav=TITLES,
+        stamp=day(),
+        fmt=shanghai_time,
+        actions=ACTIONS,
+        **context,
+    )
+
+
+def form(field, size=100, required=True):
+    value = request.form.get(field, "").strip()
+    if len(value) > size or (required and not value):
+        raise ValueError("表单字段有误，请核对填写内容。")
+    return value
+
+
+def payload():
+    upload = request.files.get("manifest")
+    if upload and upload.filename:
+        raw = upload.stream.read(1_000_001)
+        if len(raw) > 1_000_000:
+            raise ValueError("JSON 文件不能超过 1 MB。")
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise ValueError("JSON 文件须使用 UTF-8。") from None
+    else:
+        text = form("document", 1_000_000).lstrip("\ufeff")
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("请提交 JSON 对象。")
+    return data
+
+
+def api_input(path, method, body):
+    spec = SPEC["paths"][path][method]["requestBody"]["content"]["application/json"]["schema"]
+    validate(body, spec)
+
+
+def date_filter():
+    raw = request.args.get("day", day())
+    try:
+        return daily_rules.parse_day(raw)
+    except (ValueError, TypeError):
+        abort(400, description="日期须为 YYYY-MM-DD。")
+
+
+def audit_rows():
+    stmt = value_query("admin_audit", owner="admin:audit")
+    return stmt.order_by(by_number("at").desc(), RECORD.digest.desc())
+
+
+def mutate(action, change, endpoint, **query):
+    """Commit the business change and audit record together."""
+    try:
+        target = change()
+        record_action(g.operator, action, str(target))
+        db.session.commit()
+    except (
+        s.Failure,
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+        AttributeError,
+        OverflowError,
+        RecursionError,
+    ) as exc:
+        db.session.rollback()
+        if isinstance(exc, s.Failure):
+            message, status = exc.payload["message"], exc.status
+        elif isinstance(exc, ValueError):
+            message, status = str(exc)[:240] or "请核对表单内容。", 422
+        else:
+            message, status = "数据格式不正确，请核对字段和值。", 422
+        return view("operation_error", endpoint, message=message, return_url=url_for("." + endpoint, **query)), status
+    flash(ACTIONS[action] + "成功。", "success")
+    return redirect(url_for("." + endpoint, **query), code=303)
+
+
+@admin.get("", strict_slashes=False)
+@operator_required
+def dashboard():
+    today = date.fromisoformat(day())
+    start, end = day_range(today)
+    draw = lottery_metrics(today.isoformat())
+    day_owners = [daily_rules.board_owner(today, grade) for grade in daily_rules.GRADES]
+    stats = [
+        ("学员档案", count_model(Learner), "累计创建档案", "learners"),
+        ("今日赛事完赛", count_records("dc_completion", RECORD.owner.in_(day_owners)), "九个年级合计", "daily"),
+        ("今日抽奖", draw["draws"], f"共发出 {draw['coins']} 金币", "lottery_page"),
+        (
+            "今日驿站成长",
+            count_records("station_day", by_text("day") == today.isoformat()),
+            "按档案与成长日去重",
+            "station_page",
+        ),
+        (
+            "待处理工单",
+            count_records("support_inbox", RECORD.owner == SUPPORT, by_text("status").in_(("received", "processing"))),
+            "含反馈、合作和注销申请",
+            "support_page",
+        ),
+        ("待复核作答", count_records("animal_review"), "来自教材开放题", "reviews"),
+    ]
+    activity = dict(
+        new_records=db.session.scalar(
+            db.select(db.func.count())
+            .select_from(Learner)
+            .where(Learner.created_at >= shanghai_bound(start), Learner.created_at < shanghai_bound(end))
+        )
+        or 0,
+        adoptions=count_records("station_profile", by_number("adopted_at") >= start, by_number("adopted_at") < end),
+        duels=count_records("duel", RECORD.owner == "friend:duels"),
+        linked=count_model(s.DeciIdentity),
+    )
+    return view(
+        "dashboard",
+        "dashboard",
+        stats=stats,
+        activity=activity,
+        logs=[row.value for row in db.session.execute(audit_rows().limit(8))],
+    )
+
+
+def shanghai_bound(stamp):
+    return datetime.fromtimestamp(stamp, timezone.utc).replace(tzinfo=None)
+
+
+@admin.get("/learners")
+@operator_required
+def learners():
+    search = request.args.get("q", "").strip()[:60]
+    stmt = db.select(Learner.id, Learner.nickname, Learner.created_at).order_by(Learner.id.desc())
+    if search:
+        cond = Learner.nickname.contains(search, autoescape=True)
+        if search.isascii() and search.isdigit() and len(search) <= 10 and int(search) < 2**31:
+            cond = cond | (Learner.id == int(search))
+        stmt = stmt.where(cond)
+    rows, pagination = page(stmt)
+    return view("learners", "learners", rows=rows, pagination=pagination, filters={"q": search}, q=search)
+
+
+@admin.get("/learners/<int:identifier>")
+@operator_required
+def learner(identifier):
+    row = db.session.execute(
+        db.select(Learner.id, Learner.nickname, Learner.created_at).where(Learner.id == identifier)
+    ).first()
+    if not row:
+        abort(404)
+    owner = f"learner:{identifier}"
+    profile = s.profile(owner=owner)
+    draw = s.get(DRAW_KIND, day(), owner=owner)
+    companion = s.get("station_profile", "lili", owner=owner)
+    books = profile.get("books", {})
+    units = s.records("unit_progress", owner=owner)
+    progress = sum((u.get("metrics") or {}).get("mastered", 0) for u in units)
+    rows, pagination = page(value_query("ledger", owner=owner).order_by(by_number("at").desc(), RECORD.digest.desc()))
+    return view(
+        "learner",
+        "learners",
+        learner=row,
+        profile=profile,
+        mastered=progress,
+        draw=draw,
+        companion=bool(companion),
+        days=len(companion.get("days", {})) if companion else 0,
+        stage_label=STAGE_LABEL.get(profile.get("stage"), "未选择"),
+        books=books,
+        rows=rows,
+        pagination=pagination,
+        filters={"identifier": identifier},
+    )
+
+
+@admin.get("/content")
+@operator_required
+def content():
+    stage = request.args.get("stage", "primary")
+    if stage not in STAGE_LABEL:
+        abort(400, description="学段无效。")
+    drafts = db.session.execute(value_query("draft", owner=catalog.GLOBAL).order_by(RECORD.digest).limit(50))
+    return view(
+        "content",
+        "content",
+        stage=stage,
+        stages=STAGE_LABEL,
+        books=catalog_rows(stage),
+        drafts=[row.value for row in drafts],
+    )
+
+
+@admin.get("/content/books/<book>")
+@operator_required
+def book_detail(book):
+    info = catalog.catalog_book(book)
+    if not info:
+        abort(404)
+    versions = s.get("game_unit_index", book, {}, owner=CATALOG)
+    chapters = s.get("map_chapters", book, {}, owner=CATALOG).get("chapters", [])
+    return view("book", "content", book=info, versions=versions, chapters=chapters)
+
+
+@admin.get("/content/books/<book>/<unit>")
+@operator_required
+def unit_detail(book, unit):
+    info = catalog.catalog_book(book)
+    node = next((u for u in info["units"] if u["id"] == unit), None) if info else None
+    if not node:
+        abort(404)
+    edition = s.get("game_edition", [book, unit], owner=CATALOG)
+    disabled = set(s.get("game_disabled", [book, unit], [], owner=CATALOG))
+    coverage = selected_level_inventory(edition, disabled)
+    labels = {level: profile[0] for level, profile in TRAINING_LEVELS.items()}
+    selected = request.args.get("game", "")
+    if selected and selected not in GAMES:
+        abort(400, description="玩法无效。")
+    number = max(1, min(10_000, request.args.get("page", 1, type=int)))
+    rows = [
+        dict(
+            id=f["id"],
+            game=f["game"],
+            difficulty=f["difficulty"],
+            word=w["headword"],
+            disabled=f["id"] in disabled,
+            default_disabled=not f.get("available", True),
+        )
+        for w in (edition or {}).get("words", [])
+        for f in w["forms"]
+        if not selected or f["game"] == selected
+    ]
+    size = 40
+    return view(
+        "unit",
+        "content",
+        book=info,
+        unit=node,
+        edition=edition,
+        mastery=mastery_inventory(edition, disabled) if edition else None,
+        playable_games=sum(any(levels.values()) for levels in coverage.values()),
+        missing_games=[f"{code} · {GAMES[code].title}" for code, levels in coverage.items() if not any(levels.values())],
+        partial_games=[f"{code} · {GAMES[code].title}（缺 {'、'.join(label for level, label in labels.items() if not levels[level])}）"
+                       for code, levels in coverage.items() if any(levels.values()) and not all(levels.values())],
+        game=selected,
+        games=GAMES,
+        rows=rows[(number - 1) * size : number * size],
+        filters={"book": book, "unit": unit, "game": selected},
+        pagination=dict(
+            number=number,
+            prev=number - 1 if number > 1 else None,
+            next=number + 1 if number * size < len(rows) else None,
+        ),
+    )
+
+
+@admin.post("/content/import/<action>")
+@operator_required
+def content_write(action):
+    if action not in ("book_draft", "book_publish", "unit_publish", "map_publish"):
+        abort(404)
+
+    def change():
+        if action == "unit_publish":
+            data = payload()
+            unit = publish_manifest(data)
+            return f"{data['book_id']} · {unit}"
+        if action == "map_publish":
+            return textbook_map.install_chapters(payload())
+        book = form("book")
+        s.lock(catalog.GLOBAL)
+        if action == "book_draft":
+            data = payload()
+            api_input("/admin/books/{id}/draft", "put", data)
+            catalog.draft(data, book)
+        else:
+            raw = form("revision", 10)
+            data = dict(expected_revision=int(raw))
+            api_input("/admin/books/{id}/publish", "post", data)
+            catalog.publish_book(data, book)
+        return book
+
+    return mutate(action, change, "content")
+
+
+@admin.post("/content/forms")
+@operator_required
+def form_write():
+    def change():
+        book, unit, identifier = (form(key, 150) for key in ("book", "unit", "form"))
+        value = form("state", 12)
+        s.check(value in ("enabled", "disabled"))
+        set_form_availability(book, unit, identifier, value == "enabled")
+        return f"{book} / {unit} · {identifier} · {value}"
+
+    # The bookshelf is always a valid return target, even for invalid IDs.
+    return mutate("form_status", change, "content")
+
+
+@admin.get("/daily")
+@operator_required
+def daily():
+    date = date_filter()
+    counts = grade_counts(date)
+    rows = []
+    for grade in daily_rules.GRADES:
+        pack = daily_rules.pack_record(date, grade)
+        board = daily_settlement.read_day(date, grade)
+        rows.append(
+            dict(
+                grade=grade,
+                pack=pack,
+                closed=bool(board),
+                completed=counts.get(daily_rules.board_owner(date, grade), 0),
+            )
+        )
+    return view(
+        "daily",
+        "daily",
+        day_selected=date.isoformat(),
+        rows=rows,
+        published=sum(bool(r["pack"] and r["pack"]["state"] == "published") for r in rows),
+        finalize_through=s.get("dc_job", "through", owner=daily_rules.PACKS),
+        queued=count_records("dc_payout", RECORD.owner == daily_rules.AWARDS),
+    )
+
+
+@admin.post("/daily/publish")
+@operator_required
+def daily_publish():
+    def change():
+        day, grade = daily_settlement.publish_pack(payload())
+        return f"{day} · {grade} 年级"
+
+    return mutate("daily_publish", change, "daily")
+
+
+@admin.post("/daily/cancel")
+@operator_required
+def daily_cancel():
+    selected = request.form.get("day", "")[:10]
+
+    def change():
+        date = daily_rules.parse_day(form("day", 10))
+        grade = int(form("grade", 1))
+        s.check(request.form.get("confirmed") == "yes", "CONFIRM_REQUIRED")
+        daily_settlement.cancel_pack(date, grade, form("reason", 250))
+        return f"{date} · {grade} 年级"
+
+    return mutate(
+        "daily_cancel", change, "daily", **({"day": selected} if re.fullmatch(r"\d{4}-\d{2}-\d{2}", selected) else {})
+    )
+
+
+@admin.get("/station")
+@operator_required
+def station_page():
+    control = s.get("station_control", "live", {}, owner="station:catalog")
+    disabled = set(control.get("paused_tasks", []))
+    return view(
+        "station",
+        "station_page",
+        adopted=count_records("station_profile"),
+        grown=count_records("station_day", by_text("day") == day()),
+        paused=bool(current_app.config.get("DECI_STATION_PAUSED")),
+        tasks=[dict(t, disabled=t["id"] in disabled) for t in station.CATALOG.values()],
+        categories={"route": "合作出行", "build": "修造布置", "investigate": "线索调查"},
+    )
+
+
+@admin.post("/station/task")
+@operator_required
+def task_write():
+    def change():
+        identifier, state = form("task"), form("state", 10)
+        s.check(identifier in station.CATALOG and state in ("paused", "enabled"))
+        owner = "station:catalog"
+        s.lock(owner)
+        current = s.get("station_control", "live", {}, owner=owner)
+        items = set(current.get("paused_tasks", []))
+        if state == "paused":
+            items.add(identifier)
+        else:
+            items.discard(identifier)
+        current["paused_tasks"] = sorted(items)
+        s.put("station_control", "live", current, owner=owner)
+        return f"{identifier} · {state}"
+
+    return mutate("task_status", change, "station_page")
+
+
+@admin.get("/lottery")
+@operator_required
+def lottery_page():
+    selected = date_filter().isoformat()
+    prizes = lottery_distribution(selected)
+    stmt = (
+        value_query(DRAW_KIND)
+        .where(by_text("day") == selected)
+        .order_by(by_number("drawn_at").desc(), RECORD.digest.desc())
+    )
+    rows, pagination = page(stmt)
+    return view(
+        "lottery",
+        "lottery_page",
+        day_selected=selected,
+        metrics=lottery_metrics(selected),
+        prizes=[dict(item, count=prizes.get(item["coins"], 0)) for item in PRIZES],
+        rows=rows,
+        pagination=pagination,
+        filters={"day": selected},
+    )
+
+
+@admin.get("/support")
+@operator_required
+def support_page():
+    state, kind = request.args.get("status", ""), request.args.get("kind", "")
+    stmt = value_query("support_inbox", owner=SUPPORT)
+    if state:
+        if state not in STATUS:
+            abort(400, description="工单状态无效。")
+        stmt = stmt.where(by_text("status") == state)
+    if kind:
+        if kind not in SUPPORT_TYPES:
+            abort(400, description="工单类型无效。")
+        stmt = stmt.where(by_text("kind") == kind)
+    rows, pagination = page(stmt.order_by(by_number("at").desc(), RECORD.digest.desc()))
+    return view(
+        "support",
+        "support_page",
+        rows=rows,
+        pagination=pagination,
+        filters={"kind": kind, "status": state},
+        selected_status=state,
+        selected_type=kind,
+        statuses=STATUS,
+        kinds=SUPPORT_TYPES,
+    )
+
+
+def support_item(identifier):
+    if not re.fullmatch(r"[a-f0-9]{32}", identifier):
+        return None
+    return s.get("support_inbox", identifier, owner=SUPPORT)
+
+
+@admin.get("/support/<identifier>")
+@operator_required
+def support_detail(identifier):
+    item = support_item(identifier)
+    if not item:
+        abort(404)
+    return view(
+        "case",
+        "support_page",
+        item=item,
+        statuses=STATUS,
+        kinds=SUPPORT_TYPES,
+        available=TRANSITIONS.get(item["status"], ()),
+    )
+
+
+@admin.post("/support/<identifier>")
+@operator_required
+def support_write(identifier):
+    def change():
+        state, prior = form("state", 14), form("expected", 14)
+        s.lock("case:" + s.digest(identifier)[:40])
+        item = support_item(identifier)
+        s.check(item, "NOT_FOUND", 404)
+        s.check(item["status"] == prior, "STALE_REVISION", 409)
+        s.check(state in TRANSITIONS.get(prior, ()))
+        item.update(status=state, handled_at=s.now())
+        s.put("support_inbox", identifier, item, owner=SUPPORT)
+        if item["kind"] == "close_account":
+            owner = item["owner"]
+            s.lock(owner)
+            receipt = s.get("support_pending", item["kind"], owner=owner)
+            if receipt and receipt["id"] == identifier:
+                s.put("support_pending", item["kind"], dict(receipt, status=state), owner=owner)
+        return f"{identifier} · {state}"
+
+    return mutate("support_status", change, "support_page")
+
+
+@contextmanager
+def learner_scope(identifier):
+    previous = g.owner
+    g.owner = f"learner:{identifier}"
+    try:
+        yield
+    finally:
+        g.owner = previous
+
+
+@admin.get("/reviews")
+@operator_required
+def reviews():
+    stmt = value_query("animal_review").order_by(by_number("submitted_at").asc(), RECORD.digest.asc())
+    rows, pagination = page(stmt)
+    return view("reviews", "reviews", rows=rows, pagination=pagination, filters={})
+
+
+@admin.get("/reviews/<int:identifier>")
+@operator_required
+def review_detail(identifier):
+    round_id, form_id = request.args.get("round", "")[:150], request.args.get("form", "")[:150]
+    try:
+        with learner_scope(identifier):
+            item = challenge.reviewed_item(challenge.read_round(round_id), form_id)
+    except s.Failure:
+        abort(404)
+    return view(
+        "review",
+        "reviews",
+        identifier=identifier,
+        round_id=round_id,
+        form_id=form_id,
+        question=item["form"]["face"],
+        response=item["review_answer"],
+        rules=item["form"]["answer"],
+    )
+
+
+@admin.post("/reviews/<int:identifier>")
+@operator_required
+def review_write(identifier):
+    def change():
+        round_id, form_id, verdict = form("round", 150), form("form", 150), form("verdict", 12)
+        with learner_scope(identifier):
+            s.lock(g.owner)
+            round = challenge.read_round(round_id)
+            item = challenge.reviewed_item(round, form_id)
+            challenge.resolve_review(round, item, verdict)
+        return f"学员 {identifier} · {round_id} · {form_id} · {verdict}"
+
+    return mutate("answer_review", change, "reviews")
+
+
+@admin.get("/settings")
+@operator_required
+def settings():
+    row = db.session.get(MiniProgramConfig, "deci")
+    wechat_state = "未配置"
+    if row:
+        try:
+            credentials()
+        except s.Failure:
+            wechat_state = "已配置，但配置密钥不可用"
+        else:
+            wechat_state = "已配置，可读取"
+    template, _ = reminder_settings()
+    return view(
+        "settings",
+        "settings",
+        wechat=wechat_state,
+        appid=row.app_id if row else None,
+        updated=row.updated_at if row else None,
+        reminder=bool(template),
+        database=db.engine.dialect.name,
+        database_name=db.engine.url.database,
+    )
+
+
+@admin.get("/audit")
+@operator_required
+def audit():
+    rows, pagination = page(audit_rows())
+    return view("audit", "audit", rows=[row.value for row in rows], pagination=pagination, filters={})

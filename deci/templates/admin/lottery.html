@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import pages, day_form with context %}
+{% block content %}
+<section class="surface">
+  <div class="section-head"><div><h2>抽奖台账</h2><p class="muted">这里只查看抽奖结果。不能为学员重抽、改结果或手工补发金币。</p></div></div>
+  {{ day_form(day_selected) }}
+  <div class="snapshot"><div><span>实际抽奖次数</span><strong>{{ metrics.draws }}</strong></div><div><span>金币发出</span><strong>{{ metrics.coins }}</strong></div></div>
+  <div class="table-wrap"><table><thead><tr><th>奖品</th><th>当前公示概率</th><th>当日中奖次数</th></tr></thead><tbody>
+  {% for item in prizes %}<tr><td>{{ item.coins }} 金币</td><td>{{ '%g'|format(item.chance_bp / 100) }}%</td><td>{{ item.count }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="surface">
+  <h2>已结算凭据</h2>
+  <div class="table-wrap"><table><thead><tr><th>结算时间</th><th>学员</th><th>金币</th><th>概率版本</th><th>凭据编号</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ fmt(row.value.drawn_at) }}</td><td>#{{ row.owner.split(':')[-1] }}</td>
+  <td>+{{ row.value.coins }}</td><td>{{ row.value.odds_version }}</td><td class="word-break">{{ row.value.id }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">当天没有抽奖凭据。</td></tr>{% endfor %}</tbody></table></div>
+  {{ pages(pagination, filters) }}
+</section>
+{% endblock %}
+

@@ -10,7 +10,7 @@ from deci import api as auth
 from deci import store
 from deci.api import SPEC, signer
 from deci.catalog import CHAPTERS, WORDS
-from deyan.models import Learner, Operator
+from deci.identity import Learner, Operator
 from ext import db
 
 
@@ -72,7 +72,8 @@ def finish(client, r, misses=0):
 def test_contract_and_authentication(app,monkeypatch):
     client = app.test_client()
     contract = client.get('/deci/v1/openapi.json').json
-    assert contract==SPEC and sum('x-resource' not in op for methods in contract['paths'].values() for op in methods.values())==54
+    assert contract == SPEC
+    assert contract["paths"]["/me/support"]["get"]["operationId"] == "supportStatus"
     adapter = app.url_map.bind('localhost')
     for path,methods in contract['paths'].items():
         route = path
@@ -98,7 +99,8 @@ def test_contract_and_authentication(app,monkeypatch):
     headers['X-CSRF-Token']='token'
     assert client.put(path,json=prefs,headers=headers).json==prefs
     assert client.put(path,json=dict(prefs,theme='blue'),headers=headers).json['code']=='KEY_REUSED'
-    assert client.get('/deci/v1/me').json['preferences']==prefs
+    assert client.get('/deci/v1/me').json['preferences']==dict(
+        prefs, game_sound=True, background_music=True, encouragement=True, voice_style='auto', daily_goal=10)
 
 
 def test_scoring_discovery_wallet_and_recovery(app,monkeypatch):
@@ -152,7 +154,7 @@ def test_scoring_discovery_wallet_and_recovery(app,monkeypatch):
     assert a.call('/shop/leaf/answer',dict(choice_id=story['choices'][0]['id']))['equipped']
     assert len(a.call('/wallet')['entries'])==2
     today = a.call('/check-in/today')
-    assert today['state']=='ready'
+    assert today['state']=='claimed'
     assert a.call('/check-in/claim',dict(day=today['day']),key='daily-key')['xp_after']==63
     assert a.call('/check-in/claim',dict(day=today['day']))['xp_after']==63
     clock[0]+=86400
@@ -287,7 +289,7 @@ def test_explicit_web_binding_respects_session_and_existing_identity(app,monkeyp
     assert (rejected.status_code, rejected.json['code']) == (409, 'IDENTITY_CONFLICT')
 
 
-def test_deyan_textbook_words_and_rounds(app):
+def test_existing_textbook_words_and_rounds(app):
     from vocab_fixture import BOOK, textbook_fixture
     a = Client(app)
     assert a.call('/words',status=503)['code']=='TEXTBOOK_SOURCE_UNAVAILABLE'

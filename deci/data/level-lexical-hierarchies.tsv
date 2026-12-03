@@ -1,0 +1,271 @@
+# The later concept is a genuine subtype of the preceding concept; exact Chinese senses gate the target.
+校园场所	place=场所|地点	educational site=教育场所	campus=校园|校区|学校的校区或校园
+教学机构	institution=机构	educational institution=教育机构|教育单位	school=学校
+高等院校	educational institution=教育机构	tertiary institution=高等教育机构	university=大学
+学生学段	person=人	student=学生	undergraduate=本科生|大学本科生
+教师工作	person=人	teacher=教师|老师	primary school teacher=小学教师
+教学人员	worker=工作者	education worker=教育工作者	teacher=教师|老师
+职业分工	worker=工作者	health care worker=医护人员	nurse=护士
+医疗机构	institution=机构	medical facility=医疗机构	hospital=医院
+校园科技	equipment=设备	optical instrument=光学仪器	microscope=显微镜
+天文观察	equipment=设备	optical instrument=光学仪器	telescope=望远镜
+技术发明	device=装置	communication device=通信设备	telephone=电话|电话机
+数据处理	device=设备|装置	computer=电脑|计算机	laptop=笔记本电脑|便携式电脑
+数字数据	data=数据	digital data=数字数据	digital image=数字图像
+写作读物	publication=出版物	book=书|书籍	novel=小说|长篇小说|（长篇）小说
+写作读物	publication=出版物	book=书|书籍	biography=传记
+检索工具	book=书|书籍	reference book=参考书|工具书	dictionary=词典|字典
+阅读出版物	publication=出版物	periodical=定期出版物	magazine=杂志|期刊
+新闻出版物	publication=出版物	periodical=定期出版物	newspaper=报纸
+故事类型	story=故事	fictional story=虚构故事	fairy tale=童话|童话故事
+文化作品	literary work=文学作品	poem=诗|诗歌	sonnet=十四行诗
+文化作品	literary work=文学作品	fiction=虚构作品|小说|虚构的文学作品	historical fiction=历史小说
+手工艺术	art=艺术	visual art=视觉艺术	sculpture=雕塑|雕刻艺术
+绘画	art=艺术	visual art=视觉艺术	painting=绘画|美术
+传统书写	art=艺术	visual art=视觉艺术	calligraphy=书法
+舞台艺术	art=艺术	performing art=表演艺术	ballet=芭蕾舞
+音乐体裁	art=艺术	music=音乐	jazz=爵士乐
+音乐乐器	musical instrument=乐器	keyboard instrument=键盘乐器	piano=钢琴
+音乐乐器	musical instrument=乐器	stringed instrument=弦乐器	guitar=吉他
+文化演出	event=活动	performance=演出	concert=音乐会
+消费传播	message=信息|消息	promotional message=推广信息	advertisement=广告|启事
+传播形式	media=媒体|媒介	digital media=数字媒体	social media=社交媒体
+数字媒体	digital content=数字内容	online content=在线内容	blog post=博客文章
+地理水文	body of water=水域	flowing body of water=流动水体	river=河流|河
+陆地水域	body of water=水域	inland body of water=内陆水域	lake=湖|湖泊
+地质地形	landform=地貌	mountain=山	volcanic mountain=火山山体
+地质灾害	event=事件	natural disaster=自然灾害	earthquake=地震
+气候环境	event=事件	severe storm=强风暴	typhoon=台风
+气候环境	event=事件	severe storm=强风暴	hurricane=飓风
+天体分类	celestial body=天体	planet=行星	terrestrial planet=类地行星
+鸟类分类	animal=动物	bird=鸟|鸟类	penguin=企鹅
+鸟类分类	animal=动物	bird=鸟|鸟类	owl=猫头鹰
+鸟类分类	animal=动物	bird=鸟|鸟类	duck=鸭|鸭子
+动物分类	animal=动物	mammal=哺乳动物	whale=鲸|鲸鱼
+动物分类	animal=动物	mammal=哺乳动物	deer=鹿
+动物分类	animal=动物	mammal=哺乳动物	rabbit=兔子|兔
+动物分类	animal=动物	mammal=哺乳动物	panda=熊猫|大熊猫
+动物分类	animal=动物	arthropod=节肢动物	insect=昆虫
+昆虫分类	arthropod=节肢动物	insect=昆虫	butterfly=蝴蝶
+昆虫分类	arthropod=节肢动物	insect=昆虫	bee=蜜蜂
+海洋动物	animal=动物	fish=鱼类	shark=鲨鱼|鲨（鱼）
+农牧动物	animal=动物	livestock=家畜	goat=山羊
+农牧动物	animal=动物	livestock=家畜	cattle=牛|牛群
+植物分类	living organism=生物	plant=植物	flowering plant=开花植物
+植物分类	plant=植物	grass=草本禾本科植物	bamboo=竹|竹子
+食物类别	food=食品|食物	fruit=水果|果实	banana=香蕉
+食物类别	food=食品|食物	fruit=水果|果实	pear=梨
+日常饮食	food=食品|食物	baked food=烘焙食物	bread=面包
+日常饮食	food=食品|食物	dessert=甜点|甜食	pudding=布丁
+谷物食品	food=食物	grain=谷物|粮食	rice=大米|稻米|米
+健康防护	garment=服装	protective clothing=防护服	protective suit=防护套装
+服装鞋类	clothing=衣服|服装	footwear=鞋类	boot=靴子|长筒靴
+服装外套	clothing=衣服|服装	outerwear=外衣	jacket=夹克衫|夹克
+慈善机构	organization=组织	nonprofit organization=非营利组织	charity=慈善机构|慈善团体
+公共场所	place=场所|地点	public venue=公共场所	library=图书馆
+公共场所	place=场所|地点	public venue=公共场所	museum=博物馆
+日常建筑	building=建筑物	commercial building=商业建筑	supermarket=超市|超级市场
+教育设施	space=空间	teaching space=教学空间	classroom=教室
+研究设施	workspace=工作空间	scientific workspace=科学工作空间	laboratory=实验室|研究室
+运动设施	building=建筑物	sports facility=体育设施	gym=健身房|体育馆
+运输类别	vehicle=交通工具|车辆	road vehicle=道路车辆	bicycle=自行车
+运输类别	vehicle=交通工具|车辆	road vehicle=道路车辆	ambulance=救护车
+运输类别	vehicle=交通工具	aircraft=航空器|飞机	helicopter=直升机
+运输类别	vehicle=交通工具	watercraft=水上交通工具	ship=船|轮船
+空运行业	organization=组织	transport company=运输企业	airline=航空公司
+运动类别	sport=运动|体育运动	ball sport=球类运动	golf=高尔夫球|高尔夫球运动
+运动类别	sport=运动|体育运动	combat sport=格斗运动	boxing=拳击
+运动赛事	event=活动	competition=比赛|竞赛	tournament=锦标赛|联赛
+比赛奖励	award=奖项|奖励	medal=奖牌|勋章	gold medal=金牌
+学术学科	academic discipline=学科	natural science=自然科学	biology=生物学
+学术学科	academic discipline=学科	natural science=自然科学	physics=物理学|物理
+学术学科	academic discipline=学科	social science=社会科学	economics=经济学
+科学方法	process=过程	scientific process=科学过程	experiment=实验|试验
+法律文书	document=文件|文档	legal document=法律文件	contract=合同|契约
+处方文书	document=文件|文档	medical document=医疗文书	prescription=处方|药方
+资格证明	document=文件|文档	credential=资格凭证	certificate=证书|证明书
+组织文书	document=文件|文档	official document=正式文件	official report=正式报告
+资助类型	financial aid=经济资助	education grant=教育资助	scholarship=奖学金
+就业类别	work=工作|劳动	paid work=有偿工作	part-time job=兼职工作
+社会关系	person=人	family member=家庭成员	sibling=兄弟姐妹
+社会关系	person=人	relative=亲属	cousin=堂兄弟姐妹|表兄弟姐妹
+身体系统	body part=身体部位	organ=器官	lung=肺
+身体结构	body part=身体部位	structure of the skeleton=骨骼结构	bone=骨|骨头|一块骨头|支撑身体的骨骼组织
+化学构成	chemical substance=化学物质	chemical element=化学元素	oxygen=氧|氧气
+化学构成	chemical substance=化学物质	chemical compound=化合物	carbon dioxide=二氧化碳
+化学构成	chemical substance=化学物质	chemical element=化学元素	metallic element=金属元素
+能源设备	device=设备|装置	electric power source=电源	battery=电池
+食物储存	container=容器	food container=食物容器	jar=罐子|广口瓶
+日常用品	household item=家居用品	furniture=家具	chair=椅子
+日常用品	household item=家居用品	furniture=家具	sofa=沙发
+气象变化	weather phenomenon=天气现象	precipitation=降水	snow=雪
+土地生态	ecosystem=生态系统	terrestrial ecosystem=陆地生态系统	grassland=草原|草地
+土地生态	ecosystem=生态系统	forest ecosystem=森林生态系统	rainforest=雨林
+环境资源	resource=资源	natural resource=自然资源	fossil fuel=化石燃料
+职业类别	worker=工作者	office worker=办公室工作人员	receptionist=接待员
+职业类别	worker=工作者	media worker=媒体工作者	journalist=新闻工作者|记者
+创作职业	person=人	writer=作者|作家	poet=诗人
+常见行为	physical activity=身体活动	exercise=锻炼|运动	aerobic exercise=有氧运动
+个人健康	health care=医疗保健	preventive care=预防性医疗	vaccination=接种疫苗
+天气防护	building=建筑物	agricultural building=农业建筑	greenhouse=温室|暖房
+医疗工作者	person=人	medical practitioner=执业医疗人员	surgeon=外科医生
+出行地理	place=地点|场所	destination=目的地|终点	holiday destination=度假目的地
+动物分类	animal=动物	mammal=哺乳动物	bat=蝙蝠
+身体部位	body region=人体区域	facial region=面部区域	forehead=前额|额
+身体部位	body region=人体区域	facial region=面部区域	cheek=脸颊|面颊
+写作职业	person=人	writer=作家|作者	novelist=小说家
+医疗设施	physical space=实体空间	hospital space=医院内的空间	ward=病房
+宝石来源	material=材料	mineral=矿物	diamond=钻石|金刚石
+地理标线	imaginary line=假想线	line of latitude=纬线	equator=赤道
+文章概要	text=文本	summary=总结|概要	executive summary=执行摘要
+地形分类	landform=地貌	depression landform=低凹地貌	basin=盆地|低洼地
+天然水道	body of water=水域	channel=海峡|水道	strait=狭窄海峡
+农业地形	area of cultivated land=耕作区域	terrace=梯田	rice terrace=水稻梯田
+语料范围	lexical collection=词语集合	vocabulary=词汇|词汇量	specialist vocabulary=专门术语词汇
+信息传递	communicative act=交际行为	greeting=问候|招呼	formal greeting=正式问候
+邮政用品	container=容器	mail container=邮寄容器	envelope=信封
+立体艺术	visual artwork=视觉艺术作品	sculpture=雕塑|雕刻作品	statue=雕像|雕塑
+出行设施	system=系统	transport=交通运输系统	public transport=公共交通系统
+建筑居住	home=住所	dwelling unit=居住单元	flat=公寓|公寓套房
+民间生活	practice=惯例|做法	custom=风俗|习俗|传统	wedding custom=婚礼习俗
+军队职务	person=人	military officer=军官	general=将军|上将
+舞台表演	performing art=表演艺术	musical dramatic art=音乐戏剧艺术	opera=歌剧
+广播组成	broadcast unit=广播内容单元	episode=一集|（电视连续剧或广播连载节目中的）一集	pilot episode=试播集
+装束用途	clothing=服装|衣服	costume=服装|装束|（某地或某历史时期的）服装	stage costume=舞台服装
+场所用途	place=场所|地点	facility=（供特定用途的）场所|设施	sports facility=体育场所
+主张分类	belief=信念|认为正确或确实的事物	view=看法|观点	political view=政治观点
+叙事要素	narrative element=叙事要素	plot=情节|（书、电影、戏剧的）情节	quest plot=探险任务型情节
+人物任务	duty=义务|职责	responsibility=责任	workplace responsibility=工作职责
+结果类别	result=结果	outcome=结果|效果	learning outcome=学习成果
+团队成员	person=人	athlete=运动员|体育运动员	marathon runner=马拉松跑者
+身体情绪	emotion=情绪|情感	negative emotion=负面情绪	anger=愤怒|怒火
+身体情绪	emotion=情绪|情感	negative emotion=负面情绪	panic=惊慌|恐慌
+表情信号	communicative cue=交际线索	nonverbal cue=非语言线索	facial expression=面部表情
+药物分类	medicine=药物|药品	prescription drug=处方药	prescription antibiotic=处方抗生素
+出版成品	publication=出版物	informational publication=信息类出版物	brochure=小册子|宣传册
+运行工具	device=装置|设备	measuring device=测量装置	thermometer=温度计
+舞台记录	audio work=音频作品	radio programme=广播节目	radio drama=广播剧
+行程地点	place=地点	travel stop=旅行停靠点	rest area=休息区
+空中交通	building complex=建筑设施群	transport terminal=交通终点站	airport terminal=机场航站楼
+求职成员	person=人	applicant=申请人	job applicant=职位申请人
+基本器具	object=物体	container=容器	storage container=储物容器
+生物结构	anatomical structure=解剖结构	body organ=身体器官	liver=肝|肝脏
+气体类别	chemical substance=化学物质	gaseous compound=气态化合物	carbon dioxide=二氧化碳
+文本项目	text=文本	instructional text=指导性文本	user manual=使用手册
+叙事文字	text=文本	narrative text=叙事性文本	biography=传记
+传播公告	message=消息|信息	advertisement=广告|启事	job advertisement=招聘广告
+校园经验	event=事件	learning event=学习活动	training session=培训课
+自然变化	event=事件	natural phenomenon=自然现象	sunrise=日出
+救援情况	situation=情况	critical situation=危急情况	emergency=紧急情况|不测事件
+门诊岗位	person=人	health care worker=医疗工作者	paramedic=急救医务人员
+奖励规划	competition=竞赛|比赛	tournament=锦标赛	chess tournament=国际象棋锦标赛
+资金安排	organization=组织	funding organization=资金资助机构	foundation=基金会
+球场运动	sport=运动|体育运动	ball sport=球类运动	soccer=足球运动|足球
+营养食物	food=食物	snack=零食|点心	afternoon snack=下午茶点
+自然植被	vegetation=植被|植物	low vegetation=低矮植被	undergrowth=灌木丛|下木层|下层灌木丛|生长在大树下
+专业人员	person=人	design professional=设计专业人员	architect=建筑师|建筑设计师|负责建筑设计的专业人员
+出游产品	service=服务	travel service=旅行服务	package tour=旅游团|打包旅游|住宿等一次打包的旅游团或旅游产品
+教学用具	learning material=学习材料	study aid=辅助记忆工具	flash card=识字卡片|闪卡|用于记忆的小卡片
+医生类型	person=人	medical practitioner=执业医疗人员	physician=内科医生
+运输水道	waterway=水道	canal=运河	shipping canal=航运运河
+水文分类	body of water=水域	stream=溪流	creek=小河|小溪
+地理灾害	event=事件	disaster=灾难|造成严重破坏或损失的灾难	natural disaster=自然灾害
+自然灾害	environmental hazard=环境灾变	geological hazard=地质灾害	volcanic eruption=火山喷发|火山向外喷出岩浆
+出版期刊	publication=出版物	periodical=定期刊物	journal=期刊|刊物|杂志
+学术出版	periodical=期刊	journal=期刊|学术刊物	medical journal=医学期刊
+编写符号	sign=符号|标记	written sign=书写符号	hieroglyph=象形文字|图画
+艺术装置	work of art=艺术作品	sculptural work=雕塑作品	installation=现代雕塑装置
+建筑材料	construction material=建筑材料	masonry unit=砌体单元	brick=砖|砖块
+制度调整	change=变化|改变	reform=改革|变革|改良	economic reform=经济改革
+审判场所	institution=机构	court=法庭|法院	appeal court=上诉法院
+教育支出	expense=支出|费用	educational expense=教育支出	university fees=大学学费
+手指类别	body part=身体部位	finger=手指	forefinger=食指
+民间叙事	story=故事	traditional story=传统故事	folk tale=民间故事
+岗位角色	person=人	assistant=助手|助理	teaching assistant=教学助理
+宗教场所	place of worship=礼拜场所	temple=庙|寺|庙宇	mountain temple=位于山上的庙宇
+公共活动	event=事件|活动	public procession=公开的列队活动	parade=游行
+牧养职业	occupation=工作|职业	livestock worker=畜牧从业者	shepherd=牧羊人
+阔叶树木	plant=植物	tree=树|树木	oak=橡树
+法律职业	occupation=工作|职业	legal professional=法律专业人士	lawyer=律师
+工作收入	income=收入	pay=报酬|薪水	salary=薪金|工资|薪水
+收入类别	financial resource=资金来源	income=收入	employment income=就业收入
+按边界划分的地区	area=地区|区域	bounded area=有边界的地区	time zone=时区
+当事人贷款	debt=债务	loan=贷款	mortgage=抵押贷款
+水上小艇	vehicle=交通工具|车辆	boat=船|艇	speedboat=快艇
+大型水体	body of water=水体	saltwater body=咸水水体	ocean=海洋|大海
+涌水灾害	natural hazard=自然灾害	hydrological hazard=水文灾害	flood=洪水|水灾
+降水异常	natural hazard=自然灾害	climatic hazard=气候灾害	drought=旱灾|干旱
+语言传统	cultural heritage=文化遗产	oral tradition=口头传统	nursery rhyme=儿歌|童谣
+押韵童谣	text=文本	verse=诗歌|韵文	rhyme=儿歌|童谣
+教育场所	institution=机构	education institution=教育机构	kindergarten=学前班|幼儿园
+幼儿学习	institution=机构	school=学校	nursery school=幼儿园
+因果关系	result=结果	consequence=后果	unintended consequence=意外后果
+心理体验	experience=经历|体验	adjustment experience=适应经历	culture shock=文化冲击
+理论前提	statement=陈述	premise=前提	working assumption=工作假设
+调查推定	premise=前提	assumption=假定|假设	working assumption=工作假设
+行政分界	boundary=分界线|边界	administrative boundary=行政区划界线	county boundary=县级分界线
+课余活动	activity=活动	recreation=消遣	outdoor recreation=户外休闲活动
+农业土地	land=土地	farmland=农田|耕地	orchard=果园
+技术装置	device=装置	energy converter=能量转换装置	generator=发电机|发生器
+天气系统	weather system=天气系统	tropical cyclone=热带气旋	hurricane=飓风
+学术身份	researcher=研究员|研究人员	scientist=科学家	geophysicist=地球物理学家
+收藏作品	work of art=艺术作品	painting=绘画|油画	landscape painting=风景画
+工具类别	tool=工具	cutting tool=切削工具	chisel=凿子
+赛场动作	movement=身体动作	gymnastic movement=体操动作	backflip=直体后空翻
+野生动物的环境	environment=环境	habitat=栖息地|生活环境	forest habitat=森林栖息地
+常见围护结构	barrier=屏障|障碍	fence=篱笆|围栏	wire fence=铁丝网|铁丝栅栏
+传统建筑	place of worship=礼拜场所	church=教堂	cathedral=大教堂
+航天人造物	object=物体	spacecraft=航天器	man-made satellite=人造卫星
+学术文档	document=文档|文件	academic document=学术文档	thesis=论文|学位论文
+科学测量	unit=单位	unit of time=时间单位	nanosecond=纳秒
+文学形式	written work=书面作品	narrative=叙事|讲述	autobiography=自传
+书面表达	publication=出版物	book=书|书籍	textbook=教科书|课本
+现代医疗机构	facility=设施	medical facility=医疗设施	clinic=诊所
+出版版式	design=设计	graphic design=平面设计	typography=字体设计|排版
+论据类别	information=信息	evidence=证据|根据	documentary evidence=书面证据
+服装类别	wearable item=穿戴物	clothing=服装|衣物	uniform=制服
+肢体类别	body part=身体部位	part of the upper limb=上肢的一部分	wrist=手腕
+头部类别	body part=身体部位	part of the head=头部的一部分	forehead=额|前额
+肌肉类别	body part=身体部位	muscle=肌肉	skeletal muscle=骨骼肌
+雕塑类别	work of art=艺术作品	sculpture=雕塑|雕像	bust=半身雕像
+物体位置变化	change=变化	motion=运动	rotational motion=旋转运动
+配方材料	component=组成部分|组成成分	ingredient=成分|原料	seasoning=调味料
+行为建议	guidance=指导	guideline=指导方针|准则	safety guideline=安全指南
+艺术文字	written art=文字艺术	literature=文学	written poetry=书面诗歌
+个人用具	personal item=个人随身物品	cloth accessory=布制随身用具	handkerchief=手帕
+阶段变化	change=变化|改变	transition=过渡|转变	leadership transition=领导层交接
+增长类型	change=变化|改变	expansion=扩大|扩展|扩张	territorial expansion=领土扩张
+心理反应	mental state=心理状态	positive emotional state=正向情绪状态	satisfaction=满足|满意
+行动类别	action=行动	measure=措施	protective measure=防护措施
+抵制行为	response=反应	resistance=抵制|反对	civil resistance=公民抵抗
+公益组织	organization=组织|机构	charity=慈善组织|慈善机构	children's charity=儿童慈善机构
+食品类别	food=食品|食物	dairy product=乳制品	butter=黄油
+肉食类别	food=食品|食物	meat product=肉类制品	ham=火腿
+建筑构件	building component=建筑构件	roof=屋顶	flat roof=平屋顶
+图像类别	visual representation=视觉表征	image=图像|影像	still image=静态图像
+植物繁殖结构	plant structure=植物结构	reproductive plant part=植物繁殖部分	seed=种子|籽
+故事类别	narrative=叙事|讲述	tale=故事	folk tale=民间故事
+情绪类别	mental state=心理状态	mood=心情|情绪	low mood=低落情绪
+符号类别	sign=符号|记号	symbol=象征|符号	mathematical symbol=数学符号
+人口类别	person=人	resident=居民|住户	permanent resident=永久居民
+操作指引	set of instructions=一套指示	recipe=食谱	bread recipe=面包食谱
+解谜类别	problem=问题	puzzle=谜题	riddle=谜语
+诊疗操作	medical intervention=医疗干预	medical procedure=医疗操作	surgery=外科手术
+治疗类别	health care=保健|医疗保健	treatment=治疗	physical therapy=物理治疗
+公共沟通	communication event=沟通活动	formal media event=正式媒体活动	press conference=记者招待会|新闻发布会
+出版物前置文字	written material=书面材料	introductory text=介绍性文字	preface=前言|序言
+现实陈述	statement=陈述	factual statement=事实陈述	historical statement=历史事实陈述
+建筑设计	occupation=工作|职业	design professional=设计专业人员	architect=建筑师
+专业航空	person=人	space traveller=太空旅行者	astronaut=宇航员|航天员
+医学专业	health worker=医务人员	medical doctor=医生	surgeon=外科医生
+肉眼之外	optical device=光学器具	magnifying instrument=放大器械	microscope=显微镜
+光学观测	optical device=光学器具	viewing instrument=观测仪器	telescope=望远镜
+烹饪燃料	fuel=燃料	gaseous fuel=气体燃料	natural gas=天然气
+园林地貌	landform=地貌	valley=山谷|溪谷	canyon=峡谷
+自然水域、水上地形	body of water=水体	inland water body=内陆水体	lake=湖|湖泊
+旅行住宿	facility=设施	accommodation facility=住宿设施	hotel=宾馆|旅馆|酒店
+气候现象	storm=风暴	tropical cyclone=热带气旋	typhoon=台风
+公共娱乐	activity=活动	entertainment=娱乐	live entertainment=现场娱乐表演
+联络凭证	document=文件|文档	travel document=旅行证件	visa=签证|入境许可
+贸易商品	product=产品	goods=货物|商品	consumer goods=消费品
+刑事设施	institution=机构	correctional institution=矫正机构	prison=监狱

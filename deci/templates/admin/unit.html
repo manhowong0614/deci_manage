@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field, pages with context %}
+{% block content %}
+<a class="breadcrumb" href="{{ url_for('.book_detail', book=book.id) }}">← {{ book.volume }}</a>
+<section class="surface">
+  <h2>{{ unit.name }}</h2><p class="muted">{{ unit.word_count }} 个词 · {{ '版本 ' ~ edition.version if edition else '题库未发布' }}</p>
+  <p><strong>{{ playable_games }} / {{ games|length }} 款玩法已有可开局题面</strong></p>
+  {% if missing_games %}<details><summary>查看缺题的 {{ missing_games|length }} 款玩法</summary><p class="muted">{{ missing_games|join('、') }}</p></details>{% endif %}
+  {% if partial_games %}<details><summary>查看部分档位缺题的 {{ partial_games|length }} 款玩法</summary><p class="muted">{{ partial_games|join('、') }}</p></details>{% endif %}
+  {% if edition %}
+  <p>可跨日掌握 <strong>{{ mastery.ready }} / {{ mastery.total }}</strong> 词，二星门槛 {{ mastery.required }} 词。
+    {% if not mastery.can_clear %}<span class="tag">当前题库不足以解锁</span>{% endif %}
+  </p>
+  {% if mastery.specialty_gaps.values()|sum %}
+    <p class="muted">专项缺口 · 易混 {{ mastery.specialty_gaps.get('contrast', 0) }} 词 · 词族 {{ mastery.specialty_gaps.get('derivation', 0) }} 词</p>
+  {% endif %}
+  <p class="muted">三星保留题覆盖 {{ mastery.reserved }} 词，每轮需要 {{ mastery.reserved_required }} 词。</p>
+  <form class="toolbar filter" method="get"><label for="game">玩法</label><select id="game" name="game"><option value="">全部</option>
+    {% for id, entry in games.items() %}<option value="{{ id }}" {% if game==id %}selected{% endif %}>{{ id }} · {{ entry.title }}</option>{% endfor %}
+  </select><button class="button compact" type="submit">筛选</button></form>
+  <div class="table-wrap"><table><thead><tr><th>题面 ID</th><th>目标词</th><th>玩法 / 难度</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td class="word-break">{{ row.id }}</td><td>{{ row.word }}</td><td>{{ row.game }} / {{ row.difficulty }}</td>
+    <td><span class="tag {{ 'positive' if not row.disabled and not row.default_disabled }}">{{ '版本内停用' if row.default_disabled else '已停用' if row.disabled else '可用' }}</span></td>
+    <td>{% if not row.default_disabled %}<form method="post" action="{{ url_for('.form_write') }}">{{ csrf_field() }}
+      <input type="hidden" name="book" value="{{ book.id }}"><input type="hidden" name="unit" value="{{ unit.id }}"><input type="hidden" name="form" value="{{ row.id }}">
+      <button type="submit" class="button compact {{ 'danger' if not row.disabled }}" name="state" value="{{ 'enabled' if row.disabled else 'disabled' }}">{{ '启用' if row.disabled else '停用' }}</button>
+    </form>{% else %}需发布新版本{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">没有符合条件的题面。</td></tr>{% endfor %}</tbody></table></div>
+  {{ pages(pagination, filters) }}
+  {% else %}<a class="button" href="{{ url_for('.content', stage=book.stage) }}">前往发布区</a>{% endif %}
+</section>
+{% endblock %}
+

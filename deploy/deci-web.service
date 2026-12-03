@@ -1,0 +1,16 @@
+﻿[Unit]
+Description=Deci vocabulary learning service
+After=network.target
+
+[Service]
+User=deci
+Group=deci
+WorkingDirectory=/opt/deci
+EnvironmentFile=/opt/deci/.env
+ExecStart=/opt/deci/.venv/bin/gunicorn -c wsgi.py app:create_app()
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

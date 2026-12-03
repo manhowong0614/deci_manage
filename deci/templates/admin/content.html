@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field with context %}
+{% block content %}
+<section class="surface">
+  <div class="section-head"><div><h2>教材目录</h2><p class="muted">查看正式教材和自建教材的题库覆盖率。</p></div></div>
+  <div class="filters">{% for key, label in stages.items() %}<a class="button compact {{ 'selected' if stage==key else 'plain' }}" href="{{ url_for('.content', stage=key) }}">{{ label }}</a>{% endfor %}</div>
+  <div class="table-wrap"><table><thead><tr><th>教材</th><th>来源</th><th>题库覆盖</th><th>详情</th></tr></thead>
+  <tbody>{% for book in books %}<tr><td><strong>{{ book.title }}</strong><small class="meta">{{ book.id }}</small></td><td><span class="tag">{{ book.source }}</span></td>
+  <td>{{ book.published }} / {{ book.units }} 个单元</td><td><a href="{{ url_for('.book_detail', book=book.id) }}">查看教材 →</a></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">此学段没有可显示的教材。</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="surface">
+  <h2>内容发布</h2><p class="muted">发布前会复用现有 CLI 和 API 的校验。已发布同版本内容不可覆盖。</p>
+  <div class="two-col">
+    <details class="mini-panel"><summary>发布 24 款游戏单元题库</summary>
+      <form class="stack" method="post" enctype="multipart/form-data" action="{{ url_for('.content_write', action='unit_publish') }}">{{ csrf_field() }}
+        <label>审校后的题库清单<textarea name="document" rows="8" placeholder='{"book_id":"...", "unit_id":"...", "version":"...", "reviewed":true, "words":[...]}'></textarea></label>
+        <label>或上传 JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>
+        <button class="button primary" type="submit">校验并发布题库</button>
+      </form>
+    </details>
+    <details class="mini-panel"><summary>更新闯关地图主题章</summary>
+      <form class="stack" method="post" enctype="multipart/form-data" action="{{ url_for('.content_write', action='map_publish') }}">{{ csrf_field() }}
+        <label>地图章节清单<textarea name="document" rows="8" placeholder='{"book_id":"...", "chapters":[...]}'></textarea></label>
+        <label>或上传 JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>
+        <p class="muted">章节须按教材原顺序覆盖所有单元。不会更改闯关判定。</p>
+        <button class="button primary" type="submit">校验并保存章节</button>
+      </form>
+    </details>
+    <details class="mini-panel"><summary>保存自建教材草稿</summary>
+      <form class="stack" method="post" enctype="multipart/form-data" action="{{ url_for('.content_write', action='book_draft') }}">{{ csrf_field() }}
+        <label>自建教材 ID<input name="book" maxlength="100" required></label>
+        <label>教材草稿清单<textarea name="document" rows="8" placeholder='{"expected_revision":0, "stage":"primary", "edition":"...", "grade":"...", "volume":"...", "units":[...]}'></textarea></label>
+        <label>或上传 JSON 文件<input name="manifest" type="file" accept=".json,application/json"></label>
+        <button class="button primary" type="submit">保存草稿</button>
+      </form>
+    </details>
+  </div>
+</section>
+<section class="surface">
+  <h2>自建教材草稿</h2><p class="muted">最多显示 50 份草稿。发布时校验当前草稿版本。</p>
+  <div class="table-wrap"><table><thead><tr><th>教材</th><th>当前草稿</th><th>已发布草稿</th><th>操作</th></tr></thead><tbody>
+  {% for draft in drafts %}<tr><td>{{ draft.book.edition }} · {{ draft.book.volume }}<small class="meta">{{ draft.book.id }}</small></td>
+    <td>{{ draft.revision }}</td><td>{{ draft.published|default('—') }}</td>
+    <td>{% if draft.published != draft.revision %}<form method="post" action="{{ url_for('.content_write', action='book_publish') }}">{{ csrf_field() }}
+      <input type="hidden" name="book" value="{{ draft.book.id }}"><input type="hidden" name="revision" value="{{ draft.revision }}">
+      <button class="button compact" type="submit">发布指定草稿</button>
+    </form>{% else %}<span class="tag positive">已发布</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="empty">暂无自建教材草稿。</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
+

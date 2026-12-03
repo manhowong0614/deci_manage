@@ -10,7 +10,7 @@ from . import textbooks
 
 
 def data(name):
-    return json.loads((ROOT/'data'/f'{name}.json').read_text())
+    return json.loads((ROOT/'data'/f'{name}.json').read_text(encoding="utf-8"))
 
 
 STAGES = ['primary','junior','senior']

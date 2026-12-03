@@ -83,7 +83,7 @@ def connect(cfg):
         port=m.getint("port", 3306),
         user=m["user"],
         password=m["password"],
-        database="deyan",
+        database=m.get("database", "deci"),
         charset="utf8mb4",
         connect_timeout=15,
         read_timeout=120,

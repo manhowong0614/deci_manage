@@ -1,0 +1,58 @@
+﻿:root { color-scheme: light; --ink:#142823; --muted:#50695e; --green:#23684d; --paper:#f5f8ef; --line:#d6e4d8; font-family:system-ui,"Microsoft YaHei",sans-serif }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); line-height:1.6 }
+[v-cloak] { display:none }
+.site-head { display:flex; justify-content:space-between; align-items:center; padding:14px max(20px, calc((100% - 700px)/2)); border-bottom:1px solid var(--line); background:#fff }
+.site-head a { color:var(--green); font-weight:800; text-decoration:none }
+.site-head span, small, .eyebrow { color:var(--muted) }
+main { max-width:740px; padding:16px 20px 48px; margin:auto }
+.hero { border-radius:20px; padding:24px 26px; margin:10px 0 20px; color:#fff; background:linear-gradient(135deg,#154c3b,#246e60); overflow-wrap:anywhere }
+.hero h1 { font-size:clamp(30px,7vw,47px); margin:2px 0; letter-spacing:.04em }
+.hero p { margin:0; color:#e4f7e9 }
+.card { border:1px solid var(--line); border-radius:18px; background:white; padding:20px; margin:16px 0 }
+.card h2 { margin:0 0 10px; font-size:23px }
+.card p { margin:10px 0; overflow-wrap:anywhere }
+p:empty { display:none }
+summary { cursor:pointer }
+details { margin-top:14px }
+button, select, input { font:inherit }
+button { cursor:pointer; min-height:44px; padding:7px 14px; font-weight:700; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink) }
+button:disabled { cursor:default; opacity:.54 }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid #2b638f; outline-offset:2px }
+input:not([type=checkbox]), select { max-width:100%; border:1px solid var(--line); padding:8px 10px; min-height:44px; border-radius:9px; color:var(--ink); background:#fff }
+label { margin-right:7px }
+.primary { color:#fff; background:var(--green); border-color:var(--green) }
+.secondary { color:var(--green); background:#eef6ee }
+.card > button, details > button { margin:5px 8px 0 0 }
+.tabs, .split, .bill, .filters { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.split { justify-content:space-between }
+.tabs button[aria-current=page] { color:#fff; background:var(--green); border-color:var(--green) }
+.bill { margin:13px 0; font-variant-numeric:tabular-nums }
+.bill span { padding:5px 9px; border-radius:8px; background:#eef6ee }
+.number, .result-score { font-size:36px; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums }
+.number small { font-size:14px }
+.stamps { display:grid; grid-template-columns:repeat(12,1fr); gap:4px }
+.stamps i { height:12px; border-radius:4px; background:#e4efe5 }
+.stamps .filled { background:#56a57d }
+.notice, .warning { background:#fff0d8; border-radius:10px; color:#684416; padding:10px 12px }
+.prompt, .audio-deck { margin:14px 0; border-radius:14px; text-align:center; padding:18px 8px; background:#f0f7ed }
+.prompt strong { font-size:clamp(20px,6vw,34px); overflow-wrap:anywhere }
+.audio-deck { background:#20334a }
+.audio-deck button { color:#fff; background:#28567a; border-color:#8faac0 }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+.choices button { overflow-wrap:anywhere }
+.slots { display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin:15px 0 }
+.slots span { width:28px; text-align:center; border-bottom:2px solid #91ae9b; font-size:20px }
+.keyboard { display:flex; justify-content:center; flex-wrap:wrap; gap:5px }
+.keyboard button { min-width:40px; padding:5px }
+.filters label { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.ranks, .answers { padding-left:24px }
+.ranks li, .answers li { padding:8px 0; border-bottom:1px solid var(--line) }
+.ranks li span { display:inline-block; margin-right:8px }
+.ranks li:nth-child(-n+3) strong { color:var(--green) }
+.self-rank { border-radius:8px; padding:8px 10px; background:#eff6f0 }
+.answers li > span { display:block }
+.schedule { display:flex; flex-wrap:wrap; gap:7px; padding:0; list-style:none }
+.schedule li { padding:3px 8px; border:1px solid var(--line); border-radius:8px; font-size:14px }
+@media(max-width:420px) { main { padding-inline:12px } .card { padding:14px } .hero { padding:14px 18px } .tabs button { padding-inline:9px } }
+

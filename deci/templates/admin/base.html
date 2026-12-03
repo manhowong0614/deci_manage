@@ -1,0 +1,84 @@
+{% from "admin/icons.html" import icon %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title|default('管理后台') }} · DECI 得词</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('deci.static', filename='admin/mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='admin/admin.css', v='workbench-2') }}">
+</head>
+<body>
+<a class="skip" href="#main">跳转到正文</a>
+{% if g.operator and nav is defined %}
+{% set groups = [
+  ('工作台', ['dashboard']),
+  ('内容与活动', ['content','daily','station_page','lottery_page']),
+  ('学员与服务', ['learners','reviews','support_page']),
+  ('系统', ['settings','audit'])
+] %}
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('.dashboard') }}">
+      <span class="brand-mark" aria-hidden="true">D<span></span></span>
+      <span><strong>DECI 得词</strong><small>运营管理后台</small></span>
+    </a>
+    <nav class="side-nav" aria-label="后台导航">
+      {% for caption, endpoints in groups %}
+      <div class="nav-group">
+        <span class="nav-caption">{{ caption }}</span>
+        {% for endpoint in endpoints %}
+        <a href="{{ url_for('.' ~ endpoint) }}" {% if active == endpoint %}aria-current="page"{% endif %}>
+          {{ icon(endpoint) }}<span>{{ nav[endpoint] }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+    <a class="sidebar-foot" href="{{ url_for('deci.screen') }}">{{ icon('leave') }}<span>返回学习端</span></a>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumbs"><span>运营工作台</span>{{ icon('chevron') }}<strong>{{ title }}</strong></div>
+      <div class="operator">
+        <span class="operator-initial" aria-hidden="true">{{ g.operator.email[0]|upper }}</span>
+        <span class="operator-email" title="{{ g.operator.email }}">{{ g.operator.email }}</span>
+        <form method="post" action="{{ url_for('.logout') }}">
+          <input type="hidden" name="csrf" value="{{ admin_csrf() }}">
+          <button class="button plain compact" type="submit">退出</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="main" tabindex="-1">
+      <div class="page-title">
+        <h1>{{ title }}</h1>
+        <time class="date-chip" datetime="{{ stamp }}">{{ icon('clock') }}<span>{{ stamp }}<small>北京时间</small></span></time>
+      </div>
+      {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ category }}" role="status">{{ message }}</p>{% endfor %}
+      {% block content %}{% endblock %}
+      <footer class="workspace-foot"><span>DECI 得词</span><span>运营管理后台</span></footer>
+    </main>
+  </div>
+</div>
+{% else %}
+<main id="main" class="auth-layout" tabindex="-1">
+  <div class="auth-shell">
+    <section class="auth-brand">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">D<span></span></span><span><strong>DECI 得词</strong><small>运营管理后台</small></span></div>
+      <div class="auth-cover-copy">
+        <p class="eyebrow">运营工作台</p>
+        <p class="cover-title">把教学与运营<br>放在同一个工作台</p>
+        <p>查看教材、活动与学员数据，处理需要跟进的事务。</p>
+      </div>
+    </section>
+    <section class="auth-panel">
+      {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ category }}" role="status">{{ message }}</p>{% endfor %}
+      {% block guest %}{% endblock %}
+      <div class="auth-foot"><a href="{{ url_for('deci.screen') }}">{{ icon('leave') }} 返回学习端</a></div>
+    </section>
+  </div>
+</main>
+{% endif %}
+</body>
+</html>
+

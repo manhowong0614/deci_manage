@@ -10,7 +10,7 @@ from .api import ROOT, endpoint
 from .dictionary_catalog import category_tree, classification
 from . import store as s
 
-MODULES = json.loads((ROOT / 'data/dictionary_modules.json').read_text())
+MODULES = json.loads((ROOT / 'data/dictionary_modules.json').read_text(encoding="utf-8"))
 
 CHILDREN = {
     "translation": "part_of_speech, gloss_zh, gloss_en",

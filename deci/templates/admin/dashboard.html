@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import audit_table %}
+{% from "admin/icons.html" import icon %}
+{% set quick_actions = [
+  ('content','教材与题库','查看发布覆盖，管理教材与单元'),
+  ('daily','每日挑战赛','查看年级场次，发布审校题包'),
+  ('reviews','待复核作答','核对题面、提交和判分依据'),
+  ('support_page','服务工单','跟进反馈、合作和注销申请')
+] %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <p class="eyebrow">教研与运营</p>
+    <h2>今天有哪些工作待跟进？</h2>
+    <p>先看赛事、学员与活动进展，再进入复核或工单处理。</p>
+    <a class="button hero-link" href="{{ url_for('.content') }}">进入教材与题库 {{ icon('arrow') }}</a>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="surface dashboard-metrics">
+    <div class="section-head"><div><h2>核心指标</h2><p class="muted">数据取自当前得词数据库。</p></div></div>
+    <div class="metrics">
+      {% for label, count, description, endpoint in stats %}
+      <a class="metric" href="{{ url_for('.' ~ endpoint) }}">
+        <span class="metric-top"><span class="metric-symbol">{{ icon(endpoint) }}</span>{{ icon('chevron') }}</span>
+        <span class="metric-label">{{ label }}</span>
+        <strong>{{ '{:,}'.format(count) }}</strong>
+        <small>{{ description }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <aside class="surface dashboard-quick" aria-labelledby="quick-title">
+    <div class="section-head"><div><h2 id="quick-title">快捷处理</h2><p class="muted">从常用入口开始。</p></div></div>
+    <div class="quick-list">
+      {% for endpoint, title, description in quick_actions %}
+      <a class="quick-link" href="{{ url_for('.' ~ endpoint) }}">
+        <span class="quick-symbol">{{ icon(endpoint) }}</span>
+        <span><strong>{{ title }}</strong><small>{{ description }}</small></span>
+        {{ icon('chevron') }}
+      </a>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+
+<section class="surface">
+  <div class="section-head"><div><h2>业务快照</h2><p class="muted">今日新增与累计数据分开显示。</p></div></div>
+  <div class="snapshot">
+    <div><span class="snapshot-tag">今日</span><span>新增档案</span><strong>{{ activity.new_records }}</strong></div>
+    <div><span class="snapshot-tag">今日</span><span>领养栗栗</span><strong>{{ activity.adoptions }}</strong></div>
+    <div><span class="snapshot-tag">累计</span><span>绑定微信</span><strong>{{ activity.linked }}</strong></div>
+    <div><span class="snapshot-tag">累计</span><span>好友对战</span><strong>{{ activity.duels }}</strong></div>
+  </div>
+</section>
+<section class="surface">
+  <div class="section-head"><div><h2>最近操作</h2><p class="muted">浏览最近的登录、内容发布和状态变更。</p></div><a class="button plain compact" href="{{ url_for('.audit') }}">查看全部 {{ icon('arrow') }}</a></div>
+  {{ audit_table(logs, actions, fmt) }}
+</section>
+{% endblock %}
+

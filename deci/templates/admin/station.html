@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field with context %}
+{% block content %}
+<section class="surface">
+  <h2>栗栗成长运营</h2><p class="muted">累计 {{ adopted }} 个学员领养栗栗 · 今天记录 {{ grown }} 个成长日。</p>
+  {% if paused %}<p class="flash error">当前环境已暂停动物驿站。启用单个任务不会解除全局暂停。</p>{% endif %}
+  <p class="muted">可独立暂停任务变体。暂停不会删除栗栗、成长日或学员已获得的成果。</p>
+  <div class="table-wrap"><table><thead><tr><th>常驻任务</th><th>类型</th><th>内容版本</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  {% for task in tasks %}<tr><td>{{ task.title }}<small class="meta">{{ task.id }}</small></td><td>{{ categories[task.type] }}</td><td>{{ task.version }}</td>
+  <td><span class="tag {{ 'danger' if task.disabled else 'positive' }}">{{ '已暂停' if task.disabled else '可用' }}</span></td>
+  <td><form method="post" action="{{ url_for('.task_write') }}">{{ csrf_field() }}<input type="hidden" name="task" value="{{ task.id }}">
+   <button type="submit" class="button compact {{ 'danger' if not task.disabled }}" name="state" value="{{ 'enabled' if task.disabled else 'paused' }}">{{ '恢复' if task.disabled else '暂停' }}</button>
+  </form></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
+

@@ -9,8 +9,11 @@ from . import textbooks
 from . import store as s
 from .api import endpoint
 from .catalog import growth, route_map, published_word, GLOBAL, WORDS
+from .identity import Learner
+from .learning_activity import CHECKIN_XP, award_attendance
 
 DAY = 86400
+PROFILE_PREFERENCES = dict(game_sound=True, background_music=True, encouragement=True, voice_style='auto', daily_goal=10)
 
 
 def day(at=None):
@@ -33,15 +36,18 @@ def paginate(rows, key, reverse=False):
 @endpoint('GET','/me')
 def me():
     p = s.profile()
+    learner = db.session.get(Learner, int(g.owner.split(':')[1]))
     source = source_book(p.get('dictionary_slug'))
     book_id = None if source else p['books'].get(p['stage'] or 'primary')
     return dict(source_book=source,unit_id=p.get('units', {}).get(book_id),server_time=s.now(),stage=p['stage'],growth=growth(p['xp']),trial_used=bool(p['member_until']),
-                member_until=p['member_until'],preferences=p['preferences'],balance=p['balance'],
+                member_until=p['member_until'],preferences=PROFILE_PREFERENCES | p['preferences'],balance=p['balance'],
+                nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),
                 book_id=book_id)
 
 
 @endpoint('PUT','/me/preferences')
 def preferences(body):
+    s.check(body)
     p = s.profile()
     p['preferences'].update(body)
     s.save_profile(p)
@@ -96,6 +102,7 @@ def record_word(w,correct,review=None,*,independent=True):
         previously_known = row.get('dictionary_mastered', bool(row['seen'] and not row['misses']))
         row['dictionary_mastered'] = previously_known or bool(correct and independent)
     row['seen'] += 1
+    row['seen_on'] = day()
     if not correct:
         row.update(wrong=True,streak=0,misses=row['misses']+1,due=s.now())
     elif review and row['wrong'] and row['due']<=s.now() and row.get('last_round')!=review:
@@ -158,17 +165,16 @@ def ranking():
 @endpoint('GET','/me/report')
 def report():
     member()
-    rows = [r for r in s.records('history') if s.now()-7*DAY<=r['settled_at']<s.now()]
-    objective = [r for r in rows if r['mode']!='flash']
-    return dict(rounds=len(rows),correct=sum(r['correct'] for r in objective),total=sum(r['total'] for r in objective),
-                weak_count=sum(w['misses']>0 for w in s.records('word')))
+    from .weekly_report import weekly_report
+    return weekly_report()
 
 
 @endpoint('GET','/check-in/today')
 def checkin():
     today = day()
-    state = 'claimed' if s.get('attendance',today) else 'ready' if s.get('practiced',today) else 'pending'
-    return dict(day=today,state=state,reward=3)
+    receipt = s.get('attendance',today)
+    state = 'claimed' if receipt else 'ready' if s.get('practiced',today) else 'pending'
+    return dict(day=today,state=state,reward=CHECKIN_XP,attendance=receipt)
 
 
 @endpoint('POST','/check-in/claim')
@@ -180,21 +186,25 @@ def claim(body):
         return prior
     s.check(s.get('practiced',today),'NOT_ELIGIBLE',409)
     p = s.profile()
-    p['xp'] += 3
+    receipt = award_attendance(p,today,'practice',s.now())
     s.save_profile(p)
-    return s.put('attendance',today,dict(day=today,xp_awarded=3,reward_kind='xp',xp_after=p['xp'],entry_id=s.uid()))
+    receipt.pop('new')
+    return receipt
 
 
-def money(p,delta,reason):
+def money(p,delta,reason,*,owner=None):
     if delta:
         s.check(p['balance']+delta>=0,'INSUFFICIENT_COINS',409)
         p['balance'] += delta
         key = s.uid()
-        s.put('ledger',key,dict(id=key,reason=reason,amount=delta,balance_after=p['balance'],at=s.now()))
+        s.put('ledger',key,dict(id=key,reason=reason,amount=delta,balance_after=p['balance'],at=s.now()),owner=owner)
 
 
 @endpoint('GET','/wallet')
 def wallet():
+    from .exchange import ledger_label, wallet_summary
     p = s.profile()
-    page = paginate(s.records('ledger'),lambda r:[r['at'],r['id']],True)
-    return dict(balance=p['balance'],badge=p.get('badge'),entries=page['items'],next_cursor=page['next_cursor'])
+    entries = s.records('ledger')
+    page = paginate(entries,lambda r:[r['at'],r['id']],True)
+    return dict(balance=p['balance'],badge=p.get('badge'),entries=[ledger_label(item) for item in page['items']],
+                next_cursor=page['next_cursor'],summary=wallet_summary(entries))
