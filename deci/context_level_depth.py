@@ -102,12 +102,33 @@ def reviewed_phrase_families():
     return bank
 
 
-def context_options(edition, disabled, bank, evidence, families):
+def reviewed_meanings():
+    bank = defaultdict(list)
+    for lexical, en, zh in rows(DATA / "level-context-meanings.tsv", 3):
+        entry = read_lexeme(lexical)
+        require(has_term(en, entry.head) and 5 <= len(ENGLISH.findall(en)) <= 22 and gloss_parts(zh),
+                f"{entry.head} 的教材语境或译文不完整")
+        bank[entry.head].append((entry.senses, en, zh))
+    return bank
+
+
+def contextual_meaning(word, note):
+    senses, en, zh = note
+    accepted = [part for part in gloss_parts(word["gloss_zh"]) if sense_matches((part,), senses)]
+    if not accepted:
+        return None
+    face = dict(prompt=f"根据例句，写出「{word['headword']}」在这里的教材义项。\n{en}")
+    answer = dict(accepted=accepted)
+    return make_form(word["id"], "R02", "hard", VERSION + "-" + s.digest([face, answer, zh])[:18],
+                     face, answer, f"审校编写例句译文：{zh}\n可接受义项：{'；'.join(accepted)}")
+
+
+def context_options(edition, disabled, bank, evidence, families, meanings):
     inventory = selected_level_inventory(edition, disabled)
     in_unit = word_senses(edition["words"])
     for level, (_, tier, _) in TRAINING_LEVELS.items():
-        for game in ("W04", "R05", "R08"):
-            if inventory[game][level] or game == "W04" and level != "high":
+        for game in ("W04", "R05", "R08", "R02"):
+            if inventory[game][level] or game in ("W04", "R02") and level != "high":
                 continue
             for word in edition["words"]:
                 if word["word_tier"] != tier:
@@ -118,6 +139,8 @@ def context_options(edition, disabled, bank, evidence, families):
                              if sense_matches(gloss_parts(word["gloss_zh"]), senses))
                 elif game == "R05":
                     forms = (evidence_form(word, level, note) for note in evidence.get(head, ()))
+                elif game == "R02":
+                    forms = (contextual_meaning(word, note) for note in meanings.get(head, ()))
                 else:
                     forms = (form_family(word, pair, level, in_unit, "得词审校短语词族表", phrase_context=sentence)
                              for senses, pair, sentence in families.get(head, ())
@@ -136,13 +159,14 @@ def release_reviewed_contexts(report, publish):
     """Validate and append reviewed context scenes, preserving existing editions."""
     try:
         bank, evidence, families = reviewed_examples(), reviewed_evidence(), reviewed_phrase_families()
+        meanings = reviewed_meanings()
         books, keys = catalogue()
         editions, disabled = editions_for(keys), disable_map()
         db.session.remove()
         grouped, preview, counts = defaultdict(list), [], Counter()
         for (book, unit), edition in sorted(editions.items()):
             excluded = set(disabled.get(s.digest([book, unit]), ()))
-            draft = list(context_options(edition, excluded, bank, evidence, families))
+            draft = list(context_options(edition, excluded, bank, evidence, families, meanings))
             if draft and merge(edition, [(word["id"], form) for word, form, _ in draft], excluded, VERSION):
                 grouped[book].append((unit, draft))
                 counts.update({(form["game"], level) for _, form, level in draft})

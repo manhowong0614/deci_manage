@@ -269,3 +269,242 @@
 联络凭证	document=文件|文档	travel document=旅行证件	visa=签证|入境许可
 贸易商品	product=产品	goods=货物|商品	consumer goods=消费品
 刑事设施	institution=机构	correctional institution=矫正机构	prison=监狱
+地理位置	location=地点|地方|位置	geographical location=地理位置	coastal location=沿海地点
+纪念日	date=日期	anniversary=周年纪念日	wedding anniversary=结婚纪念日
+消费品类别	manufactured product=制成品	tobacco product=烟草制品	cigarette=香烟|卷烟
+革新类别	new development=新发展	innovation=创新|革新	technological innovation=技术创新
+通讯符号	signal=信号	visual signal=视觉信号	hand signal=手势信号
+跑步竞赛	race=竞赛|比赛	running race=跑步比赛	marathon=马拉松赛跑
+体育裁决者	person=人	sports official=体育赛事裁决人员	referee=裁判员|裁判
+司法岗位	person=人	legal professional=法律专业人士	judge=法官|审判员
+说明方式	explanation=解释|说明	interpretation=解释|解读	literary interpretation=文学解读
+评价类型	evaluation=评价|评估	criticism=批评	film criticism=电影评论
+信息表达	linguistic expression=语言表达	description=描述	physical description=外貌描述
+文物形态	artifact=人工制品	historical artifact=历史文物	antique=古董
+媒介类别	online service=线上服务	online communication platform=线上沟通平台	social media=社交媒体
+消遣活动	activity=活动	leisure activity=休闲活动	indoor recreation=室内消遣
+菜品类别	dish=菜肴	main course=主菜	vegetarian main course=素食主菜
+营养物质	nutrient=营养素	carbohydrate=碳水化合物|糖类	simple carbohydrate=简单碳水化合物
+植物结构	plant part=植物的一部分	plant organ=植物器官	leaf=叶子|树叶
+建筑贮物	furniture=家具	storage furniture=收纳家具	wardrobe=衣柜|衣橱
+人造物类别	vehicle=交通工具|车辆	road vehicle=道路车辆	van=小型货车
+科学分类	science=科学	natural science=自然科学	astronomy=天文学
+书面凭证	document=文件|文档	official document=官方文件	certificate=证明书|证书
+服装风格	clothing=衣物|服装	nightwear=睡衣	pajamas=睡衣裤
+视知觉	sensory ability=感知能力	vision=视力	colour vision=色觉
+可观察变化	pattern=模式	trend=趋势	upward trend=上升趋势
+公共活动	event=事件|活动	ceremony=仪式	wedding=婚礼
+人际行为	interaction=互动	cooperation=合作|协作	international cooperation=国际合作
+社会支持	social support=社会支持	welfare=福利	unemployment benefit=失业救济金
+临时住宿	place=地点|场所	accommodation=住处	hostel=青年旅舍|旅舍
+物资流动	movement=移动|运动	transportation=运输|运输方式	rail transport=铁路运输
+生理过程	process=过程	biological process=生物过程	nutrition=营养
+行为方式	behaviour=举止|行为	manner=举止	polite manner=礼貌举止
+艺术奖项	award=奖项	literary award=文学奖	poetry prize=诗歌奖
+教学用具	equipment=设备|器材	teaching aid=教具	globe=地球仪
+乐器类别	musical instrument=乐器	string instrument=弦乐器	cello=大提琴
+食物制备	food=食品|食物	fermented food=发酵食品	yoghurt=酸奶|酸乳
+活动方式	physical activity=身体活动	exercise=锻炼	yoga=瑜伽
+天文位置	celestial object=天体	natural satellite=天然卫星	moon=月球|月亮
+送达文书	container=容器|收纳用品	mailing container=邮寄信件或包裹的容器	envelope=信封
+肢体保护	protective equipment=防护装备	hand protection=手部防护装备	protective glove=防护手套
+生活居所	building=建筑物	residential building=住宅建筑	apartment block=公寓楼
+媒体职业	professional=专业人员	photographer=摄影师|摄影者|拍照者|摄影工作者	wildlife photographer=野生动物摄影师
+艺术工作	artist=艺术家	painter=画家|绘画者	portrait painter=肖像画家
+专业研究人员	scientist=科学家	astronomer=天文学家	radio astronomer=射电天文学家
+研究活动	scientific activity=科学活动	experiment=实验|试验|为检验想法而进行的实验或试验	controlled experiment=受控实验
+体育比赛	sporting competition=体育赛事	championship=锦标赛|决出冠军的赛事	swimming championship=游泳锦标赛
+田径运动	running race=跑步比赛	marathon=马拉松|全程约四十二公里的长跑赛事	road marathon=公路马拉松
+文学体裁	literary work=文学作品	novel=小说	historical novel=历史小说
+电影类别	film=电影	documentary=纪录片	wildlife documentary=野生动物纪录片
+书面出版物	publication=出版物	journal=期刊|学术杂志|专业杂志	medical journal=医学期刊
+手工工艺	product=成品|产品	ceramics=陶瓷制品|陶瓷制品总称	glazed pottery=釉陶
+出版物用途	printed matter=印刷品	leaflet=散页印刷品	instruction leaflet=说明折页
+旅行宣传材料	printed matter=印刷品	brochure=小册子|宣传册|地点或产品的小册子	travel brochure=旅游宣传册
+天文观测设备	optical equipment=光学器材	telescope=望远镜	reflecting telescope=反射望远镜
+救援船艇	watercraft=水上交通工具	lifeboat=救生艇	motor lifeboat=机动救生艇
+水上运输	watercraft=水上交通工具	cargo boat=货运船	barge=驳船(运河|河流上运载客货的大型平底船)
+水上运输	watercraft=水上交通工具	motorboat=机动艇	speedboat=快艇
+航空航天	spacecraft=航天器	artificial satellite=人造卫星	communications satellite=通信卫星
+自然灾害	natural disaster=自然灾害|严重的自然灾害	flood=洪水	flash flood=山洪暴发
+火山灾害	natural event=自然事件	volcanic eruption=火山爆发|火山向外喷出岩浆	explosive eruption=爆炸式火山喷发
+地球环境	place=地点|场所	wilderness=荒野|未开发地区	mountain wilderness=高山荒野
+天体观测	astronomical event=天文现象	eclipse=日食|月食|食	solar eclipse=日食
+极端天气	storm=暴风雨|风暴	tropical cyclone=热带气旋	hurricane=飓风
+极端天气	storm=暴风雨|风暴	snowstorm=暴风雪	blizzard=大暴风雪|暴风雪
+鸟类	animal=动物	bird=鸟类|鸟	eagle=鹰|雕
+动物分类	animal=动物	reptile=爬行动物	crocodile=鳄鱼
+动物分类	animal=动物	mammal=哺乳动物	fox=狐狸
+动物分类	animal=动物	insect=昆虫	dragonfly=蜻蜓
+动物分类	animal=动物	insect=昆虫	moth=蛾子|飞蛾
+饲养动物	mammal=哺乳动物	domesticated ruminant=驯养的反刍动物	cattle=牛|牛群
+古生物学	animal=动物	dinosaur=恐龙	tyrannosaur=暴龙
+食品类别	food=食物|食品	preserved food=保存食品	sausage=香肠|腊肠
+食品类别	food=食物|食品	dessert=甜点	cheesecake=奶酪蛋糕|芝士蛋糕
+建筑物	building=建筑物	public building=公共建筑	museum=博物馆
+建筑物	building=建筑物	residential building=住宅建筑	dormitory=学生宿舍|宿舍
+建筑物	building=建筑物	high-rise building=高层建筑	skyscraper=摩天大楼
+学习机构	institution=机构|公共机构	educational institution=教育机构	conservatory=音乐学院
+教育职种	professional=专业人员	educator=教育工作者|教师|教育家	special education teacher=特殊教育教师
+校内物品	furniture=家具	cupboard=橱柜	wardrobe=衣柜|衣橱
+建筑空间	room=房间|室	workroom=工作室	sewing room=缝纫间
+家庭用品	container=容器	cup=杯子	mug=大杯|马克杯
+地形与水文	waterway=水道	artificial waterway=人工水道	canal=运河|灌溉渠
+地形与水文	body of water=水体	inland water body=内陆水体	pond=池塘
+劳作与自然	farmland=农田	orchard=果园	apple orchard=苹果园
+农作物	crop=农作物	cereal crop=谷类作物	rice=水稻
+农作物	crop=农作物	rice=水稻	hybrid rice=杂交水稻
+自然灾害	geological hazard=地质灾害	slope failure=斜坡破坏	landslide=山体滑坡|滑坡|山坡上的土石突然向下滑落
+植物资源	renewable resource=可再生资源	biomass=生物质	wood=木材
+气象观测仪器	instrument=仪器|仪表	measuring instrument=测量仪器	thermometer=温度计|体温计
+庆典活动	ceremony=仪式|典礼	school ceremony=学校典礼	graduation=毕业典礼
+交通场所	transport facility=运输设施	station=车站|站点	railway station=火车站
+医疗职业	professional=专业人员	healthcare worker=医疗保健工作者	therapist=治疗师
+国内岗位	logistics worker=物流工作人员	delivery worker=递送人员	courier=快递员|信使|递送员
+手工职业	craft worker=手工艺从业者	metalworker=金属加工工人	blacksmith=铁匠
+手工职业	craft worker=手工艺从业者	metalworker=金属加工工人	goldsmith=金匠
+手工职业	craft worker=手工艺从业者	woodworker=木作工匠	carpenter=木匠
+专业分工	craft worker=手工艺从业者	artisan=工匠|手工艺人	potter=陶工
+审判角色	professional=专业人员	legal professional=法律专业人士	lawyer=律师
+组织领导	leader=领导者	team leader=团队领袖	captain=运动队队长|队长
+网络场景	publication=出版物	news article=新闻报道	feature article=特写
+图像表达	image=图像	diagram=图解|示意图|图表	flow chart=流程图|流程表
+植物学	plant part=植物部分	reproductive structure=繁殖结构	pine cone=松果|松球
+文化遗址	structure=构筑物	monument=纪念碑|纪念性建筑	memorial=纪念碑(或像等)|纪念碑
+人的沟通	communication=交流|沟通	speech=言语|说话	whisper=低语|耳语
+口头表达	spoken activity=口语活动	public talk=公开演说	lecture=(通常指大学里的)演讲|讲座|讲课
+公共安全	service=服务	emergency service=应急服务	rescue service=救援服务
+护理物品	medical supply=医疗用品	medical textile=医用织物	bandage=绷带
+体育艺术	sport=运动	racket sport=球拍运动	badminton=羽毛球|用球拍击打羽毛球的运动
+户外运动	sport=运动	water sport=水上运动	surfing=冲浪|冲浪运动
+建筑历史	structure=构筑物	building=建筑物	mansion=大厦|宅邸|豪宅
+医学分类	disease=疾病	infectious disease=传染病	malaria=疟疾
+医学分类	disease=疾病	respiratory disease=呼吸系统疾病	pneumonia=肺炎
+医学分类	health condition=健康状况	injury=伤害|受伤|损伤	ankle sprain=踝关节扭伤
+科学技术	computer technology=计算机技术	artificial intelligence=人工智能	machine learning=机器学习
+保育人员	professional=专业人员	scientist=科学家	ecologist=生态学家
+海洋生态	animal=动物	marine animal=海洋动物	sting ray=魟鱼
+遗物材料	artifact=人工制品	wreck=残骸	shipwreck=沉船|失事的船
+新闻工作	professional=专业人员	journalist=记者|新闻工作者	correspondent=通讯员|记者|驻地记者
+出版环节	professional=专业人员	editor=编辑|主编	book editor=图书编辑
+经营职业	business owner=企业业主	entrepreneur=创业者|企业家	social entrepreneur=社会企业家
+数学表达	graphic=图表|图形|图画	diagram=图解|示意图	venn diagram=韦恩图
+非语言感知	perception=感知	sight=视力|视觉	binocular vision=双眼视觉
+戏剧作品	character=人物|角色	protagonist=主角	heroine=女主角
+生态过程	movement=迁移|移动	migration=迁徙|迁移	seasonal migration=季节性迁徙
+织物服装	clothing=衣物	trousers=裤子	jeans=牛仔裤
+居住空间	building=建筑物	fortification=防御工事	castle=城堡|具有防御功能的城堡
+材料建造	material=材料|原料	construction material=建筑材料	brick=砖|砖块
+政体	political entity=政治实体	state=国家|政体	empire=帝国
+小说体裁	literary work=文学作品	fiction=虚构作品	science fiction=科幻作品
+心理反应	emotion=情绪|感情	embarrassment=尴尬|难堪	social embarrassment=社交尴尬
+旅游目的地	place of interest=景点	tourist attraction=旅游景点|吸引游客的地方	historic tourist attraction=历史旅游景点
+学习形式	activity=活动	social interaction=社交互动	exchange of ideas=交换意见
+饮食种类	drink=饮料|饮品	tea=茶	oolong=乌龙茶
+服务场所	place=场所|地点	restaurant=餐厅	pizzeria=比萨店|披萨店
+材料类型	material=材料|原料	polymer=聚合物	plastic=塑料
+军队身份	person=人	military personnel=军事人员	soldier=士兵|军人
+影视类别	story=故事	drama=戏剧|戏剧性事件	tragedy=悲剧
+行为过程	affect=产生影响	damage=损害|破坏	destroy=摧毁|毁灭|毁坏
+车辆	vehicle=车辆|交通工具	emergency vehicle=应急车辆	fire engine=消防车
+建材	material=材料|原料	paving material=铺路材料	concrete=混凝土
+饮食种类	drink=饮料	alcoholic drink=酒精饮品	wine=葡萄酒|酒
+音乐团体	group=团体	musical group=音乐团体	choir=唱诗班|合唱团
+厨房烹饪	food preparation=食物准备	cooking=烹饪	baking=烘焙|烘烤
+表达方式	art=艺术	literature=文学	poetry=诗歌
+写作形式	literature=文学	poetry=诗歌	shape poem=图形诗
+农产物流	process=过程	harvest=收获|收割	combine harvesting=联合收割机收割
+个人卫生	tool=器具	hygiene tool=卫生清洁工具	toothbrush=牙刷
+口腔健康	healthcare worker=医疗保健工作者	dentist=牙医	pediatric dentist=儿童牙医
+财务身份	person=人	millionaire=百万富翁	self-made millionaire=白手起家的百万富翁
+沟通	communicate=沟通	speak=讲话	whisper=耳语|低声说
+节庆仪式	evening=夜晚|傍晚	festival eve=节日前夕	spring festival eve=除夕
+旅行活动	travel=旅行	take a tour=参加旅行|游览|去旅行	take a guided tour=参加导览游
+动物分类	mammal=哺乳动物	rodent=啮齿动物	beaver=海狸
+植物分类	plant=植物	vegetable crop=蔬菜作物	cucumber=黄瓜
+生物工具	substance=物质	pesticide=杀虫剂|农药	insecticide=灭虫剂
+生物活动	change=变化	evolve=进化|逐渐形成	adapt through natural selection=通过自然选择适应
+动物分类	bird=鸟	songbird=鸣禽	finch=雀科小鸟|雀
+动物分类	insect=昆虫	hymenopteran=膜翅目昆虫	wasp=黄蜂|胡蜂
+动物分类	fungus=真菌	filamentous fungus=丝状真菌	mould=霉菌
+书信往来	delivery=配送|递送	mail=邮件|邮政	registered mail=挂号邮件
+课堂活动	activity=活动	writing activity=书写活动	dictation=听写
+气象现象	optical phenomenon=光学现象	atmospheric optical phenomenon=大气光学现象	rainbow=彩虹
+个人与交流	interaction=互动|相互作用|交流|相互影响	communication=沟通|交流	nonverbal communication=非语言沟通|非言语沟通
+化学术语	substance=物质	pure substance=纯净物	compound=化合物
+探索活动	journey=旅行	expedition=远征|探险	polar expedition=极地探险
+调味食品	food=食物|食品	condiment=调味品	vinegar=醋
+绘画材料	material=材料	fabric=织物|布	canvas=帆布
+捕捉器材	structure=构筑物	enclosure=围栏设施	cage=笼子
+承载人体工具	tool=工具|用具	support tool=支撑用具	walking stick=手杖|拐杖
+句法词类	word=单词|词	function word=功能词	conjunction=连词
+家庭角色	person=人	relative=亲属	grandchild=孙子|孙女|外孙|孙辈|孙子女|外孙子女
+体育活动	sport=运动	martial art=武术	karate=空手道
+疾病类型	disease=疾病	chronic disease=慢性病	chronic kidney disease=慢性肾脏病
+动作相关	quality=特性	physical ability=体能	agility=敏捷|灵活
+卫生清洁用品	consumer product=消费品	hygiene product=卫生用品	toothpaste=牙膏
+社会筹资	activity=活动	fundraising=筹款	charity auction=慈善拍卖
+会议角色	person=人	event facilitator=活动主持人员	moderator=主持人
+流体装置	machine=机器	pump=泵	water pump=水泵
+医学研究	scientific field=科学领域	health science=健康科学	epidemiology=流行病学
+职业身份	person=人	teacher=教师	tutor=导师|家庭教师
+自然地理	terrain=地形或地貌	grassland=草原|草地	prairie=北美草原|大草原
+医疗技术	test=检查	imaging test=影像检查	magnetic resonance imaging=磁共振成像
+语言与能力	ability=能力	language comprehension=语言理解力	reading comprehension=阅读理解
+法律身份	status=身份	legal status=法律身份	citizenship=公民身份|国籍
+城市零售	retail store=零售商店	food store=食品商店	grocery store=超级市场|杂货店
+海岸地貌	geographical feature=地理特征	boundary between land and water=陆地与水域的交界线	coastline=海岸线
+生物结构	structure=结构	biological structure=生物结构	cell=细胞
+教育活动	social process=社会过程	upbringing=成长教育|抚养|教养	religious upbringing=宗教式养育
+心理领域	scientific field=科学领域	behavioural science=行为科学	psychology=心理学
+心理练习	activity=活动	mental practice=心理训练	meditation=冥想|沉思
+能源类型	energy source=能源|能量来源	fuel=燃料	fossil fuel=化石燃料|矿物燃料
+公共费用	payment=付款|款项	compulsory payment=强制付款	tax=税|税款
+液态材料	substance=物质	mixture=混合物	solution=溶液
+实物财产	asset=资产	possession=财产|财务|所有物	personal possession=个人财物
+职业人员	person=人	leader=负责人|领导者	chairwoman=女主席|女董事长|女委员长
+航天器械	vehicle=交通工具	spacecraft=航天器	space shuttle=航天飞机
+日用物件	fastener=紧固件	metal fastener=金属紧固件	nail=钉子|钉
+音乐器材	musical instrument=乐器	wind instrument=管乐器	didgeridoo=迪吉里杜管
+新闻素材	material=材料	recorded material=记录素材	footage=影片片段|视频片段
+农用物资	agricultural input=农业投入品	fertilizer=肥料	organic fertilizer=有机肥料
+网页工具	computer program=计算机程序	browser=浏览器	text-only browser=纯文本浏览器
+写作形式	writing=书写|写作	description=描写(文字)|形容	landscape description=景物描写
+工具书	publication=出版物	reference work=工具书	encyclopedia=百科全书
+气象灾害	natural disaster=自然灾害	weather-related disaster=气象相关灾害	drought=长时间缺少降雨导致的旱灾|旱灾|干旱
+历史王朝	political rule=政治统治	dynasty=由同一家族或统治集团延续的王朝|朝代	imperial dynasty=帝国王朝
+语言词汇	vocabulary=某领域或某人掌握的词汇|词汇	specialist vocabulary=专业词汇	medical vocabulary=医学词汇
+品格	personal quality=个人品质	interpersonal quality=人际交往品质	empathy=同理心
+体育竞赛	match=比赛	friendly=友谊赛|(足球等的)友谊赛	football friendly=足球友谊赛
+演出角色	performing artist=表演艺术工作者	musical performer=音乐表演者	conductor=指挥|乐队指挥
+场馆体育器材	equipment=器材	basketball equipment=篮球器材	hoop=(篮球)篮圈|篮筐
+日常用品	object=物体	reflective object=反光物体	mirror=镜子
+移动设备	device=装置|设备	telephone=电话	cell phone=手机
+社会关系	person=人	acquaintance=熟人	casual acquaintance=泛泛之交
+烘焙食品	baked good=烘焙食品	cookie=饼干	shaped cookie=特定形状的小饼干
+科研人员	person=人	scientist=科学家	chemist=化学家
+船上职责	person=人	seafarer=海员	captain=船长
+农产品生产	farm work=农业劳动	harvest=收割(庄稼)|收割	manual harvest=人工收割
+餐饮活动	event=活动|事件	formal meal=正式餐会	banquet=宴会|盛宴
+报告类型	spoken communication=口头交流	presentation=报告	conference presentation=会议报告
+取水方式	collect liquid=收集液体	draw water=汲水	draw water from a well=从井中汲水
+感官特征	sensory quality=感官特征	smell=气味	fragrance=香味
+农耕	farm work=农业劳动	ploughing=翻耕	spring ploughing=春耕
+自省方式	reflection=反思	self-reflection=自省	retrospective self-assessment=回顾式自我评价
+技术社会历史	process=过程	economic transformation=经济结构转型	industrialization=工业化
+养蜂场	animal-built structure=动物建造的结构	wax nest structure=动物用蜡建成的巢穴结构	honeycomb=蜂房|蜂巢
+职业岗位	person=人	manager=管理者	sales manager=销售经理
+世界纪录	person=人	record-holder=纪录保持者	world record holder=世界纪录保持者
+研究分科	science=科学	physical science=物理科学	crystallography=晶体学
+诊断方式	imaging=成像	medical imaging=医学成像	magnetic resonance imaging=磁共振成像
+索引文书	document=文档	list=名单或清单	catalogue=目录|名录
+社区参与	involvement=参与|介入	civic involvement=公民参与	community volunteering=社区志愿服务
+长跑赛事	athletic event=田径赛事	distance race=长跑项目	half-marathon=半程马拉松赛跑
+生活用品套件	tool set=用具组	grooming tool set=梳理用具组	a set of combs=一套梳子
+健康	health condition=健康状况	sickness=疾病	respiratory infection=呼吸道感染
+社会认知	belief=看法|信念	stereotype=模式化的思想|刻板印象	gender stereotype=性别刻板印象
+沟通方式	interaction=互动	communication=沟通	intercultural communication=跨文化交际
+物质科学	substance=物质	mixture=混合体|混合物	suspension=悬浊液
+费用类型	payment=付款项目	fee=工作酬金|服务费	consultation fee=咨询服务费
+航天交通	vehicle=交通工具	spacecraft=航天器	the space shuttle=航天飞机
+花艺	decoration=装饰物	floral arrangement=插花造型	bouquet=花束

@@ -34,6 +34,10 @@ TOPIC_MATCH = {
                        r"art|artists?|painting|meeting the muse|the universal language|"
                        r"艺术|音乐|电影|舞台|表演",
     "饮食与营养": r"food|healthy diet|nutrition|meal|cooking|working the land|饮食|营养|食品",
+    "情绪与心理": r"being a teenager|let's talk teens|face values|attitude to life|"
+                  r"the story of success|lessons in life|self-control|non-verbal communication",
+    "沟通与处理分歧": r"non-verbal communication|conflict and compromise|morals and virtues|"
+                       r"understanding each other|caring for each other",
 }
 PATTERNS = {
     label: re.compile(rf"(?<![a-z])(?:{pattern})(?![a-z])")
@@ -45,6 +49,16 @@ REVIEWED_UNIT_TOPICS = {
     ("she-2020-hs-en-selective-compulsory-1", "u2"): {
         "conserve": ("自然与环境", frozenset({"concern", "concerned", "convert"})),
     },
+}
+# The newer, cross-book topic groups require word-level review as well as a
+# matching chapter theme. A shared heading alone is not enough evidence.
+REVIEWED_TOPIC_PAIRS = {
+    "情绪与心理": frozenset({
+        ("impression", "expression"), ("impression", "depression"),
+        ("press", "pressure"), ("frightful", "frightened"),
+        ("despair", "distress"), ("despair", "depress"), ("despair", "disgust"),
+    }),
+    "沟通与处理分歧": frozenset({("complaint", "complain")}),
 }
 
 
@@ -68,7 +82,9 @@ def format_source(metadata, theme):
 
 
 def thematic_matches(key, title, target, foil):
-    found = themes(title)
+    found = frozenset(topic for topic in themes(title) if topic not in REVIEWED_TOPIC_PAIRS
+                      or (target, foil) in REVIEWED_TOPIC_PAIRS[topic]
+                      or (foil, target) in REVIEWED_TOPIC_PAIRS[topic])
     reviewed = REVIEWED_UNIT_TOPICS.get(key, {}).get(target)
     if reviewed and foil in reviewed[1]:
         return found | {reviewed[0]}

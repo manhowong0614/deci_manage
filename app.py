@@ -73,7 +73,8 @@ def register_features(app):
     from deci.reviewed_form_depth import release_reviewed_reading
     from deci.context_level_depth import release_reviewed_contexts
     from deci.attested_paraphrases import release_attested_paraphrases
-    from deci.training_batch import install_training_batch
+    from deci.training_batch import install_training_batch, publish_full_training, stage_full_training
+    from deci.morphology_depth import plan_morphology
     from deci.editorial_tail import writing_finish_plan, writing_finish_release
     from deci.cognate_level_depth import release_cognate_levels
     from deci.phrase_inflection import release_phrasal_levels
@@ -118,6 +119,9 @@ def register_features(app):
         release_reviewed_contexts,
         release_attested_paraphrases,
         install_training_batch,
+        publish_full_training,
+        stage_full_training,
+        plan_morphology,
         writing_finish_plan,
         writing_finish_release,
         release_cognate_levels,

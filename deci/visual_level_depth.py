@@ -22,7 +22,7 @@ from .training_levels import TRAINING_LEVELS
 VERSION = "textbook-visual-depth-1"
 GAMES = ("H02", "S02", "S04")
 AMBIGUOUS_PICTURES = set("aircraft flight alarm bar military band cancer signal spot shadow lap "
-                         "grocery outlet note reward presentation rock stone cell fee slice "
+                         "grocery outlet note reward rock stone cell fee slice "
                          "bird fish plant tree".split())
 VISUAL_FAMILIES = tuple(tuple(row.split()) for row in (
     "ambulance bus train", "boat ship shuttle", "airplane rocket satellite",
@@ -63,6 +63,33 @@ VISUAL_FAMILIES = tuple(tuple(row.split()) for row in (
     ("snowdrift", "iceberg", "glacier"),
     ("be covered with", "be filled with", "be surrounded by"),
     ("honey", "cheese", "butter"),
+    ("wardrobe", "locker", "cupboard"),
+    ("goalkeeper", "referee", "athlete"),
+    ("crossbar", "goalpost", "penalty area"),
+    ("globe", "compass", "map"),
+    ("squirrel", "fox", "rabbit"),
+    ("court", "stadium", "course"),
+    ("curtain", "window blind", "window shutter"),
+    ("swing", "slide", "seesaw"),
+    ("smartphone", "tablet", "laptop"),
+    ("cell phone", "tablet", "laptop"),
+    ("handkerchief", "paper towel", "tissue"),
+    ("branch", "leaf", "seed"),
+    ("downstairs", "upstairs", "on the same floor"),
+    ("educator", "photographer", "dentist"),
+    ("cigarette", "cigar", "smoking pipe"),
+    ("ingredient", "mixture", "plated dish"),
+    ("barge", "speedboat", "canoe"),
+    ("forehead", "ankle", "heel"),
+    ("dormitory", "hotel room", "hospital ward"),
+    ("signpost", "traffic signal", "regulatory sign"),
+    ("alongside", "ahead of", "behind"),
+    ("cooperation", "competition", "solo work"),
+    ("global", "regional", "local"),
+    ("tornado", "hurricane", "thunderstorm"),
+    ("battery", "generator", "solar panel"),
+    ("conference", "presentation", "appointment"),
+    ("component", "electronics kit", "assembled circuit"),
 )
 
 

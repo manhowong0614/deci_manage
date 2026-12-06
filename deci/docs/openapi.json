@@ -1300,7 +1300,8 @@
               "green",
               "blue",
               "orange",
-              "pink"
+              "pink",
+              "moss"
             ],
             "type": "string"
           },
@@ -2456,7 +2457,8 @@
               "green",
               "blue",
               "orange",
-              "pink"
+              "pink",
+              "moss"
             ],
             "type": "string"
           },
