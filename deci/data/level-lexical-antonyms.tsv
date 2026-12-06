@@ -37,7 +37,7 @@ available=可获得的|可得到的	unavailable=得不到的|无法获得的	能
 advantage=优势|优点|有利条件	disadvantage=劣势|缺点|不利条件	有利或不利
 success=成功	failure=失败	结果成败
 victory=胜利	defeat=失败|战败	比赛或战斗结果
-strength=强项|优势|长处	weakness=弱点|缺点|短处	表现的长处或短处
+strength=强项|优势|长处|体力|力气|力量	weakness=弱点|缺点|短处|虚弱|软弱	表现的长处或短处
 peace=和平	war=战争	和平或战争状态
 presence=在场|出席	absence=缺席|不在	是否在场
 entrance=入口|进口	exit=出口	进出的口
@@ -128,7 +128,7 @@ stand still=站着不动|站定	keep moving=继续移动	是否继续移动
 stay awake=保持清醒	fall asleep=睡着|入睡	清醒或入睡
 take action=采取行动	do nothing=什么也不做	是否行动
 pass away=去世	be born=出生|出世	生命的结束或开始
-apart=分离|分开	together=在一起|一起	位置或状态是否合在一起
+apart=分离|分开|彼此分开|分成若干部分	together=在一起|一起|合到一起	位置或状态是否合在一起
 far from=远离|离……很远	close to=靠近|在……附近	距离远近
 put off=推迟|延迟	bring forward=提前	安排时间推后还是提前
 at present=目前|当前	in the past=过去	所说的是当前还是过去
@@ -157,7 +157,7 @@ enhanced=提高的|增强的	weakened=减弱的|被削弱的	能力或强度的�
 rarely=很少地|很少	frequently=经常地|频繁地	出现频率
 within=不出（某段时间）|在（某段时间）之内	beyond=超过限制|在范围之外	是否在给定时限内
 mild=不浓烈的|淡的	strong=浓烈的|强烈的	味道或气味浓淡
-irresponsible=不负责任的	responsible=负责的|有责任的	做法是否负责
+irresponsible=不负责任的	responsible=负责的|有责任的|负责|承担义务|有责任	做法是否负责
 clean up=把脏乱的地方收拾干净|清理干净	mess up=把地方弄乱	整理还是弄乱
 ascend=上升|升高|登高	descend=下降|下行	移动高度方向
 unselfish=无私的|忘我的	selfish=自私的	是否只考虑自己
@@ -188,7 +188,7 @@ farewell=告别|再见	welcome=欢迎	交往中迎接到来还是送别离开
 descent=下降|下落	ascent=上升|攀升	海拔或高度的变化方向
 crowded=拥挤的	uncrowded=不拥挤的	场所内人员的密集程度
 overuse=过度使用|滥用	underuse=使用不足	相较于适当用量，是使用过多还是过少
-identical=完全同样的|相同的	distinct=不同的	两件东西完全一致还是不同
+identical=完全同样的|相同的|完全相同的|完全一样的	distinct=不同的|有区别的	两件东西完全一致还是不同
 equal=相等的|相同的	unequal=不相等的	数值或份额是否相同
 unusual=不寻常的|特别的	ordinary=普通的|平常的	事物是平常可见还是不寻常
 energy-efficient=节能的|能效高的	energy-inefficient=能效低的	产出相同效果时耗能的多少
@@ -223,3 +223,223 @@ appropriate=合适的|恰当的	ill-suited=不合适的	做法是否适合场合
 decrease=减少|降低	rise=上升|增加	数量的变化方向
 reverse=逆转|反转	maintain=维持|保持	既有变化趋势是调转方向还是维持不变
 voluntary=自愿的	involuntary=非自愿的	做一件事是不是出于本人意愿
+select=选择|挑选	reject=拒绝|弃选	筛选时一项内容是选中还是剔除
+former=以前的|前任的	current=现任的|当前的	一项职务是以前担任还是目前担任
+release=释放	detain=拘留|扣留	人员是被扣留还是获释
+bury=埋葬|掩埋	exhume=挖出遗体	遗体是下葬还是从墓中取出
+rely=依靠|依赖	be self-sufficient=自给自足	能否靠自己的力量满足需要
+unique=独一无二的	ordinary=普通的|平常的	能否观察到独一无二的特征
+scared=害怕的	fearless=无畏的|不害怕的	遇到挑战时感到害怕还是无所畏惧
+overseas=海外的|在海外	domestic=国内的	比较市场或活动所在的地理范围
+substantial=大量的|相当多的	negligible=微不足道的	数量相当大还是小到几乎可忽略
+precious=珍稀的|珍贵的	worthless=无价值的	在同一评价标准下是珍贵还是毫无价值
+loss=丧失|损失	gain=获得|收益	原有东西或数量减少还是增加
+frustrated=沮丧的|懊丧的	satisfied=满足的|满意的	目标进展受阻或达到时的感受
+sympathetic=同情的|有同情心的	unsympathetic=不同情的	如何看待他人的难处
+intact=完好无损的	damaged=损坏的	物品是否保持完整
+perceive=察觉到|意识到	be unaware of=没有察觉到	是否识别到一条信号或情况
+take place=发生|举行	be cancelled=被取消	已经安排的活动最终举行还是取消
+take part in=参加|参与	abstain from=主动不参加	选择参加某项活动还是有意不参加
+salty=含盐的	salt-free=不含盐的	食品是否含盐
+volunteer=自愿	be required=被要求	承担任务源自本人主动选择还是规定要求
+gather=聚集	disperse=散开|分散	人群朝同一点集中还是向各处散开
+function=起作用	malfunction=发生故障|运转失常	装置是否能正常运转
+reserve=保留	use up=用完	为之后留下一部分还是把现有材料全部用完
+delay=推迟|使延迟	bring forward=提前	既定时间推后还是提前
+keep silent=保持安静	speak up=开口发言	在有发言机会时保持沉默还是开口说话
+with the help of=在......的帮助下	without the help of=没有……的帮助	行动是否借助他人的帮助
+significant=重要的|显著的	insignificant=不重要的|不显著的	是否足够重要或明显值得注意
+get out of=摆脱	get into=陷入	处境是脱离困境还是陷入困境
+land=着陆|登陆	take off=起飞	飞行器接触地面还是离开地面
+unforgettable=难以忘怀的|令人难忘的	forgettable=容易忘记的|易被忘记的	同一经历留下的记忆持久程度
+silence=寂静|无声	noise=噪声|响声	环境中是否能听到声音
+slim=苗条的|纤细的	stout=肥胖的|粗壮的	形容人的身材纤细还是粗壮
+lose track of=忘记|不了解|失去线索	keep track of=追踪|持续掌握	是否持续掌握同一事物的变化
+generosity=慷慨|大方	stinginess=小气|吝啬	是否乐于拿出财物帮助别人
+found=建立|创建	dissolve=解散|结束	同一组织进入存续状态还是结束存续状态
+adult=成年人|成人	minor=未成年人	法律身份是否达到成年年龄
+junior=地位较低的|资历较浅的	senior=级别高的|资历较高的	同一职业体系中的资历或等级
+sufficient=足够的|充足的	insufficient=不足的|不充足的	数量是否达到需要
+frightened=害怕的|受惊的	unafraid=不害怕的	面对同一情形时是否感到害怕
+female=女性的|雌性的|女性或雌性个体	male=男性的|雄性的|男性或雄性个体	同一生物物种雌雄的对照
+confused=困惑的|糊涂的	clear-headed=头脑清楚的|冷静的	对同一情况的思路清楚还是混乱
+unearth=发掘|挖出|从地下挖出|发掘隐藏事物	bury=埋藏|掩埋	物品从土中移出还是埋进土中
+official=正式的|官方的|由官方发布或认可的	unofficial=非正式的|非官方的	由机构授权或认可与否
+graceful=优美的|优雅的|（动作）优美的	clumsy=笨拙的|不灵活的	同一动作协调流畅还是笨拙
+in ruins=彻底破败|呈废墟状态|成为废墟	intact=完好无损	同一建筑的结构已经严重破坏还是仍然完整
+global=全球的|全世界的|涉及或影响世界各地的	local=当地的|局部的	同类问题所涉及的地理范围
+demand=需求|需要	supply=供应|供给	同一市场的需求方与供给方
+related=相关的|有关的	unrelated=无关的	两件事是否存在关联
+shortage=不足|缺少|短缺	surplus=盈余|过剩	同一种资源相对于需要量是少还是多
+ahead=在前面|向前|提前	behind=在后面|落在后面	沿同一行进方向的位置关系
+violently=猛烈地|暴力地	gently=轻柔地|温柔地	动作施加时的力度大小
+conflict=冲突|抵触	harmony=和谐|和睦	双方关系是对立还是协调
+upper=上面的|上部的|较高的	lower=较低的|下部的|下面的	同一物体上下部位
+normal=正常的|一般的	abnormal=异常的|不正常的|不正常的状态	是否符合通常状态
+chief=主要的|首要的|最重要的	secondary=次要的|从属的	同一事物体系中的主次关系
+begin with=以……开始|以...开始	end with=以……结束|以...结束	同一序列的起点与终点
+differ=不同|相异	agree=一致|相符	意见或结果相同还是有差异
+justify=证明……有道理|为…..辩护|证明（别人认为不合理的事）有道理	condemn=谴责|指责	对同一行为作正当化解释还是明确谴责
+bare=裸露的|光秃秃的	covered=被覆盖的|有遮盖的	表面是否有覆盖物
+unaware=未觉察到的|未意识到的	aware=意识到的|觉察到的	是否知道同一事实
+sufficient=充分的|足够的	inadequate=不充分的|不够的	资源能否满足同一需要
+nowhere=无处|哪里都不	everywhere=到处|处处	给定范围内没有任何地点与每个地点
+frank=坦率的|直率的	evasive=回避的|含糊其辞的	回答问题直说还是有意避开
+evil=邪恶的|邪恶	good=善的|善良	同一伦理维度上的善恶
+poisonous=有毒的	non-toxic=无毒的	接触或食用是否可能中毒
+ongoing=持续的|仍在进行的	completed=已经完成的	同一项目是否完成
+fat-free=无脂肪的|不含脂肪的	full-fat=含全脂的|全脂的	同类食品的脂肪含量
+inhale=吸入|吸气	exhale=呼出|呼气	空气进入还是离开肺部
+build up=建立|积累|增强	break down=分解|瓦解|破坏	同一结构逐渐形成还是解体
+set up=建立|设立	close down=关闭|停业	同一服务或机构开始运行还是停止运行
+illegally=非法地|不合法地	legally=合法地|依法	同一做法是否符合法律
+set free=释放|放走	imprison=监禁|关押	让人离开限制自由的场所还是将人关押
+in ancient times=在古代|很久以前	in modern times=在现代|近现代	时代属于遥远过去还是现代
+unfit=不健康的|不适合的|不合格的	fit=健康的|适合的|胜任的	能否达到身体或任务要求
+correspond with=与……符合/一致	conflict with=与……冲突|与……不一致	两份材料的意思相符还是冲突
+overnight=突然|一下子	gradually=逐渐地	同一变化是突然发生还是渐进
+innovative=新颖的|创新的	conventional=传统的|常规的	方法引入新思路还是遵循通常做法
+multiply=（使）大大增加|大大增加	shrink=缩小|减少	同类数量的显著增大与缩小
+unfortunate=不幸的|倒霉的	fortunate=幸运的	结果对当事人有利还是不利
+disapproval=不赞成|反对	approval=赞同|认可	对同一建议是否认可
+cooperate=合作|协作	compete=竞争|比赛	双方共同争取同一结果还是相互竞争
+recipient=接受者|收件人	sender=发送者|寄件人	传递中的接收方和发送方
+sensitive=敏感的	insensitive=不敏感的	能否敏锐感知某种刺激
+excessive=过多的|极度的	deficient=不足的|有缺陷的	相对于适宜限度是过量还是不足
+attract=吸引	repel=排斥|驱赶	使对象靠近还是使对象离开
+genuine=真实的|真诚的	counterfeit=伪造的|仿制的	产品或文书是真品还是人为伪造
+restricted=受限的|有限制的	unrestricted=不受限制的	活动范围是否受到约束
+isolated=偏远的|孤立的	connected=连通的|联系的	是否与周围地方或人群相连
+deterioration=恶化|变坏	improvement=改善|改进	同一事物状态是变差还是变好
+monstrous=丑陋的|骇人的	beautiful=美丽的|好看的	外观评价是极丑还是悦目
+destruction=毁坏|破坏	construction=建造|建设	建筑或设施被拆毁还是被建起
+eternal=永恒的|永远的	temporary=暂时的|临时的	同一状态有无时间终止
+figurative=比喻的|非字面的	literal=字面的|按原义的	解释文字时按比喻义还是按字面义
+human=人类的|人类	non-human=非人类的|非人的	对象是否属于人类
+unwillingly=不情愿地	willingly=自愿地|心甘情愿地	执行某事时愿不愿意
+exhaustible=可耗尽的	inexhaustible=用之不竭的	同一资源能否耗尽
+intentional=故意的|蓄意的	unintentional=无意的|非故意的	行为是否有明确意图
+appropriate=适当的|合适的	inappropriate=不合适的|不恰当的	行为是否适合相同场合
+subjective=主观的	objective=客观的	判断受个人观点决定还是基于可核实事实
+ambiguous=有歧义的|模棱两可的	unambiguous=含义明确的|无歧义的	同一语句的理解是否唯一
+faithful=忠诚的|忠实的	faithless=不忠诚的|不可信任的	是否恪守对人的承诺或忠诚
+vulnerable=易受伤害的|脆弱的	invulnerable=不易受伤害的|坚不可摧的	是否容易被同类风险伤害
+roughly=大致地|粗略地	precisely=精确地|准确地	计量或陈述是近似还是精确
+outer=外面的|外部的	inner=内部的|里面的	同一物体由外向内的位置
+eventually=最终|终于	initially=最初|起初	过程的起点与经过一段时间后的结果
+identity=身份|特征	anonymity=匿名|不具名	是否表明真实身份
+greet=问候|迎接	bid farewell=道别|告别	与同一对象相见时的问候和离开时的道别
+movement=运动|动作|身体动作	stillness=静止|不动	人的身体或物体在动还是不动
+suitable=合适的|符合某人的需要或某种用途|符合某人的需要或某种用途的	unsuitable=不合适的|不适宜的	能否满足同一任务的需要
+fluent=流利的|说写顺畅、表达流利的	hesitant=犹豫的|说话不流畅的	表达持续顺畅还是常有迟疑和停顿
+check in=登记入住|办理登记手续	check out=办理退房手续|退房	旅客办理入住手续还是办完退房手续
+honour=荣誉|尊敬|给予荣誉	dishonour=耻辱|使蒙羞	对同样人物或名誉的正面与负面评价
+injured=受伤的	uninjured=没有受伤的	同一事故后是否受伤
+fitness=健康|体能|身体健康和机能良好的状态	unfitness=体能不佳|健康不佳	身体体能是否良好
+flood=洪水	drought=干旱	一段时期内水量过多还是不足
+unify=使统一|使团结	divide=分裂|分割|使分开	把分散部分结合还是把整体分开
+disappoint=使失望|使……失望	satisfy=使满意|满足	结果不及某人的预期还是让某人满意
+misunderstand=误解|误会	understand correctly=正确理解	是否准确理解同一意思
+let go of=松手|放开|放弃	hold on to=紧握|继续保有	握紧同一物品还是放开它
+display=展示|展览	conceal=隐藏|遮掩	使同一物件公开可见还是不可见
+balance=平衡|使平衡	imbalance=不平衡|失衡	相对的力量、重量或比例是否相当
+exaggerated=夸张的|夸大的|(声音或动作)夸张的	understated=轻描淡写的|低调的	描述比事实强调得过多还是有意淡化
+sign up=报名|登记	deregister=注销|取消登记	加入登记名单还是从登记名单去掉
+fold=折叠|对折	unfold=展开|打开	把同一平面材料叠起还是摊开
+seal=密封|封上	unseal=解封|开启封口	给容器封口还是拆除封口
+load=装载|装货|装上|装入	unload=卸下|卸货	把货物装上同一设备或卸下来
+afterwards=后来|随后	beforehand=事先|预先	相对于同一事件的发生前与发生后
+vegetarian=素食的|素食者	meat-eating=食肉的	饮食习惯是否食用肉类
+permission=准许|许可|批准	prohibition=禁止|禁令	规则是否允许同一行为
+nearby=附近的|附近|在附近的	distant=遥远的|远处的	给定参照几何距离近或远
+sunset=日落|黄昏	sunrise=日出|清晨	太阳在地平线上落下还是升起
+set out=动身|出发	return=返回|回到	一次行程从起点出发还是回到起点
+well known=众所周知的	unknown=不为人知的|未知的	同一事物是否为公众熟知
+float=漂浮|浮动|浮|漂	sink=下沉|沉没|使(船)沉没	物体浮在液面还是沉到液面以下
+ancestor=祖先|祖宗	descendant=后裔|后代	沿同一族谱向前还是向后
+negotiable=可协商的|可商量的	non-negotiable=不可协商的	一项条件是否可商议变更
+steadily=稳定地|平稳地	erratically=不稳定地|不规则地	变化过程是否保持稳定
+academic=学术的|学业的	nonacademic=非学术的	活动以学业和学术训练为目的还是另有目的
+multiple=多种的|多重的|多个的	single=单一的|一个的	同类事物有一个还是多个
+rude=粗鲁的|无礼的	courteous=有礼貌的|谦恭的	同一社交情形下的礼貌程度
+raw=生的|未加工的	cooked=烹熟的|煮熟的	食物是否已经烹制
+extraordinary=非凡的，出色的|非凡的|异乎寻常的	ordinary=普通的|平常的	同一事物是否超出寻常水平
+dignity=尊严|庄重	humiliation=羞辱|屈辱	人格尊严得到维护还是遭受贬损
+acquire=取得|获得|得到	lose=失去|丢失	相对同一财产从无到有或从有到无
+reusable=可再次使用的|可重复使用的	single-use=一次性使用的	同类物件能否再次使用
+continuously=连续地|不断地	intermittently=间歇地|断断续续地	过程从不中断还是有规律或不规则的间断
+lush=葱郁的|茂盛的	barren=贫瘠的|不长草木的	土地植被的丰茂与荒芜
+normally=通常|正常地|一般地	abnormally=反常地|异常地	情况是否符合通常状态
+contradictory=矛盾的|对立的	consistent=一致的|始终如一的	同一组说法能否彼此相容
+take out=取出|拿出	put in=放入|装入	同一物体移出还是进入容器
+keep on doing sth=继续	stop doing sth=停止做某事	同一动作延续还是停止
+accumulation=积聚|积累	depletion=耗尽|消耗	同一库存逐步增加还是不再补足并逐步减少
+inclusive=包容广阔的|包容的	exclusive=排外的|排他的	制度倾向于纳入成员还是排斥成员
+mutual=相互的|共同的	one-sided=单方面的	同一关系或举措是双方参与还是单方作出
+indoors=在室内|室内	outdoors=在户外|室外	在有室内空间的建筑物里面还是外面
+criticise=批评|批判	praise=赞扬|表扬	对同一行为的批评性与赞扬性评价
+resident=居民|定居者	nonresident=非居民|非居住者	是否居住在所指地点
+defend=防守|保护|为……辩护|(在比赛中)防守|防卫	attack=攻击|进攻	同一较量中进行防守还是进攻
+prior=先前的|之前的|较早的	subsequent=随后的|后来的	以同一事件为基准在之前还是之后
+bold=大胆的|勇敢的	timid=胆怯的|胆小的	面对未知情况的勇敢或畏怯
+freezing=冰冷的|极冷的	scorching=酷热的|灼热的	天气或环境处于极冷还是极热
+promising=有希望的|大有前途的	unpromising=前景不佳的|没有希望的	同一种计划的前景好坏
+spill=洒出|溢出|泼出	contain=容纳|装入|保留在里面	同一种液体流出容器还是留在容器内
+withdraw=撤出|退出|撤回	deposit=存入|存款	在同一银行账户提取资金还是存入
+internal=内部的|内在的	external=外部的|外来的	以物体或机构边界为参照的内外关系
+fiction=虚构作品|小说	nonfiction=非虚构作品|纪实作品	作品以虚构创作还是事实为基础
+inferior=较差的|较低的|低级别的|下级的|差的|次的	superior=更好的|较高的|优越的	同类对象质量或等级的高低
+skillful=熟练的|有技巧的	unskillful=不熟练的|笨拙的	完成同一工作的熟练程度
+forgetful=健忘的	retentive=记性好的	是否经常忘记应该记住的事
+uncomplicated=不复杂的，简单的|不复杂的	complicated=复杂的|繁琐的	系统、流程或解释是否复杂
+daunting=令人畏惧的|使人气馁的	reassuring=令人安心的|安抚性的	同一消息或情形让人害怕还是安心
+immoral=不道德的，道德败坏的|不道德的	moral=合乎道德的|讲道德的	做法是否符合道德规范
+agile=敏捷的，灵活的|敏捷的|灵活的	clumsy=笨拙的|不灵活的	人或动物动作是否敏捷
+reluctant=不情愿的|勉强的	eager=渴望的|热切的	从抗拒做某事到迫切希望做某事
+moribund=垂死的，奄奄一息的|奄奄一息的	flourishing=繁荣的|兴旺的	同类机构或事物逐渐衰亡还是活跃发展
+faintly=微弱地|模糊地	clearly=清晰地|清楚地	听到或看到的信息清晰程度
+bend=使弯曲|弯曲|变弯曲	straighten=拉直|使变直|变直	改变同一物件的直曲状态
+dawn=黎明|拂晓	dusk=黄昏|傍晚	昼夜交替的早晨和傍晚
+at random=随机地|随意地	systematically=有系统地|按计划地	选择或安排是否有事先的规则
+rebellion=叛乱|反抗	obedience=服从|顺从	对权威的命令是反抗还是服从
+maintenance=维护|保养	neglect=忽视|疏于照管	对同一设备是否进行照顾保养
+plug=堵塞|塞住|封堵	unplug=拔下塞子|拔掉插头|拔出塞子|拔掉塞子	同一接头或口是否被插上塞住
+truthful=诚实的|真实的	dishonest=不诚实的	面对同一事实如实表达还是欺骗
+turn off the tap=关掉水龙头|关水龙头	turn on the tap=打开水龙头|开水龙头	同一水龙头处于关闭还是打开
+long-term goal=长远目标	short-term goal=短期目标	预计在长期还是短期达成
+adaptive=适应的|适应性强的	inflexible=不灵活的|不能变通的	行为或方案遇变化能否调整
+tangled=缠结的|纠缠的	untangled=解开的|未打结的	线绳是纠缠在一起还是已理顺
+prior to=在......之前，先于|在......之前|先于	after=在……之后|在...之后	两件事发生的前后
+prior=在前的|先前的	later=后来的|较晚的	两个时间节点的前后
+fall into ruin=因为失修而破败|衰落	be restored=修复|恢复	同一建筑状况变为破败还是恢复原貌
+liberty=自由|自由权	captivity=囚禁|被俘状态	能自由活动还是受他人拘禁
+superior to=比 ... ... 更好|更胜一筹	inferior to=逊于|不及	按同一标准比较高低
+hollow=中空的|空心的	solid=实心的	同一物件内部是否空着
+underwater=在水下|水下的	above water=在水面以上	相对于水面的垂直位置
+extend=伸长|延长|延伸	shorten=缩短|变短	同一物体长度或时段变长还是变短
+assemble=组装|装配	disassemble=拆卸|分解	把零件装成整件还是把整件拆开
+regulated=受管制的|有规定的	unregulated=不受监管的|不受管制的	同一活动是否有法规或机构监督
+spontaneous=自发的|自然发生的	planned=预先安排的|计划好的	同一行动是否由事先安排
+inductive reasoning=归纳推理	deductive reasoning=演绎推理	论证主要由具体事例概括结论还是由一般命题推出具体结论
+quit=放弃|停止|离开(工作职位等)	continue=继续|持续	同一任务是停止还是继续进行
+extremely=极度|极其	slightly=略微|稍微	同一性质的程度非常高还是仅略有变化
+quit=离开(工作岗位|学校等)|离任	stay on=留任|继续留在原处	对于同一份工作或职务是离任还是继续任职
+observe=观察|注视|监视	ignore=忽视|不加理会	是否关注并观察同一对象
+typical=典型的|有代表性的	atypical=不典型的|无代表性的	是否代表惯常或常见的类型
+flood=(使)充斥|充满	drain=排干|放掉液体	同一容器或房间灌满液体还是排空液体
+break down=使分解(为)|使变化(成)	synthesise=合成	物质被分解成组分还是由组分合成
+at sunset=日落时	at sunrise=日出时	太阳落到地平线之下还是升到地平线之上
+fame=名声|名誉	obscurity=默默无闻|不为人知	一个人的公众知名程度高还是低
+disgrace=丢脸|耻辱	honour=荣誉|光荣	人在同类处境中获得荣誉还是蒙受羞辱
+lush=(植物|花园等)茂盛的|茂密的	sparse=稀疏的	同一片地方植被茂密还是稀疏
+be sure of=确信	doubt=怀疑|不确信	对同一事实确信还是有疑问
+turn in=上交(作业|报告等	withhold=保留不交|扣住	作业或报告提交给对方还是扣着不交
+start with=从......开始	end with=以......结束	同一流程或作品的起点与终点
+subtle=难以察觉的|微妙的	obvious=明显的|显而易见的	某个特征或变化容易还是难以察觉
+applaud=(为......)鼓掌	boo=喝倒彩|发嘘声	观众对同一场演出的支持和反对
+discrimination=歧视	equal treatment=平等待遇	是否因所属群体而给人差别待遇
+have a sense of humour=具有幽默感	be humourless=毫无幽默感	是否能欣赏或表达幽默
+melt=融化|熔化|软化	solidify=凝固|变成固体	同一物质趋向变为液体还是成为固体
+depth=深厚	shallowness=肤浅|浅薄	所表达的感情、根基或涵养深厚还是浅薄
+get bored of=厌倦	stay interested in=保持对……的兴趣	面对长期活动逐渐失去兴趣还是仍然感兴趣
+criticize=批评|批判	praise=表扬|赞扬	对同一做法的批评性评价和正面赞扬

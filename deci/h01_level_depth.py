@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 from functools import lru_cache
+from hashlib import file_digest
 from pathlib import Path
 import re
 import wave
@@ -12,6 +13,7 @@ from sqlalchemy import text
 
 from ext import db
 from . import store as s
+from .american_pronunciations import documented_american
 from .audio_level_depth import TIER_INFO, disable_map, merge
 from .challenge_bank import normalize, require
 from .challenge_extensions import word_senses, verify_support
@@ -64,7 +66,7 @@ def documented_sound(head, raw_set):
     return sounds(raw_set)
 
 
-def pronunciation_for(eds):
+def pronunciation_for(eds, cmu_dictionary=None):
     heads = {normalize(w["headword"]) for e in eds.values() for w in e["words"]}
     variants = defaultdict(set)
     for head, ipa in db.session.execute(text("SELECT headword, phonetic_us FROM deci_vocab_word "
@@ -72,7 +74,17 @@ def pronunciation_for(eds):
         n = normalize(head)
         if n in heads and isinstance(ipa, str) and ipa.strip():
             variants[n].add(ipa)
-    return {head: p for head, raw in variants.items() if (p := documented_sound(head, raw))}
+    official = {head: p for head, raw in variants.items() if (p := documented_sound(head, raw))}
+    if cmu_dictionary:
+        official.update(documented_american(cmu_dictionary, heads - official.keys(), HETERONYMS))
+    return official
+
+
+def dictionary_signature(path):
+    if not path:
+        return None
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
 
 
 @lru_cache(maxsize=40000)
@@ -190,14 +202,18 @@ def jobs_for(rows):
 
 @click.command("deci-h01-depth-plan")
 @click.argument("output", type=click.Path(dir_okay=False, path_type=Path))
+@click.option("--cmu-dictionary", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @with_appcontext
-def plan_h01_depth(output):
+def plan_h01_depth(output, cmu_dictionary):
     books, official = catalogue()
     eds = editions_for(official)
-    disabled, phones = disable_map(), pronunciation_for(eds)
+    disabled, phones = disable_map(), pronunciation_for(eds, cmu_dictionary)
     db.session.remove()
     rows = targets(eds, disabled, phones, books)
-    write_json(output, dict(format=VERSION, rows=rows, jobs=jobs_for(rows)))
+    plan = dict(format=VERSION, rows=rows, jobs=jobs_for(rows))
+    if cmu_dictionary:
+        plan["cmu_dictionary_sha256"] = dictionary_signature(cmu_dictionary)
+    write_json(output, plan)
     click.echo(f"经音标核对的 H01 档位（辅助词注明教材来源）：{dict(Counter(row['word']['word_tier'] for row in rows))}")
 
 
@@ -252,17 +268,21 @@ def check_foils(eds, key, row, books=None):
 @click.argument("plan", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.argument("first", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.argument("second", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--cmu-dictionary", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--report", type=click.Path(dir_okay=False, path_type=Path))
 @click.option("--publish", is_flag=True)
 @with_appcontext
-def release_h01_depth(plan, first, second, publish):
+def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
     try:
         data = read_json(plan)
         rows = data["rows"]
         require(data["format"] == VERSION and data["jobs"] == jobs_for(rows) and first.resolve() != second.resolve(),
                 "录音与当前补题计划不一致")
+        require(data.get("cmu_dictionary_sha256") == dictionary_signature(cmu_dictionary),
+                "预检使用的发音词典版本已变化，请重新生成计划")
         books, official = catalogue()
         eds = editions_for(official)
-        disabled, phonetic = disable_map(), pronunciation_for(eds)
+        disabled, phonetic = disable_map(), pronunciation_for(eds, cmu_dictionary)
         db.session.remove()
         by_unit, pending = defaultdict(list), defaultdict(list)
         seen = set()
@@ -283,6 +303,12 @@ def release_h01_depth(plan, first, second, publish):
             forms = [(row["word"]["id"], f) for row, f in bundle]
             if merge(eds[book, unit], forms, disabled.get(s.digest([book, unit]), ()), VERSION):
                 pending[book].append((unit, bundle))
+        if report:
+            write_json(report, dict(format=VERSION, units=[
+                dict(book_id=book, unit_id=unit, rows=[
+                    dict(game="H01", level=TIER_INFO[row["word"]["word_tier"]][0], word=row["word"], form=f)
+                    for row, f in bundle])
+                for book, packages in sorted(pending.items()) for unit, bundle in packages]))
         if publish:
             db.session.rollback()
             for book, entries in sorted(pending.items()):

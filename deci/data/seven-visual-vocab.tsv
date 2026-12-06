@@ -25,7 +25,7 @@ bone	骨头|骨骼|骨质	🦴	body	a hard body part;forms part of the skeleton
 book	书|书籍	📔	items	a set of pages;bound together for reading
 bottle	瓶	🧴	food	a container for liquids;has a narrow opening
 boxing	拳击	🥊	sport	a combat sport;competitors wear padded gloves and punch
-branch	树枝|枝条	🌳 ↗	nature	a woody part of a tree;grows outward from the trunk
+branch	树枝|枝条	🌳 ↗	nature	a woody part of a tree;grows outward from the trunk	tree-branch
 bread	面包	🍞	food	a food made from flour;made by baking dough
 bridge	桥	🌉	places	a structure for crossing;spans a road, river or valley
 bus	公共汽车|公交车|巴士	🚌	transport	a large road vehicle;carries many passengers on a route
@@ -53,7 +53,7 @@ cotton	棉	☁️ 🌱	material	a soft plant fibre;can be spun and used to make 
 cow	奶牛|母牛|乳牛|牛	🐄	animals	a large farm animal;may be kept for its milk
 crab	螃蟹|蟹	🦀	animals	an animal with a hard shell;has claws and often moves sideways
 crown	王冠|皇冠	👑	items	an ornament worn on the head;traditionally marks royalty
-curtain	窗帘|门帘|帘子|幕布	🪟	items	hanging fabric;can open or close across a window or stage
+curtain	窗帘|门帘|帘子|幕布	🪟	items	hanging fabric;can open or close across a window or stage	window-curtain
 cycle	骑自行车|骑车	🚴	action	to travel on a bicycle;the rider turns pedals to move
 deer	鹿	🦌	animals	a wild mammal;adult males often grow branching antlers
 desert	沙漠	🏜️	nature	an area of land;receives very little rain
@@ -94,7 +94,7 @@ keyboard	键盘	⌨️	items	a set of keys;pressing them enters text into a devi
 knife	刀	🔪	items	a cutting tool;has a blade attached to a handle
 lake	湖	🏞️ ▼	nature	a body of water;surrounded by land
 lantern	灯笼|提灯	🏮	items	a covered light;can be hung up or carried
-leaf	叶	🍃	nature	a part of a plant;often flat and grows out of a stem
+leaf	叶	🍃	nature	a part of a plant;often flat and grows out of a stem	single-leaf
 letter	信|书信	✉️ 📝	records	a written message;is addressed to someone
 library	图书馆	📚 🏫	places	a place for readers;keeps books that visitors can borrow
 lightning	闪电	⚡	nature	an electrical event;produces a bright flash in the sky
@@ -143,7 +143,7 @@ ruler	尺	📏	items	a straight tool;has marks used to measure length
 satellite	卫星	🛰️	transport	an object in space;travels around a planet or other larger body
 school	学校	🏫	places	a place for learning;provides lessons to pupils
 screen	屏幕	🖥️	items	a surface for showing things;displays pictures or information
-seed	种子	🌱	nature	a part that a plant produces;can grow into a new plant
+seed	种子	🌱	nature	a part that a plant produces;can grow into a new plant	plant-seed
 shark	鲨	🦈	animals	a large fish;has a skeleton made of cartilage
 sheep	绵羊|羊	🐑	animals	a farm animal;has a thick coat that provides wool
 shelter	避难所|庇护所	🛖 ☔	places	a protective place;keeps people away from danger or bad weather
@@ -163,7 +163,7 @@ studio	录音室|工作室|演播室	🎙️ 🎛️	places	a specially equipped
 suit	套装|西装	🤵	clothing	a set of matching clothes;often includes a jacket and trousers
 sun	太阳	☀️	nature	a bright object in space;is the star that Earth travels around
 sweep	扫|打扫	🧹	action	to move dirt away when cleaning;usually uses a broom
-tablet	平板电脑	📱	items	a flat portable computer;normally controlled through a touch screen
+tablet	平板电脑	📱	items	a flat portable computer;normally controlled through a touch screen	touch-tablet
 teacher	教师|老师	🧑‍🏫	people	a person who works in education;helps pupils learn a subject
 telephone	电话	☎️	items	a communication device;carries a person's voice over a distance
 temple	寺|庙	🛕	places	a religious building;used as a place of worship
@@ -231,7 +231,7 @@ laughter	笑声|笑	😄	events	a sound made by people;is produced when somethin
 leather	皮革|皮衣|皮革制品	👞 🟫	material	a flexible material made from animal hides;is often made into shoes or clothing
 lens	镜头|镜片|透镜	📷 ◉	items	a piece of shaped transparent material;focuses light to help form an image
 lipstick	口红|唇膏	💄	clothing	a coloured cosmetic;is applied to the lips
-locker	有锁存物|储物柜	🚪 🔒	items	a compartment for storing things;can be locked
+locker	有锁存物|储物柜	🚪 🔒	items	a small personal storage compartment;the door has an individual lock	locker
 log	原木|大木头	🪵	nature	a section cut from a tree;is a thick piece of wood
 manuscript	手稿|底稿	📝 📄	records	an original written draft;is prepared before a work is published
 mars	火星	🔴 🪐	nature	a planet in our solar system;is often called the red planet
@@ -246,7 +246,7 @@ pepper	甜椒|灯笼椒	🫑	food	a vegetable with a hollow centre;can have a be
 piano	钢琴	🎹	items	a musical instrument;has black and white keys
 pine	松树	🌲	nature	an evergreen tree;has needles and produces cones
 plug	插头|插座	🔌	items	a connector for electricity;fits into a socket
-presentation	报告|陈述|发布会|介绍会	📊 🧑	events	an explanation given to an audience;can use slides to show information
+presentation	报告|口头报告|演示|陈述	📊 🧑	events	an explanation given to an audience;one person points to slides while the audience listens	speaker-with-slides
 pyramid	金字塔	▲	places	a structure with a broad base and triangular sides;the sides come together at a point
 recipe	食谱|烹饪法	📝 🍲	records	a set of cooking instructions;lists ingredients and tells how to prepare a dish
 scissors	剪刀	✂️	items	a cutting tool with two moving blades;its blades are joined at a pivot
@@ -362,4 +362,78 @@ lotus	莲花|荷花	🌸 ◇	nature	an aquatic plant with flowers held up above 
 be covered with	被……覆盖|被...覆盖	▫️ ▰	diagram	a relation with a layer over the outside of something;material lies across the object's surface	covered-surface
 be filled with	装满|充满	▫️ ▣	diagram	a relation between a container and its contents;material takes up the inside of the container	filled-container
 be surrounded by	被……环绕|被……包围	◻️ ◇	diagram	a relation involving things around an object;the material is outside on all sides rather than on top	surrounded-object
+wardrobe	衣柜|衣橱	🚪 👕	items	a piece of furniture for storing clothes;has a rail for hanging garments inside	wardrobe
+cupboard	橱柜|食橱	🚪 🍵	items	a closed piece of storage furniture;shelves hold cups and dishes instead of hanging clothes	cupboard
+pajamas	睡衣裤|睡衣	👕 🌙	items	a set of clothes for sleeping;there is a matching loose top and trousers under the night symbol	pajamas
+sculpture	雕像|雕刻品|雕塑作品	🗿 ◇	objects	a three-dimensional work of art;stands on a pedestal and can be viewed from different sides	sculpture
+squirrel	松鼠	🐿️	animals	a tree-climbing animal;has a large bushy tail and often holds nuts
+dinosaur	恐龙	🦕	animals	an extinct kind of land animal;this long-necked example has four thick legs and a long tail
+nest	鸟窝|巢穴	🐦 🥚	animals	a place where a bird lays eggs;twigs form a shallow bowl under the eggs	bird-nest
+hot pot	火锅	🍲 ♨	food	a meal cooked at the table in a shared heated vessel;diners lower raw ingredients into hot broth	hot-pot
+cheesecake	干酪蛋糕|芝士蛋糕	🍰 ▰	food	a sweet dessert with a dairy filling;a thick pale layer sits over a thin crumb base	cheesecake
+beehive	蜂房|蜂箱	🐝 ▤	animals	a place where a colony of honey-making insects lives;this wooden type has stacked boxes and a small entrance	beehive
+goalkeeper	守门员	🧤 🥅	people	a player who guards the goal;stands in front of the net to stop the ball	goalkeeper
+crossbar	横梁	🥅 ▔	sport	a horizontal part of a goal;connects the tops of the two upright supports	goal-crossbar
+goalpost	球门柱	🥅 ▏	sport	one of the upright supports of a goal;stands vertically at an edge of the net	goal-post
+penalty area	禁区|罚球区	⚽ ▣	sport	a marked part of a football field;forms a larger rectangle just in front of the goal	penalty-area
+globe	地球仪	🌍 ◇	items	a spherical model of the earth;turns inside a frame supported by a table stand	globe-model
+chain	链子|锁链	⛓️	items	a series of connected metal links;pulling one link moves the ones connected to it
+court	球场	🎾 ▰	sport	a marked flat surface for some sports;in this picture a low net divides the playing area	tennis-court
+suitcase	手提箱	🧳	items	a portable container for travel;a rectangular case opens so clothes can be packed inside
+tofu	豆腐	◻️ 🫘	food	a food made from soya beans;in this dish it is served as pale cubes next to the beans	tofu
+window blind	百叶帘|遮光帘	🪟 ▤	items	a screen hanging in front of a window;horizontal strips can be tilted to control the light	window-blind
+window shutter	百叶窗板|窗板	🪟 ▥	items	a hinged panel at the side of a window;it can swing out and is made of rigid material	window-shutter
+swing	秋千	▱ ↕	sport	a seat on ropes or chains that can move;the seat hangs from a bar above the ground	swing
+slide	滑梯	↘ ▱	sport	a piece of playground equipment;children move down a sloping chute	slide
+seesaw	跷跷板	▪ ↗	sport	a long board used by two children;it tilts around a central support	seesaw
+smartphone	智能手机	📱 ▪	items	a pocket-sized computer that can make calls;uses a tall touch screen small enough for one hand	smart-phone
+cell phone	手机	📱 ▫	items	a portable device for making calls;is small enough to fit in a pocket	smart-phone
+handkerchief	手帕	▫ ▧	items	a small square of cloth;has a hem around all four edges	handkerchief
+paper towel	纸巾|厨房纸	◻️ ═	items	a piece of absorbent paper;in this form sheets tear from a kitchen roll	paper-towel
+tissue	面巾纸|纸巾	◻️ ◇	items	a soft disposable sheet of paper;one sheet is lifted out of a flat box	tissue-box
+pillow	枕头	◻️ ↑	items	a soft padded object used in bed;supports the head while a person sleeps	pillow
+hammer	榔头|锤子	🔨	items	a hand tool for driving nails;has a heavy head fixed across a handle
+pizza	比萨饼|意大利饼	🍕	food	a baked dish with a flat base;a slice is triangular and toppings sit on a layer of sauce
+downstairs	往楼下|顺楼梯而下	↘️	action	a direction between floors;the movement follows the stairs to the lower floor	downstairs-direction
+upstairs	往楼上|向楼上	↗️	action	a route between floors;the movement follows the stairs to their top	upstairs-direction
+on the same floor	在同一层楼	➡️	action	a route inside a building;the arrow stays at the same height rather than using steps	same-floor-direction
+educator	教育家|教师|教育工作者	🧑‍🏫	people	a person who teaches;points to a diagram while students sit at desks	class-teacher
+photographer	摄影者|拍照者|摄影师	📸	people	a person who makes still images;aims a camera at another person	still-photographer
+dentist	牙医	🦷	people	a healthcare worker;examines the shape of a tooth with a small dental tool	clinic-dentist
+cigarette	香烟|卷烟	🚬	items	a slim item made of rolled tobacco;has a white paper body and short tan filter	single-cigarette
+cigar	雪茄	🟤	items	a thick roll of tobacco;has a brown leaf wrapper and a narrow band	single-cigar
+smoking pipe	烟斗	🟫	items	a smoking device;has a short hollow bowl attached to a long curved stem	smoking-pipe
+ingredient	成分|材料|原料	🥕	food	a single component of a recipe;the circled item is separate before it goes into the bowl	one-ingredient
+mixture	混合物	🥣	food	a blend of several things;different pieces have already been combined in the bowl	mixing-bowl
+plated dish	装盘菜肴	🍽️	food	a portion of prepared food;is ready to be served on a plate rather than in a bowl	plated-serving
+barge	驳船	🛳️	vehicles	a cargo vessel for inland waters;has a broad flat hull with its load stacked on the deck	canal-barge
+speedboat	快艇	🚤	vehicles	a small powered watercraft;the pointed bow rises and the wake is long	small-speedboat
+canoe	独木舟|划艇	🛶	vehicles	a narrow open vessel;the rider moves it by hand with a single-bladed paddle	river-canoe
+forehead	额|前额	👤	body	a part of the face;lies above the eyebrows and below the hairline	upper-forehead
+ankle	脚踝|踝关节	🦵	body	a joint in the lower body;lies where the lower leg meets the foot	ankle-joint
+heel	足跟|脚后跟|脚跟	🦶	body	a part of the foot;the marked spot is behind the sole	heel-point
+dormitory	寝室|学生宿舍|宿舍	🛏️	places	a place where students sleep;has several bunk beds and school bags	student-dormitory
+hotel room	酒店客房	🛎️	places	a place for travelling guests to sleep;has one large bed and a case for luggage	hotel-guest-room
+hospital ward	医院病房	🏥	places	a place for patients to stay;has medical beds under a medical cross	hospital-ward
+signpost	路标	🪧	items	a roadside direction marker;its rectangular arms point along different ways	road-signpost
+traffic signal	交通信号灯	🚦	items	a roadside control device;it uses three coloured lights stacked vertically	road-signal
+regulatory sign	禁令标志	⛔	items	a roadside rule marker;the white bar bans entry to that road	regulatory-sign
+alongside	在旁边|在……旁边|并排|与……并肩|在…旁边	↔️	action	a relative position between two movers;both figures are at the same front-to-back point, in separate lanes	side-by-side
+ahead of	在……前面|领先于	⏩	action	a relative position between people;the red figure is farther along the direction of travel	farther-forward
+behind	在……后面|落在后面	⏪	action	a position relative to another person;the red figure has covered less of the route	farther-back
+cooperation	合作|协作	🤝	action	two people working as a team;both people are carrying the same box at the same time	lift-together
+competition	竞争|比赛|竞赛	🏁	action	an event with opponents;each runner tries to reach the same finish line first	race-against
+solo work	独自工作	👤	action	one person doing a task;the person moves the box without anyone else	working-alone
+global	全球的|全世界的	🌐	places	an extent covering the world;the marked places lie across several continents	worldwide-extent
+regional	地区的|区域性的	🗺️	places	an extent covering one region;the outline covers part of only one continent	regional-extent
+local	当地的|本地的|地方性的	📍	places	an extent around one specific place;only one small point is marked at this scale	local-extent
+tornado	龙卷风|破坏力很强的龙卷风	🌪️	nature	a rotating column of air in a storm;the funnel joins the cloud to the ground	ground-reaching-funnel
+hurricane	飓风	🌀	nature	a large rotating storm;the curved cloud bands surround a broad central eye	cyclone-from-above
+generator	发电机	⚡	items	a machine that produces electricity;the portable unit has an engine housing and a power outlet	powered-generator
+solar panel	太阳能电池板|太阳能板	☀️	items	a device that makes electricity in sunlight;the blue grid of cells tilts toward the sun	photovoltaic-panel
+conference	会议|研讨会	👥	events	an organised meeting;several delegates are discussing papers around the same table	conference-roundtable
+appointment	预约|约会|约定	📅	events	an arrangement to meet at a certain time;the date is circled and linked to a particular time on a clock	scheduled-appointment
+component	组成部分|部件|零件	🧩	items	a single part of an electronic board;an arrow points from the separate part to its empty place	electronic-component
+electronics kit	电子元件套件	🧰	items	a group of parts sold together;the separate pieces are sorted in a container	electronics-kit
+assembled circuit	组装完成的电路	🔗	items	a completed electronic board;several blocks are connected by tracks	assembled-circuit
 
