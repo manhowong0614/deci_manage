@@ -2773,7 +2773,7 @@
     },
     "/check-in/claim": {
       "post": {
-        "summary": "按学习日领取经验，已领返回原回执",
+        "summary": "领取当日经验和金币，重试返回原始收据",
         "parameters": [
           {
             "in": "header",
@@ -4074,6 +4074,287 @@
           }
         }
       }
+    },
+    "/shop/goods": {
+      "get": {
+        "summary": "金币商城、库存和 PLUS 有效权益",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "price": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "quantity": {
+                            "type": "integer"
+                          },
+                          "permanent": {
+                            "type": "boolean"
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "plus_only": {
+                            "type": "boolean"
+                          },
+                          "usable": {
+                            "type": "boolean"
+                          },
+                          "equipped": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "balance": {
+                      "type": "integer"
+                    },
+                    "member_until": {
+                      "type": "integer"
+                    },
+                    "plus": {
+                      "type": "boolean"
+                    },
+                    "trial_used": {
+                      "type": "boolean"
+                    },
+                    "looks": {
+                      "type": "object",
+                      "properties": {
+                        "frame": {
+                          "type": "string"
+                        },
+                        "theme": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "toy_claimed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/goods/{id}/buy": {
+      "post": {
+        "summary": "按包兑换金币商品",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "permanent": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "plus_only": {
+                          "type": "boolean"
+                        },
+                        "usable": {
+                          "type": "boolean"
+                        },
+                        "equipped": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "debit": {
+                      "type": "integer"
+                    },
+                    "balance_after": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/goods/{id}/use": {
+      "post": {
+        "summary": "使用背包物品或换装",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "permanent": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer"
+                        },
+                        "plus_only": {
+                          "type": "boolean"
+                        },
+                        "usable": {
+                          "type": "boolean"
+                        },
+                        "equipped": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string"
+                        },
+                        "zh": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/plus/toy": {
+      "post": {
+        "summary": "领取 PLUS 当日伙伴玩具",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4987,6 +5268,10 @@
             "type": "integer",
             "minimum": 1,
             "description": "可领取的经验值"
+          },
+          "coin_reward": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -5022,6 +5307,10 @@
           },
           "entry_id": {
             "type": "string"
+          },
+          "coins_awarded": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -5492,6 +5781,14 @@
                 }
               }
             }
+          },
+          "base_coins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "plus_bonus": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },

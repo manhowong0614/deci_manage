@@ -50,7 +50,7 @@ def create_app(config=None):
     from deyan.vocabulary import init_vocabulary_training, vocabulary
     from deci import deci
     from deci.service import api
-    from deci import challenge, dictionary  # register textbook and dictionary routes
+    from deci import challenge, dictionary, shop_goods  # register textbook and dictionary routes
     from deci.challenge_release import form_availability, publish_unit
     app.cli.add_command(form_availability)
     app.cli.add_command(publish_unit)
