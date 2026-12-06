@@ -16,7 +16,7 @@ from .challenge_release import CATALOG, install_unit, selected_level_inventory
 from .challenge_textbooks import make_form
 from .h04_audio import key_for, read_json, write_json
 from .seven_games import (ASSETS, PUBLIC, anchor, assert_anchors, catalogue, distractors, editions_for,
-                          image_data, ready_art, recording, verified_concept, visual_vocab)
+                          image_data, ready_art, recording, storyboards, verified_concept, visual_vocab)
 from .training_levels import TRAINING_LEVELS
 
 VERSION = "textbook-visual-depth-1"
@@ -97,7 +97,7 @@ def truthful_neighbors(concept, concepts, level):
     if level == "low":
         return distractors(concept, concepts)
     if level == "high":
-        families = [family for family in VISUAL_FAMILIES if concept["head"] in family]
+        families = [family for family in (*VISUAL_FAMILIES, *storyboards()[1]) if concept["head"] in family]
     else:
         families = [tuple(head for head, c in concepts.items() if c["group"] == concept["group"])]
     for group in families:
@@ -132,8 +132,10 @@ def assets_for(word, concept, neighbors, game):
     return rotate(cards, [word["id"], game]), cards[0]["id"]
 
 
-def audio_text(word):
+def audio_text(word, concept=None):
     head = word["headword"]
+    if word["word_tier"] != "basic" and concept and concept.get("audio"):
+        return concept["audio"]
     return f"On this delivery, the label says {head}." if word["word_tier"] == "stretch" else head
 
 
@@ -147,7 +149,7 @@ def material_plan(rows, concepts):
         assets, _ = assets_for(w, c, ns, row["game"])
         art.update((card["id"], card) for card in assets)
         if row["game"] == "H02":
-            jobs.add(audio_text(w))
+            jobs.add(audio_text(w, c))
     return dict(format=VERSION, rows=rows, jobs=[dict(id=key_for(line), text=line) for line in sorted(jobs)],
                 art=list(art.values()))
 
@@ -188,7 +190,9 @@ def form_for(row, concepts, voice):
     if game == "H02":
         prompt = ("听完整句，分辨最后的包裹标签，从相似图片中选一张。" if level == "high"
                   else "先听口令，从图片里选出对应的教材词义。")
-        face = dict(prompt=prompt, choices=choices, media={"prompt": voice(audio_text(word))})
+        if concept.get("audio") and level != "low":
+            prompt = "听完整的描述，选出最能表现这个词义的情景图。"
+        face = dict(prompt=prompt, choices=choices, media={"prompt": voice(audio_text(word, concept))})
         correct = next(choice["id"] for card, choice in zip(cards, choices) if card["id"] == selected)
         answer, feedback = dict(choices=[correct]), f"本题包裹标签是「{head}」，对应「{meaning}」。"
     elif game == "S02":

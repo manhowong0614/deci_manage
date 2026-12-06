@@ -1,0 +1,1480 @@
+[
+  {
+    "family": "reaction",
+    "head": "disappointed",
+    "scene": "story-disappointed",
+    "senses": [
+      "失望的",
+      "感到失望的"
+    ],
+    "kind": "a reaction when a hope is not met",
+    "trait": "a person wanted a trophy but the result is negative",
+    "frames": [
+      "ask 🙂 🏆",
+      "cross 😞 🏆"
+    ],
+    "audio": "She was disappointed when she did not win the trophy."
+  },
+  {
+    "family": "reaction",
+    "head": "delighted",
+    "scene": "story-delighted",
+    "senses": [
+      "高兴的",
+      "欣喜的",
+      "非常高兴的"
+    ],
+    "kind": "a happy reaction to a good result",
+    "trait": "a person hoped for the trophy and celebrates getting it",
+    "frames": [
+      "ask 🙂 🏆",
+      "check 😄 🏆"
+    ],
+    "audio": "She was delighted to win the trophy."
+  },
+  {
+    "family": "reaction",
+    "head": "relieved",
+    "scene": "story-relieved",
+    "senses": [
+      "宽慰的",
+      "如释重负的"
+    ],
+    "kind": "a response when a worry passes",
+    "trait": "a person worries about an injury and then sees that help arrived",
+    "frames": [
+      "ask 😟 🏥",
+      "check 😌 🩹"
+    ],
+    "audio": "He was relieved once he knew that help had arrived."
+  },
+  {
+    "family": "ownership",
+    "head": "belong to",
+    "scene": "story-belong-to",
+    "senses": [
+      "属于"
+    ],
+    "kind": "the relationship of ownership",
+    "trait": "the name badges connect the bag to the same person in both panels",
+    "frames": [
+      "lock 👧 🎒",
+      "lock 👧 🎒"
+    ],
+    "audio": "The bag continues to belong to the same girl."
+  },
+  {
+    "family": "ownership",
+    "head": "borrow",
+    "scene": "story-borrow",
+    "senses": [
+      "借入",
+      "借来"
+    ],
+    "kind": "a temporary receipt of another person's object",
+    "trait": "the second person has the bag for a limited time",
+    "frames": [
+      "- 👧 🎒",
+      "turn 👦 🎒"
+    ],
+    "audio": "The boy can borrow the girl's bag and must give it back."
+  },
+  {
+    "family": "ownership",
+    "head": "give away",
+    "scene": "story-give-away",
+    "senses": [
+      "赠送",
+      "送掉"
+    ],
+    "kind": "a transfer of ownership as a gift",
+    "trait": "the second person now keeps a wrapped gift",
+    "frames": [
+      "- 👧 🎁",
+      "check 👦 🎁"
+    ],
+    "audio": "The girl will give away the gift so another person can keep it."
+  },
+  {
+    "family": "agreement",
+    "head": "commitment",
+    "scene": "story-commitment",
+    "senses": [
+      "承诺",
+      "保证",
+      "投入"
+    ],
+    "kind": "a promise to follow through",
+    "trait": "the two people agree and the calendar entry stays confirmed",
+    "frames": [
+      "- 🤝 📅",
+      "check 🤝 📅"
+    ],
+    "audio": "They made a commitment to meet on the agreed day."
+  },
+  {
+    "family": "agreement",
+    "head": "cancellation",
+    "scene": "story-cancellation",
+    "senses": [
+      "取消",
+      "撤销"
+    ],
+    "kind": "the removal of a planned event",
+    "trait": "the same entry is crossed out and will not take place",
+    "frames": [
+      "- 🤝 📅",
+      "cross 📅 🚫"
+    ],
+    "audio": "The cancellation means that the meeting will not take place."
+  },
+  {
+    "family": "agreement",
+    "head": "postponement",
+    "scene": "story-postponement",
+    "senses": [
+      "推迟",
+      "延期"
+    ],
+    "kind": "a change to a later time",
+    "trait": "the event stays planned but moves to a different date",
+    "frames": [
+      "- 🤝 📅",
+      "turn 📅 ⏰"
+    ],
+    "audio": "The postponement moves the meeting to a later day."
+  },
+  {
+    "family": "focus",
+    "head": "concentrate",
+    "scene": "story-concentrate",
+    "senses": [
+      "专注",
+      "集中注意力",
+      "集中思想"
+    ],
+    "kind": "to give one task your attention",
+    "trait": "the learner keeps working on one book even when the phone rings",
+    "frames": [
+      "- 👧 📖",
+      "check 👧 📖 📱"
+    ],
+    "audio": "She can concentrate on reading even when the phone rings."
+  },
+  {
+    "family": "focus",
+    "head": "distract",
+    "scene": "story-distract",
+    "senses": [
+      "分散注意力",
+      "使分心",
+      "分散（注意力）"
+    ],
+    "kind": "to pull attention away from a task",
+    "trait": "a phone interrupts and the learner turns away from the book",
+    "frames": [
+      "- 👧 📖",
+      "bang 👧 📱 📕"
+    ],
+    "audio": "The ringing phone can distract her from the book."
+  },
+  {
+    "family": "focus",
+    "head": "multitask",
+    "scene": "story-multitask",
+    "senses": [
+      "同时处理多项任务"
+    ],
+    "kind": "to work on several tasks at once",
+    "trait": "the learner switches between the book and the phone",
+    "frames": [
+      "- 👧 📖",
+      "turn 👧 📖 📱"
+    ],
+    "audio": "She tries to multitask by reading and checking messages."
+  },
+  {
+    "family": "team",
+    "head": "independent",
+    "scene": "story-independent",
+    "senses": [
+      "独立的",
+      "自主的"
+    ],
+    "kind": "working without another person's help",
+    "trait": "one person solves the puzzle with no partner",
+    "frames": [
+      "- 👧 🧩",
+      "check 👧 ✅"
+    ],
+    "audio": "She works on her own and remains independent."
+  },
+  {
+    "family": "team",
+    "head": "dependent",
+    "scene": "story-dependent",
+    "senses": [
+      "依赖的",
+      "依靠的"
+    ],
+    "kind": "relying on help from someone else",
+    "trait": "the task is blocked until a second person brings the piece",
+    "frames": [
+      "ask 👧 🧩",
+      "check 👦 🧩 👧"
+    ],
+    "audio": "The girl is dependent on the boy bringing the piece she needs."
+  },
+  {
+    "family": "team",
+    "head": "collaborate",
+    "scene": "story-collaborate",
+    "senses": [
+      "合作",
+      "协作"
+    ],
+    "kind": "to work together on the same task",
+    "trait": "two people contribute pieces to one completed puzzle",
+    "frames": [
+      "- 👧 🧩 👦",
+      "check 👧 ✅ 👦"
+    ],
+    "audio": "The two classmates collaborate to finish one puzzle."
+  },
+  {
+    "family": "effort",
+    "head": "motivate",
+    "scene": "story-motivate",
+    "senses": [
+      "激励",
+      "激发",
+      "鼓励"
+    ],
+    "kind": "to make someone want to act",
+    "trait": "a supporter cheers and the other person starts to run",
+    "frames": [
+      "- 🙋 🗣️",
+      "check 🏃 👏"
+    ],
+    "audio": "The support can motivate the runner to start."
+  },
+  {
+    "family": "effort",
+    "head": "discourage",
+    "scene": "story-discourage",
+    "senses": [
+      "使灰心",
+      "使泄气",
+      "使气馁"
+    ],
+    "kind": "to reduce someone's willingness to try",
+    "trait": "a person signals disapproval and the runner stops",
+    "frames": [
+      "cross 🙋 🗣️",
+      "drop 🏃 🛑"
+    ],
+    "audio": "The negative reaction can discourage the runner from trying."
+  },
+  {
+    "family": "effort",
+    "head": "instruct",
+    "scene": "story-instruct",
+    "senses": [
+      "指导",
+      "指示",
+      "教授"
+    ],
+    "kind": "to tell someone how to do an action",
+    "trait": "the teacher gives directions and the runner follows the marked route",
+    "frames": [
+      "- 🙋 🗺️",
+      "check 🏃 🚩"
+    ],
+    "audio": "The coach will instruct the runners on which route to take."
+  },
+  {
+    "family": "planning",
+    "head": "alternative",
+    "scene": "story-alternative",
+    "senses": [
+      "可供选择的事物",
+      "替代方案",
+      "可供选择的",
+      "替代的"
+    ],
+    "kind": "another possible way to reach the same goal",
+    "trait": "two routes go to the same place when one route is blocked",
+    "frames": [
+      "cross 🚌 🏫",
+      "check 🚲 🏫"
+    ],
+    "audio": "The bicycle is an alternative when the bus is not available."
+  },
+  {
+    "family": "planning",
+    "head": "preference",
+    "scene": "story-preference",
+    "senses": [
+      "偏好",
+      "喜爱",
+      "偏爱"
+    ],
+    "kind": "a personal liking for one option",
+    "trait": "one of two possible ways is marked with a heart",
+    "frames": [
+      "- 🚌 🚲",
+      "check 🚲 ❤️"
+    ],
+    "audio": "Her preference is to go by bicycle rather than by bus."
+  },
+  {
+    "family": "planning",
+    "head": "dilemma",
+    "scene": "story-dilemma",
+    "senses": [
+      "困境",
+      "两难境地",
+      "两难局面"
+    ],
+    "kind": "a difficult choice between two options",
+    "trait": "neither route offers a clearly satisfactory choice",
+    "frames": [
+      "- 🚌 🚲",
+      "ask ⛈️ 🚧"
+    ],
+    "audio": "She faces a dilemma because neither route seems safe."
+  },
+  {
+    "family": "reaction-social",
+    "head": "appreciate",
+    "scene": "story-appreciate",
+    "senses": [
+      "欣赏",
+      "赏识",
+      "感激"
+    ],
+    "kind": "to recognise the value of another person's work",
+    "trait": "the viewer responds positively to a finished picture",
+    "frames": [
+      "- 🧑 🎨",
+      "check 🙂 🖼️ ❤️"
+    ],
+    "audio": "They appreciate the picture painted by their classmate."
+  },
+  {
+    "family": "reaction-social",
+    "head": "criticize",
+    "scene": "story-criticize",
+    "senses": [
+      "批评",
+      "批判"
+    ],
+    "kind": "to point out faults in someone's work",
+    "trait": "the viewer marks a fault on the picture",
+    "frames": [
+      "- 🧑 🎨",
+      "cross 🧐 🖼️ 🔴"
+    ],
+    "audio": "They criticize the painting and show which part did not work."
+  },
+  {
+    "family": "reaction-social",
+    "head": "ignore",
+    "scene": "story-ignore",
+    "senses": [
+      "忽视",
+      "不理会",
+      "不顾"
+    ],
+    "kind": "to give no attention to something",
+    "trait": "the viewer turns to a phone rather than looking at the picture",
+    "frames": [
+      "- 🧑 🎨",
+      "- 🙈 📱 🖼️"
+    ],
+    "audio": "They ignore the painting and keep looking at the phone."
+  },
+  {
+    "family": "examples",
+    "head": "demonstrate",
+    "scene": "story-demonstrate",
+    "senses": [
+      "示范",
+      "演示",
+      "展示"
+    ],
+    "kind": "to show how to do something",
+    "trait": "the teacher visibly carries out a practical activity before the class",
+    "frames": [
+      "- 👩‍🏫 🧪",
+      "check 👩‍🏫 🥽 🧪 👥"
+    ],
+    "audio": "The teacher will demonstrate the experiment in front of the class."
+  },
+  {
+    "family": "examples",
+    "head": "describe",
+    "scene": "story-describe",
+    "senses": [
+      "描述",
+      "描写",
+      "形容"
+    ],
+    "kind": "to say what something is like",
+    "trait": "the speaker points to a speech bubble about the object instead of using it",
+    "frames": [
+      "- 👩‍🏫 🧪",
+      "- 👩‍🏫 💬 🧪"
+    ],
+    "audio": "The teacher will describe the equipment without yet using it."
+  },
+  {
+    "family": "examples",
+    "head": "imitate",
+    "scene": "story-imitate",
+    "senses": [
+      "模仿",
+      "仿效"
+    ],
+    "kind": "to copy another person's actions",
+    "trait": "the student repeats what the teacher did with the same objects",
+    "frames": [
+      "- 👩‍🏫 🧪",
+      "turn 🧑‍🎓 🧪"
+    ],
+    "audio": "The student will imitate the teacher and repeat the action."
+  },
+  {
+    "family": "resource",
+    "head": "consumption",
+    "scene": "story-consumption",
+    "senses": [
+      "消耗",
+      "消费",
+      "耗用"
+    ],
+    "kind": "the using up of a resource",
+    "trait": "the battery starts full and later shows little remaining power",
+    "frames": [
+      "- 🔋 💡",
+      "drop 🪫 💡"
+    ],
+    "audio": "Power consumption leaves the battery nearly empty."
+  },
+  {
+    "family": "resource",
+    "head": "conservation",
+    "scene": "story-conservation",
+    "senses": [
+      "节约",
+      "保护",
+      "保存"
+    ],
+    "kind": "the careful use of a resource",
+    "trait": "the light is switched off and the battery remains full",
+    "frames": [
+      "- 🔋 💡",
+      "check 🔋 🌙"
+    ],
+    "audio": "Energy conservation means switching off a light that is not needed."
+  },
+  {
+    "family": "resource",
+    "head": "production",
+    "scene": "story-production",
+    "senses": [
+      "生产",
+      "产量"
+    ],
+    "kind": "the making of a supply",
+    "trait": "the equipment starts with raw inputs and yields new batteries",
+    "frames": [
+      "- 🏭 🧰",
+      "rise 🔋 🔋"
+    ],
+    "audio": "Battery production increases the number of new batteries."
+  },
+  {
+    "family": "provenance",
+    "head": "original",
+    "scene": "story-original",
+    "senses": [
+      "原件",
+      "原创的",
+      "原作"
+    ],
+    "kind": "the first version of a work",
+    "trait": "the artist is creating and signing the first version of the painting",
+    "frames": [
+      "- 🎨 🖌️",
+      "check 🖼️ ✍️"
+    ],
+    "audio": "The artist signed the original painting after completing it."
+  },
+  {
+    "family": "provenance",
+    "head": "copy",
+    "scene": "story-copy",
+    "senses": [
+      "复制品",
+      "副本"
+    ],
+    "kind": "a reproduction of an existing work",
+    "trait": "one prepared painting is reproduced as two identical images",
+    "frames": [
+      "- 🖼️ 🖨️",
+      "turn 🖼️ 🖼️"
+    ],
+    "audio": "The shop made a copy of the picture with a scanner and printer."
+  },
+  {
+    "family": "provenance",
+    "head": "counterfeit",
+    "scene": "story-counterfeit",
+    "senses": [
+      "伪造品",
+      "仿冒品"
+    ],
+    "kind": "an imitation presented as genuine",
+    "trait": "an imitation picture receives a false signature and fails a check",
+    "frames": [
+      "- 🖼️ ✍️",
+      "cross 🖼️ 🔍"
+    ],
+    "audio": "The counterfeit has a false signature and is not the genuine work."
+  },
+  {
+    "family": "event",
+    "head": "sequence",
+    "scene": "story-sequence",
+    "senses": [
+      "顺序",
+      "序列",
+      "一连串"
+    ],
+    "kind": "objects or steps in order",
+    "trait": "the picture shows seed, shoot and a mature plant from left to right",
+    "frames": [
+      "- 🌰 🌱",
+      "- 🌿 🌻"
+    ],
+    "audio": "The pictures show the sequence of a plant growing from a seed."
+  },
+  {
+    "family": "event",
+    "head": "consequence",
+    "scene": "story-consequence",
+    "senses": [
+      "结果",
+      "后果"
+    ],
+    "kind": "the result caused by an action",
+    "trait": "a glass at the edge of a table falls and the final panel shows broken glass",
+    "frames": [
+      "- 🥛 🫳",
+      "drop 💥 🥛"
+    ],
+    "audio": "The broken glass was the consequence of pushing the glass off the table."
+  },
+  {
+    "family": "event",
+    "head": "circumstance",
+    "scene": "story-circumstance",
+    "senses": [
+      "情况",
+      "情形",
+      "环境",
+      "条件"
+    ],
+    "kind": "a condition affecting what happens",
+    "trait": "one person waits near the bus while there is heavy rain",
+    "frames": [
+      "- 🧍 🚌",
+      "- 🌧️ 🧍 🚌"
+    ],
+    "audio": "An important circumstance was the heavy rain while the person was waiting for the bus."
+  },
+  {
+    "family": "partner",
+    "head": "partner",
+    "scene": "story-partner",
+    "senses": [
+      "伙伴",
+      "搭档",
+      "同伴"
+    ],
+    "kind": "someone working alongside another person",
+    "trait": "the two people climb together and hold the same rope",
+    "frames": [
+      "- 🧗 🧗",
+      "check 🪢 🤝"
+    ],
+    "audio": "The climber checked the rope together with her partner."
+  },
+  {
+    "family": "partner",
+    "head": "competitor",
+    "scene": "story-competitor",
+    "senses": [
+      "竞争者",
+      "对手",
+      "参赛者"
+    ],
+    "kind": "someone trying to win against another person",
+    "trait": "the two people race separately to reach the flag first",
+    "frames": [
+      "- 🏃 🏃",
+      "bang 🏁 🏃"
+    ],
+    "audio": "The runner tried to get to the finish ahead of his competitor."
+  },
+  {
+    "family": "partner",
+    "head": "coach",
+    "scene": "story-coach",
+    "senses": [
+      "教练"
+    ],
+    "kind": "someone who trains participants",
+    "trait": "one person times the athlete and is not racing",
+    "frames": [
+      "- 🧍 ⏱️",
+      "- 🏃 🏁"
+    ],
+    "audio": "The coach times the runner and gives advice instead of racing."
+  },
+  {
+    "family": "opening",
+    "head": "release",
+    "scene": "story-release",
+    "senses": [
+      "释放",
+      "放走",
+      "放开"
+    ],
+    "kind": "to let a confined creature go free",
+    "trait": "the cage opens and the bird moves outside the bars",
+    "frames": [
+      "- 🐦 🪟",
+      "check 🐦 🌳"
+    ],
+    "audio": "The keeper opens the cage to release the bird."
+  },
+  {
+    "family": "opening",
+    "head": "capture",
+    "scene": "story-capture",
+    "senses": [
+      "捕获",
+      "捕捉"
+    ],
+    "kind": "to take hold of a free creature",
+    "trait": "the bird moves from outside into a closed cage",
+    "frames": [
+      "- 🐦 🌳",
+      "lock 🐦 🪟"
+    ],
+    "audio": "They capture the bird and hold it in a closed cage."
+  },
+  {
+    "family": "opening",
+    "head": "guard",
+    "scene": "story-guard",
+    "senses": [
+      "守卫",
+      "看守"
+    ],
+    "kind": "to keep watch over a place or creature",
+    "trait": "a keeper remains beside the closed cage",
+    "frames": [
+      "- 🐦 🪟",
+      "lock 🧍 🐦 🪟"
+    ],
+    "audio": "The keeper will guard the closed enclosure."
+  },
+  {
+    "family": "travel-service",
+    "head": "accommodation",
+    "scene": "story-accommodation",
+    "senses": [
+      "住宿",
+      "住处",
+      "膳宿"
+    ],
+    "kind": "a place to sleep when travelling",
+    "trait": "the traveller takes a case to a room with a bed",
+    "frames": [
+      "- 🧳 🧍",
+      "check 🛏️ 🧳"
+    ],
+    "audio": "The travellers booked accommodation so they had a bed for the night."
+  },
+  {
+    "family": "travel-service",
+    "head": "transport",
+    "scene": "story-transport",
+    "senses": [
+      "交通工具",
+      "运输",
+      "交通"
+    ],
+    "kind": "a way of moving between places",
+    "trait": "the traveller carries a case onto a bus",
+    "frames": [
+      "- 🧳 🧍",
+      "check 🚌 🧳"
+    ],
+    "audio": "The people need transport to get to the next town."
+  },
+  {
+    "family": "travel-service",
+    "head": "dining",
+    "scene": "story-dining",
+    "senses": [
+      "就餐",
+      "用餐"
+    ],
+    "kind": "the activity of having a meal",
+    "trait": "the traveller stops at a table to eat food",
+    "frames": [
+      "- 🧳 🧍",
+      "check 🍽️ 🥗"
+    ],
+    "audio": "The hotel has a separate room for dining."
+  },
+  {
+    "family": "books",
+    "head": "literature",
+    "scene": "story-literature",
+    "senses": [
+      "文学",
+      "文学作品"
+    ],
+    "kind": "written works such as poems and stories",
+    "trait": "an open book shows a drama and creative writing",
+    "frames": [
+      "- 📚 ✍️",
+      "check 📖 🎭"
+    ],
+    "audio": "The class is studying literature by reading poems and a play."
+  },
+  {
+    "family": "books",
+    "head": "reference book",
+    "scene": "story-reference-book",
+    "senses": [
+      "参考书",
+      "工具书"
+    ],
+    "kind": "a book consulted to find facts",
+    "trait": "a reader uses a magnifier to look up an item from a list",
+    "frames": [
+      "- 📚 🔍",
+      "- 📑 🔠"
+    ],
+    "audio": "She opened a reference book to look up a fact."
+  },
+  {
+    "family": "books",
+    "head": "news report",
+    "scene": "story-news-report",
+    "senses": [
+      "新闻报道"
+    ],
+    "kind": "a written account of a recent public event",
+    "trait": "the front page is related to current news",
+    "frames": [
+      "- 📰 📷",
+      "- 🗞️ 🎙️"
+    ],
+    "audio": "A news report describes a recent event for readers."
+  },
+  {
+    "family": "test",
+    "head": "evidence",
+    "scene": "story-evidence",
+    "senses": [
+      "证据",
+      "根据",
+      "依据"
+    ],
+    "kind": "an observable clue used to support a claim",
+    "trait": "a detective finds a footprint and inspects it with a magnifier",
+    "frames": [
+      "- 🕵️ 👣",
+      "check 🔍 👣"
+    ],
+    "audio": "A footprint at the scene was evidence of who had walked there."
+  },
+  {
+    "family": "test",
+    "head": "guess",
+    "scene": "story-guess",
+    "senses": [
+      "猜测",
+      "推测"
+    ],
+    "kind": "an answer made without enough information",
+    "trait": "one person chooses a direction while no clue is visible",
+    "frames": [
+      "- 🕵️ ❓",
+      "ask 🧭 🤷"
+    ],
+    "audio": "Without a visible clue the person can only guess which way to go."
+  },
+  {
+    "family": "test",
+    "head": "conclusion",
+    "scene": "story-conclusion",
+    "senses": [
+      "结论"
+    ],
+    "kind": "a judgement drawn after checking information",
+    "trait": "after being given several clues the investigator marks a final answer",
+    "frames": [
+      "- 🔍 👣 📸",
+      "check 🕵️ 📝"
+    ],
+    "audio": "The investigator drew a conclusion after checking several clues."
+  },
+  {
+    "family": "notice",
+    "head": "recognition",
+    "scene": "story-recognition",
+    "senses": [
+      "认出",
+      "辨认"
+    ],
+    "kind": "the act of identifying someone previously seen",
+    "trait": "the same face is recognised in a photograph",
+    "frames": [
+      "- 🧑 📷",
+      "check 🧑 🖼️"
+    ],
+    "audio": "Recognition was possible because the photo showed the same person."
+  },
+  {
+    "family": "notice",
+    "head": "misidentification",
+    "scene": "story-misidentification",
+    "senses": [
+      "错误辨认",
+      "误认"
+    ],
+    "kind": "identifying someone incorrectly",
+    "trait": "a different figure is mistaken for someone in a photograph",
+    "frames": [
+      "- 👩 📷",
+      "cross 👨 🖼️"
+    ],
+    "audio": "The witness's misidentification became clear when the two photos were compared."
+  },
+  {
+    "family": "notice",
+    "head": "unknown person",
+    "scene": "story-unknown-person",
+    "senses": [
+      "不认识的人",
+      "陌生人"
+    ],
+    "kind": "a person whose identity is not known",
+    "trait": "the viewer has not seen the person before and cannot identify them",
+    "frames": [
+      "- 🧑 📷",
+      "ask 🤷 🖼️"
+    ],
+    "audio": "The photograph showed an unknown person who no one could identify."
+  },
+  {
+    "family": "stage",
+    "head": "performance",
+    "scene": "story-performance",
+    "senses": [
+      "表演",
+      "演出"
+    ],
+    "kind": "an act presented to an audience",
+    "trait": "the performer stands under stage lights while an audience watches",
+    "frames": [
+      "- 🎭 🎻",
+      "check 🎻 👏 🧑‍🤝‍🧑"
+    ],
+    "audio": "The performance was presented on stage in front of an audience."
+  },
+  {
+    "family": "stage",
+    "head": "rehearsal",
+    "scene": "story-rehearsal",
+    "senses": [
+      "排练",
+      "彩排"
+    ],
+    "kind": "practice before a show",
+    "trait": "the same musician runs through music in an empty space",
+    "frames": [
+      "- 🎭 🎻",
+      "turn 🎻 📝 🪑"
+    ],
+    "audio": "The rehearsal gave the musician time to practise before the show."
+  },
+  {
+    "family": "stage",
+    "head": "audition",
+    "scene": "story-audition",
+    "senses": [
+      "试演",
+      "试唱"
+    ],
+    "kind": "a short tryout for being chosen",
+    "trait": "one player performs a short extract while a judge evaluates it",
+    "frames": [
+      "- 🎭 🎻",
+      "ask 🎻 ✍️ 🧑‍⚖️"
+    ],
+    "audio": "The musician played a short piece in an audition for a role."
+  },
+  {
+    "family": "building",
+    "head": "foundation",
+    "scene": "story-foundation",
+    "senses": [
+      "地基",
+      "基础"
+    ],
+    "kind": "a supporting base under a building",
+    "trait": "the bare supporting slab is laid before any walls are built",
+    "frames": [
+      "- 🚜 🧱",
+      "check 🧱 📏"
+    ],
+    "audio": "The workers put down the foundation before building the walls."
+  },
+  {
+    "family": "building",
+    "head": "wall",
+    "scene": "story-wall",
+    "senses": [
+      "墙壁",
+      "墙"
+    ],
+    "kind": "a vertical part forming sides of a building",
+    "trait": "bricks are stacked above the base without the upper cover",
+    "frames": [
+      "- 🚜 🧱",
+      "check 🧱 🧱 🧱"
+    ],
+    "audio": "The builders put up a wall of carefully laid bricks."
+  },
+  {
+    "family": "building",
+    "head": "roof",
+    "scene": "story-roof",
+    "senses": [
+      "屋顶",
+      "房顶"
+    ],
+    "kind": "the top cover of a building",
+    "trait": "a sloping cover is fitted above the walls to keep rain out",
+    "frames": [
+      "- 🚜 🧱",
+      "check 🏠 🌧️"
+    ],
+    "audio": "The roof keeps the rain out of the finished house."
+  },
+  {
+    "family": "ability",
+    "head": "strength",
+    "scene": "story-strength",
+    "senses": [
+      "力量",
+      "力气",
+      "强度",
+      "体力"
+    ],
+    "kind": "the ability to exert force",
+    "trait": "a person lifts weights rather than showing range or duration",
+    "frames": [
+      "- 🧍 🏋️",
+      "check 🏋️ 💪"
+    ],
+    "audio": "The worker used her strength to lift a heavy weight."
+  },
+  {
+    "family": "ability",
+    "head": "endurance",
+    "scene": "story-endurance",
+    "senses": [
+      "耐力",
+      "忍耐力"
+    ],
+    "kind": "the ability to continue for a long time",
+    "trait": "a runner keeps moving over an extended period",
+    "frames": [
+      "- 🧍 🏃",
+      "check 🏃 ⏱️"
+    ],
+    "audio": "The runner needs endurance to keep going for a long time."
+  },
+  {
+    "family": "ability",
+    "head": "flexibility",
+    "scene": "story-flexibility",
+    "senses": [
+      "灵活性",
+      "柔韧性"
+    ],
+    "kind": "the ability to bend or stretch easily",
+    "trait": "a person performs a deep stretch rather than lifting a weight",
+    "frames": [
+      "- 🧍 🧘",
+      "check 🤸 🧘"
+    ],
+    "audio": "The gymnast showed flexibility by bending and stretching."
+  },
+  {
+    "family": "routes",
+    "head": "straightforward",
+    "scene": "story-straightforward",
+    "senses": [
+      "简单的",
+      "直接的",
+      "容易理解的",
+      "简单明了的"
+    ],
+    "kind": "easy to understand or carry out",
+    "trait": "a single direct route completes the same goal with no extra turns",
+    "frames": [
+      "- 🗺️ 🏁",
+      "check ➡️ 🏁"
+    ],
+    "audio": "The procedure is straightforward because it uses one direct step."
+  },
+  {
+    "family": "routes",
+    "head": "complicated",
+    "scene": "story-complicated",
+    "senses": [
+      "复杂的",
+      "繁琐的"
+    ],
+    "kind": "having many parts or steps",
+    "trait": "reaching the goal requires detours and several turns",
+    "frames": [
+      "- 🗺️ 🏁",
+      "turn ↪️ ⤴️ ↩️"
+    ],
+    "audio": "The procedure is complicated and requires several changes of direction."
+  },
+  {
+    "family": "routes",
+    "head": "ambiguous",
+    "scene": "story-ambiguous",
+    "senses": [
+      "有歧义的",
+      "模棱两可的"
+    ],
+    "kind": "not having one clear interpretation",
+    "trait": "the route instructions give two conflicting arrows",
+    "frames": [
+      "- 🗺️ 🏁",
+      "ask ⬅️ ➡️"
+    ],
+    "audio": "The directions are ambiguous because two interpretations are possible."
+  },
+  {
+    "family": "idea",
+    "head": "practical",
+    "scene": "story-practical",
+    "senses": [
+      "实际的",
+      "实用的",
+      "有实效的"
+    ],
+    "kind": "useful in a real task",
+    "trait": "fruit is actually cut with the tool",
+    "frames": [
+      "- 🍎 🔪",
+      "check 🔪 🍎"
+    ],
+    "audio": "The design is practical because it can be used to cut food."
+  },
+  {
+    "family": "idea",
+    "head": "theoretical",
+    "scene": "story-theoretical",
+    "senses": [
+      "理论上的",
+      "理论的"
+    ],
+    "kind": "planned in theory rather than tried",
+    "trait": "the tool only appears in drawings and calculations",
+    "frames": [
+      "- 🍎 🔪",
+      "- 📐 📝"
+    ],
+    "audio": "The design is still theoretical and has not been put into use."
+  },
+  {
+    "family": "idea",
+    "head": "unworkable",
+    "scene": "story-unworkable",
+    "senses": [
+      "不可行的",
+      "行不通的"
+    ],
+    "kind": "not able to succeed in practice",
+    "trait": "the tool breaks and cannot complete the task",
+    "frames": [
+      "- 🍎 🔪",
+      "cross 🔪 💥"
+    ],
+    "audio": "The design proved unworkable when the tool broke during the test."
+  },
+  {
+    "family": "sink-systems",
+    "head": "collapse",
+    "scene": "story-collapse",
+    "senses": [
+      "倒塌",
+      "坍塌",
+      "崩溃"
+    ],
+    "kind": "a structure falling down",
+    "trait": "the raised pile gives way and ends as debris",
+    "frames": [
+      "- 🏗️ 🧱",
+      "drop 🧱 💥"
+    ],
+    "audio": "The wall began to collapse when its support was removed."
+  },
+  {
+    "family": "sink-systems",
+    "head": "restore",
+    "scene": "story-restore",
+    "senses": [
+      "修复",
+      "恢复"
+    ],
+    "kind": "to put a damaged item back in good condition",
+    "trait": "damage is followed by a repaired structure",
+    "frames": [
+      "- 🧱 💥",
+      "check 🛠️ 🏠"
+    ],
+    "audio": "They used new materials to restore the damaged part of the house."
+  },
+  {
+    "family": "sink-systems",
+    "head": "extend",
+    "scene": "story-extend",
+    "senses": [
+      "延伸",
+      "延长",
+      "扩展"
+    ],
+    "kind": "to make something longer or larger",
+    "trait": "the building gains extra space rather than being rebuilt from damage",
+    "frames": [
+      "- 🏠 📏",
+      "rise 🏠 ➕ 🏠"
+    ],
+    "audio": "They plan to extend the building by adding another room."
+  },
+  {
+    "family": "choices",
+    "head": "make up one's mind",
+    "scene": "story-make-up-ones-mind",
+    "senses": [
+      "下定决心",
+      "做出决定",
+      "拿定主意"
+    ],
+    "kind": "to reach a definite decision",
+    "trait": "two alternatives are considered and one is chosen",
+    "frames": [
+      "ask 🚌 🚲",
+      "check 🚲 ✅"
+    ],
+    "audio": "She will make up her mind and choose the bicycle."
+  },
+  {
+    "family": "choices",
+    "head": "hesitate",
+    "scene": "story-hesitate",
+    "senses": [
+      "犹豫",
+      "迟疑"
+    ],
+    "kind": "to pause before deciding",
+    "trait": "no route is confirmed after both are considered",
+    "frames": [
+      "ask 🚌 🚲",
+      "ask ⏳ 🤔"
+    ],
+    "audio": "He will hesitate because he has not decided which way to go."
+  },
+  {
+    "family": "choices",
+    "head": "reconsider",
+    "scene": "story-reconsider",
+    "senses": [
+      "重新考虑",
+      "再次考虑"
+    ],
+    "kind": "to look at a choice again after choosing",
+    "trait": "the chosen route is opened again as a question",
+    "frames": [
+      "check 🚌 ✅",
+      "turn 🚌 🚲"
+    ],
+    "audio": "She may reconsider the choice when the other route opens."
+  },
+  {
+    "family": "mind",
+    "head": "keep in mind",
+    "scene": "story-keep-in-mind",
+    "senses": [
+      "记住",
+      "把……记在心上",
+      "牢记"
+    ],
+    "kind": "to remember something as you act",
+    "trait": "the plan is held in memory and later followed",
+    "frames": [
+      "- 🧠 📋",
+      "check 🧭 📋"
+    ],
+    "audio": "Keep in mind the instructions while you follow the route."
+  },
+  {
+    "family": "mind",
+    "head": "forget",
+    "scene": "story-forget",
+    "senses": [
+      "忘记",
+      "遗忘"
+    ],
+    "kind": "to fail to remember a planned instruction",
+    "trait": "the instruction is missing when the learner sets out",
+    "frames": [
+      "- 🧠 📋",
+      "cross 🧭 ❓"
+    ],
+    "audio": "Do not forget the instructions when you leave."
+  },
+  {
+    "family": "mind",
+    "head": "misremember",
+    "scene": "story-misremember",
+    "senses": [
+      "记错",
+      "错误地记忆"
+    ],
+    "kind": "to remember the wrong instruction",
+    "trait": "the learner starts with the written route and later recalls a different one",
+    "frames": [
+      "- 🧠 ➡️",
+      "cross 🧭 ⬅️"
+    ],
+    "audio": "It is easy to misremember an arrow after looking away."
+  },
+  {
+    "family": "progress",
+    "head": "opportunity",
+    "scene": "story-opportunity",
+    "senses": [
+      "机会",
+      "时机"
+    ],
+    "kind": "a chance to do something",
+    "trait": "a previous barrier moves aside so there is a way forward so the applicant can move towards a goal",
+    "frames": [
+      "- 🚪 🧍",
+      "check 🚪 🏆"
+    ],
+    "audio": "The open place in the competition created an opportunity to take part."
+  },
+  {
+    "family": "progress",
+    "head": "obstacle",
+    "scene": "story-obstacle",
+    "senses": [
+      "障碍",
+      "阻碍"
+    ],
+    "kind": "something that blocks a person's way",
+    "trait": "the way stays blocked by a barrier in front of the goal",
+    "frames": [
+      "- 🚪 🧍",
+      "cross 🚧 🏆"
+    ],
+    "audio": "The closed barrier was an obstacle between the runner and the finish."
+  },
+  {
+    "family": "progress",
+    "head": "routine",
+    "scene": "story-routine",
+    "senses": [
+      "常规",
+      "惯例",
+      "例行程序"
+    ],
+    "kind": "a pattern that is repeated",
+    "trait": "the same activity happens again at the same time of day",
+    "frames": [
+      "- 🕘 🚪",
+      "turn 🕘 🚪"
+    ],
+    "audio": "Opening the door at nine is part of the daily routine."
+  },
+  {
+    "family": "responsibility",
+    "head": "responsibility",
+    "scene": "story-responsibility",
+    "senses": [
+      "责任",
+      "职责",
+      "义务"
+    ],
+    "kind": "a duty someone has to carry out",
+    "trait": "one person receives the job and then checks that it is done",
+    "frames": [
+      "- 👩 📋",
+      "check 👩 ✅"
+    ],
+    "audio": "The teacher gave one pupil responsibility for checking the supplies."
+  },
+  {
+    "family": "responsibility",
+    "head": "delegation",
+    "scene": "story-delegation",
+    "senses": [
+      "委派",
+      "授权",
+      "代表团"
+    ],
+    "kind": "assigning a task to another person",
+    "trait": "the person who had the checklist hands it to someone else",
+    "frames": [
+      "- 👩 📋",
+      "turn 👦 📋"
+    ],
+    "audio": "The delegation of the task gave the responsibility to someone else."
+  },
+  {
+    "family": "responsibility",
+    "head": "neglect",
+    "scene": "story-neglect",
+    "senses": [
+      "忽视",
+      "疏于照管"
+    ],
+    "kind": "the failure to attend to something that needs care",
+    "trait": "the person has a task but leaves it unchecked",
+    "frames": [
+      "- 👩 📋",
+      "cross ⏰ 📋"
+    ],
+    "audio": "Neglect left the job unfinished even though there was time to do it."
+  },
+  {
+    "family": "field",
+    "head": "interpret",
+    "scene": "story-interpret",
+    "senses": [
+      "理解",
+      "解释",
+      "诠释"
+    ],
+    "kind": "to explain what information means",
+    "trait": "the reader gives meaning to a graph instead of copying it",
+    "frames": [
+      "- 🧑 📊",
+      "check 🧑 💬 📈"
+    ],
+    "audio": "The student will interpret the graph and explain the change it shows."
+  },
+  {
+    "family": "field",
+    "head": "translate",
+    "scene": "story-translate",
+    "senses": [
+      "翻译",
+      "译"
+    ],
+    "kind": "to put a message into another language",
+    "trait": "writing changes from one script to another",
+    "frames": [
+      "- 📄 🔠",
+      "turn 📄 🈶"
+    ],
+    "audio": "The student will translate the message into another language."
+  },
+  {
+    "family": "field",
+    "head": "transcribe",
+    "scene": "story-transcribe",
+    "senses": [
+      "转写",
+      "抄录"
+    ],
+    "kind": "to write down words that are heard",
+    "trait": "a voice message becomes written text without changing language",
+    "frames": [
+      "- 🔊 💬",
+      "check 📝 🔠"
+    ],
+    "audio": "The student will transcribe the spoken message word for word."
+  },
+  {
+    "family": "bookwork",
+    "head": "comprehension",
+    "scene": "story-comprehension",
+    "senses": [
+      "理解",
+      "理解力",
+      "理解(力)",
+      "领会"
+    ],
+    "kind": "understanding what was read",
+    "trait": "the reader uses the passage to answer the question correctly",
+    "frames": [
+      "- 📖 ❓",
+      "check 🧑 📝"
+    ],
+    "audio": "The correct answer shows good comprehension of the passage."
+  },
+  {
+    "family": "bookwork",
+    "head": "memorisation",
+    "scene": "story-memorisation",
+    "senses": [
+      "记忆",
+      "背诵"
+    ],
+    "kind": "learning to repeat something by heart",
+    "trait": "the learner repeats the same lines from memory",
+    "frames": [
+      "- 📖 ❓",
+      "turn 🧠 🔁"
+    ],
+    "audio": "Memorisation helps the learner repeat the original lines."
+  },
+  {
+    "family": "bookwork",
+    "head": "confusion",
+    "scene": "story-confusion",
+    "senses": [
+      "困惑",
+      "迷惑",
+      "混乱"
+    ],
+    "kind": "not understanding the question",
+    "trait": "the reader cannot choose an answer after reading",
+    "frames": [
+      "- 📖 ❓",
+      "ask 🤷 ❓"
+    ],
+    "audio": "The reader's confusion is clear because the question is still unanswered."
+  }
+]

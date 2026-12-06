@@ -2,6 +2,7 @@
 
 from PIL import Image, ImageDraw, ImageFont
 from deci_scene_curated import SCENES, curated_icon
+from deci_scene_storyboards import catalogue as storyboard_catalogue, picture as storyboard_picture
 
 
 INK = "#233954"
@@ -255,6 +256,8 @@ def skating(draw, scene):
 def icon(scene, font_path):
     if scene in SCENES:
         return curated_icon(scene)
+    if scene in storyboard_catalogue():
+        return storyboard_picture(scene, font_path)
     image = Image.new("RGBA", (256, 180))
     draw = ImageDraw.Draw(image)
     def font(size):
