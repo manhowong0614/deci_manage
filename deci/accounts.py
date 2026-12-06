@@ -168,7 +168,7 @@ def report():
 def checkin():
     today = day()
     state = 'claimed' if s.get('attendance',today) else 'ready' if s.get('practiced',today) else 'pending'
-    return dict(day=today,state=state,reward=3)
+    return dict(day=today,state=state,reward=3,coin_reward=6 if s.profile()['member_until'] > s.now() else 3)
 
 
 @endpoint('POST','/check-in/claim')
@@ -180,9 +180,11 @@ def claim(body):
         return prior
     s.check(s.get('practiced',today),'NOT_ELIGIBLE',409)
     p = s.profile()
+    coins = 6 if p['member_until'] > s.now() else 3
+    money(p, coins, 'checkin/' + today)
     p['xp'] += 3
     s.save_profile(p)
-    return s.put('attendance',today,dict(day=today,xp_awarded=3,reward_kind='xp',xp_after=p['xp'],entry_id=s.uid()))
+    return s.put('attendance',today,dict(day=today,coins_awarded=coins,xp_awarded=3,reward_kind='xp',xp_after=p['xp'],entry_id=s.uid()))
 
 
 def money(p,delta,reason):

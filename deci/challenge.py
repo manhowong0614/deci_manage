@@ -543,7 +543,9 @@ def settle_training(body, id):
         s.put("unit_progress", [b, u], p)
     profile = s.profile()
     bonus_coins, bonus_xp = (20, 30) if first else (0, 0)
+    plus_bonus = paid_coins if profile["member_until"] > s.now() else 0
     money(profile, paid_coins + bonus_coins, "training:" + id)
+    money(profile, plus_bonus, "plus/training:" + id)
     profile["xp"] += paid_xp + bonus_xp
     s.save_profile(profile)
     if independent:
@@ -609,7 +611,9 @@ def settle_training(body, id):
         shortfall=max(0, (2 * n + 2) // 3 - correct_count),
         attempts_claimed=attempts,
         correct_claimed=correct,
-        coins=paid_coins,
+        coins=paid_coins + plus_bonus,
+        base_coins=paid_coins,
+        plus_bonus=plus_bonus,
         xp=paid_xp,
         first_coins=bonus_coins,
         first_xp=bonus_xp,
