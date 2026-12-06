@@ -19,8 +19,9 @@ from .challenge_bank import normalize, require
 from .challenge_extensions import word_senses, verify_support
 from .challenge_materials import option, rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
-from .challenge_textbooks import make_form
+from .challenge_textbooks import make_form, source_rows
 from .h01_audio import PUBLIC, recording, store_media
+from .h01_spoken_forms import FINITE, documented_forms
 from .h03_level_depth import CONSONANTS, VOWELS
 from .h04_audio import HETERONYMS, HOMOPHONES, key_for, read_json, write_json
 from .seven_games import anchor, assert_anchors, catalogue, editions_for
@@ -148,7 +149,43 @@ def topic_option(key, tier, level, candidates, phone, local_heads, bank):
     return None
 
 
-def targets(eds, excluded, phonetic, books=None):
+def spoken_foil(key, target, label, record):
+    kind, _, meaning = record
+    word = dict(id="h01-sound-" + s.digest([key, target["id"], label, kind])[:20],
+                headword=label, gloss_zh=f"{meaning}（{FINITE[kind]}）", word_tier=target["word_tier"])
+    support = dict(headword=label, gloss_zh=word["gloss_zh"], role="contrast",
+                   source=f"本单元教材词 {target['headword']} 的{FINITE[kind]} · CMUdict 美式发音")
+    return dict(word=word, support=support)
+
+
+def form_contrast_option(key, candidates, phonetic, local_heads, documented):
+    ranked = []
+    for w in candidates:
+        if w["word_tier"] != "stretch":
+            continue
+        options = {
+            name: spoken_foil(key, w, name, record)
+            for name, record in documented.get((key, w["id"]), {}).items() if name not in local_heads
+        }
+        if not options:
+            continue
+        reading = phonetic | {name: documented[key, w["id"]][name][1] for name in options}
+        neighbors_ = neighbors(w, [*candidates, *(item["word"] for item in options.values())], reading, "high")
+        # Keep the two closest usable choices, including an attested alternate form.
+        chosen = neighbors_[:2]
+        if len(chosen) == 2 and not any(normalize(other["headword"]) in options for _, other in chosen):
+            chosen[1:] = [(d, other) for d, other in neighbors_[2:] if normalize(other["headword"]) in options][:1]
+        support = [options[name] for _, option_ in chosen if (name := normalize(option_["headword"])) in options]
+        if len(chosen) == 2 and support:
+            ranked.append((sum(d for d, _ in chosen), -len(support), normalize(w["headword"]), w["id"], w, chosen, support))
+    if ranked:
+        *_, target, chosen, support = min(ranked)
+        return dict(book=key[0], unit=key[1], word=anchor(target),
+                    foils=[anchor(other) for _, other in chosen], spoken_foils=support)
+    return None
+
+
+def targets(eds, excluded, phonetic, books=None, documented=None):
     rows = []
     bank = TopicFoilBank(eds, books, phonetic) if books else None
     for (book, unit), edition in sorted(eds.items()):
@@ -193,11 +230,26 @@ def targets(eds, excluded, phonetic, books=None):
                                        word_senses(edition["words"]), bank)
                 if option_:
                     rows.append(option_)
+                    continue
+            if not reviewed and level == "high" and documented:
+                if option_ := form_contrast_option((book, unit), candidates, phonetic,
+                                                    word_senses(edition["words"]), documented):
+                    rows.append(option_)
     return rows
 
 
 def jobs_for(rows):
     return [dict(id=key_for(head), text=head) for head in sorted({r["word"]["headword"] for r in rows})]
+
+
+def material_sources(eds, cmu_dictionary):
+    phonetic = pronunciation_for(eds, cmu_dictionary)
+    if not cmu_dictionary:
+        return phonetic, {}
+    _, sources = source_rows()
+    documented, composed = documented_forms(eds, sources, cmu_dictionary)
+    # A complete official pronunciation remains authoritative.
+    return composed | phonetic, documented
 
 
 @click.command("deci-h01-depth-plan")
@@ -207,9 +259,10 @@ def jobs_for(rows):
 def plan_h01_depth(output, cmu_dictionary):
     books, official = catalogue()
     eds = editions_for(official)
-    disabled, phones = disable_map(), pronunciation_for(eds, cmu_dictionary)
+    disabled = disable_map()
+    phones, documented = material_sources(eds, cmu_dictionary)
     db.session.remove()
-    rows = targets(eds, disabled, phones, books)
+    rows = targets(eds, disabled, phones, books, documented)
     plan = dict(format=VERSION, rows=rows, jobs=jobs_for(rows))
     if cmu_dictionary:
         plan["cmu_dictionary_sha256"] = dictionary_signature(cmu_dictionary)
@@ -229,10 +282,13 @@ def form_for(row, tracks):
               else "两站的录音各不相同。辨清辅音与元音，从近音教材词中选出听到的词。")
     topic = row.get("topic_foils", [])
     support = [row["support"]] if row.get("support") else [origin["support"] for origin in topic]
+    if alternate := row.get("spoken_foils"):
+        support = [origin["support"] for origin in alternate]
+        prompt = "两站分别听录音。注意词尾和相近读音，选出实际听到的教材词。"
     material = [tracks, stations]
     if row.get("support"):
         material.append(row["support"])
-    elif topic:
+    elif topic or alternate:
         material.append(support)
     form = make_form(word["id"], "H01", difficulty, VERSION + "-" + s.digest(material)[:16],
                      dict(prompt=prompt, stations=stations, media=dict(first=PUBLIC + first, second=PUBLIC + second)),
@@ -243,7 +299,7 @@ def form_for(row, tracks):
     return form
 
 
-def check_foils(eds, key, row, books=None):
+def check_foils(eds, key, row, books=None, documented=None):
     local = [row["word"], *row["foils"]]
     if support := row.get("support"):
         rule = REVIEWED_NEAR_SOUNDS.get((*key, normalize(row["word"]["headword"])))
@@ -261,6 +317,19 @@ def check_foils(eds, key, row, books=None):
         external = verify_topic_foils(extra, key, row["word"], eds[key], books, eds)
         require(all(w in row["foils"] for w in external), "主题辅助词必须出现在近音选择中")
         local = [w for w in local if w not in external]
+    if alternates := row.get("spoken_foils"):
+        target = row["word"]
+        require(documented and target["word_tier"] == "stretch" and not row.get("support")
+                and not row.get("topic_foils") and 1 <= len(alternates) <= 2, "词形对比题必须有独立的发音出处")
+        expected = documented.get((key, target["id"]), {})
+        labels = [entry["word"]["headword"] for entry in alternates]
+        heads = word_senses(eds[key]["words"])
+        require(len(set(labels)) == len(labels) and all(label in expected and label not in heads for label in labels),
+                "相近词形不属于经过核验的教材词变化，或与本单元词条重复")
+        require(alternates == [spoken_foil(key, target, label, expected[label]) for label in labels]
+                and all(entry["word"] in row["foils"] for entry in alternates),
+                "词形对比的释义、发音出处或选项已变化")
+        local = [w for w in local if w["headword"] not in labels]
     assert_anchors(eds[key], local)
 
 
@@ -282,7 +351,8 @@ def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
                 "预检使用的发音词典版本已变化，请重新生成计划")
         books, official = catalogue()
         eds = editions_for(official)
-        disabled, phonetic = disable_map(), pronunciation_for(eds, cmu_dictionary)
+        disabled = disable_map()
+        phonetic, documented = material_sources(eds, cmu_dictionary)
         db.session.remove()
         by_unit, pending = defaultdict(list), defaultdict(list)
         seen = set()
@@ -291,8 +361,11 @@ def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
             level, _ = TIER_INFO[word["word_tier"]]
             require((key, level) not in seen and level in ("medium", "high"), "存在重复或不支持的档位")
             seen.add((key, level))
-            check_foils(eds, key, row, books)
-            valid = [anchor(f) for _, f in neighbors(word, row["foils"], phonetic, level)]
+            check_foils(eds, key, row, books, documented)
+            local_phones = phonetic | {entry["word"]["headword"]:
+                                      documented[key, word["id"]][entry["word"]["headword"]][1]
+                                      for entry in row.get("spoken_foils", ())}
+            valid = [anchor(f) for _, f in neighbors(word, row["foils"], local_phones, level)]
             require(row["foils"] == valid and 2 <= len(valid) <= 4, "干扰项与题面档位的音标约束不符")
             tracks = recording(first, word["headword"]), recording(second, word["headword"])
             f = form_for(row, tuple(url for url, _ in tracks))
@@ -324,7 +397,7 @@ def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
                         for foil in row.get("topic_foils", ()):
                             source_key = foil["book"], foil["unit"]
                             snapshot[source_key] = s.get("game_edition", list(source_key), owner=CATALOG)
-                        check_foils(snapshot, tuple(key), row, books)
+                        check_foils(snapshot, tuple(key), row, books, documented)
                     forms = [(row["word"]["id"], f) for row, f in bundle]
                     if merge(edition, forms, s.get("game_disabled", key, [], owner=CATALOG), VERSION):
                         expected = [(w["id"], w["headword"], w["gloss_zh"]) for w in edition["words"]]

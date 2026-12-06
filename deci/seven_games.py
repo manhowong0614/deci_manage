@@ -32,6 +32,26 @@ RELATIONS = (
     ("above", "above", ["north of"]),
     ("below", "below", ["south of"]),
 )
+STORY_HEAD = re.compile(r"[a-z]+(?:[-' ][a-z]+){0,6}\Z")
+
+
+@lru_cache(maxsize=1)
+def storyboards():
+    rows = read_json(ROOT / "data/seven-storyboards.json")
+    by_family = defaultdict(list)
+    heads, scenes = set(), set()
+    for row in rows:
+        head, scene, frames = row["head"], row["scene"], row["frames"]
+        require(STORY_HEAD.fullmatch(head) and len(head) <= 42 and head not in heads and scene not in scenes
+                and scene.startswith("story-") and row["senses"] and row["kind"] and row["trait"]
+                and len(frames) in (1, 2) and all(isinstance(f, str) and 2 <= len(f.split()) <= 5 for f in frames),
+                f"重复或不完整的情景图审校记录 {head}")
+        heads.add(head)
+        scenes.add(scene)
+        by_family[row["family"]].append(row)
+    require(all(len(group) >= 3 and len({tuple(row["frames"]) for row in group}) == len(group)
+                for group in by_family.values()), "情景图组缺少有区别的对照图")
+    return rows, tuple(tuple(row["head"] for row in group) for group in by_family.values())
 
 
 def visual_vocab():
@@ -50,6 +70,15 @@ def visual_vocab():
             scene = values[5]
             require(re.fullmatch(r"[a-z]+(?:-[a-z]+)*", scene), f"{head} 的审校示意图名称无效")
             result[head]["scene"] = scene
+    rows, _ = storyboards()
+    for row in rows:
+        head = row["head"]
+        require(head not in result, f"情景图与已有图义记录重复 {head}")
+        glyph = " ".join(row["frames"])
+        result[head] = dict(head=head, senses=row["senses"], glyph=glyph, group=row["family"],
+                            kind=row["kind"], trait=row["trait"], scene=row["scene"])
+        if row.get("audio"):
+            result[head]["audio"] = row["audio"]
     return result
 
 
