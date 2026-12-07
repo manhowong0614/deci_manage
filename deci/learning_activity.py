@@ -15,14 +15,23 @@ def day(at=None):
     return datetime.fromtimestamp(s.now() if at is None else at, ZONE).date().isoformat()
 
 
+def checkin_coins(profile, at):
+    return 6 if profile.get("member_until", 0) > at else 3
+
+
 def award_attendance(profile, current, source, at):
     """Caller owns the learner write lock and commits wallet, progression and receipt together."""
+    from .accounts import money
+
     previous = s.get("attendance", current)
     if previous:
         return dict(previous, new=False)
+    coins = checkin_coins(profile, at)
+    money(profile, coins, "checkin/" + current)
     profile["xp"] += CHECKIN_XP
     receipt = dict(
         day=current,
+        coins_awarded=coins,
         xp_awarded=CHECKIN_XP,
         reward_kind="xp",
         xp_after=profile["xp"],

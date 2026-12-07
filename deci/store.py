@@ -41,6 +41,7 @@ MESSAGES = {
     'TEXTBOOK_SOURCE_UNAVAILABLE':'当前数据库尚未接入正式教材词表。',
     'WECHAT_CONFIG_UNREADABLE':'服务端无法解密得词小程序配置。',
     'WECHAT_UNCONFIGURED':'服务端尚未配置小程序 AppID 或 AppSecret。',
+    'NO_STOCK':'该物品已用完。', 'NO_PRACTICE_WORDS':'先完成一轮单词训练，再使用回想卡。',
     'EMPTY_BOOK':'本册暂无词条，请选择其他册次。',
     'INVALID_ACTION':'请求参数或当前题目的操作无效。', 'NOT_FOUND':'未找到该资源。',
     'SESSION_EXPIRED':'请重新登录。', 'ACTIVE_ROUND':'请先恢复或放弃进行中的回合。',

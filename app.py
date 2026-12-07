@@ -40,7 +40,7 @@ def create_app(config=None):
 
 def register_features(app):
     """Load route modules before registering their shared blueprints."""
-    from deci import deci, challenge, daily, dictionary, station, friend_duel, lottery, exchange  # noqa: F401 - route registration
+    from deci import deci, challenge, daily, dictionary, station, friend_duel, lottery, exchange, shop_goods  # noqa: F401 - route registration
     from deci.service import api
     from deci.api import init_deci, staff_token
     from deci.challenge import list_answer_reviews, review_answer
