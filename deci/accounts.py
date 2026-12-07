@@ -10,7 +10,7 @@ from . import store as s
 from .api import endpoint
 from .catalog import growth, route_map, published_word, GLOBAL, WORDS
 from .identity import Learner
-from .learning_activity import CHECKIN_XP, award_attendance
+from .learning_activity import CHECKIN_XP, award_attendance, checkin_coins
 
 DAY = 86400
 PROFILE_PREFERENCES = dict(game_sound=True, background_music=True, encouragement=True, voice_style='auto', daily_goal=10)
@@ -171,22 +171,25 @@ def report():
 
 @endpoint('GET','/check-in/today')
 def checkin():
-    today = day()
+    at = s.now()
+    today = day(at)
     receipt = s.get('attendance',today)
     state = 'claimed' if receipt else 'ready' if s.get('practiced',today) else 'pending'
-    return dict(day=today,state=state,reward=CHECKIN_XP,attendance=receipt)
+    coins = receipt.get('coins_awarded', 0) if receipt else checkin_coins(s.profile(), at)
+    return dict(day=today,state=state,reward=CHECKIN_XP,coin_reward=coins,attendance=receipt)
 
 
 @endpoint('POST','/check-in/claim')
 def claim(body):
-    today = day()
+    at = s.now()
+    today = day(at)
     s.check(body['day']==today,'DAY_CHANGED',409)
     prior = s.get('attendance',today)
     if prior:
         return prior
     s.check(s.get('practiced',today),'NOT_ELIGIBLE',409)
     p = s.profile()
-    receipt = award_attendance(p,today,'practice',s.now())
+    receipt = award_attendance(p,today,'practice',at)
     s.save_profile(p)
     receipt.pop('new')
     return receipt

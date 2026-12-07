@@ -148,13 +148,16 @@ def test_scoring_discovery_wallet_and_recovery(app,monkeypatch):
     assert 'transfer' not in a.call('/notebook')['items'][0]
     a.call('/notebook/primary-1/transfer',dict(choice_id='early'),status=409)
     assert a.call('/shop')['items'][0]['price']==15
-    assert a.call('/shop/leaf/redeem',{})['balance_after']==2
+    assert a.call('/shop/leaf/redeem',{})['balance_after']==5
     assert a.call('/shop/leaf/redeem',{})['debit']==0
     story = a.call('/shop/leaf/story')
     assert a.call('/shop/leaf/answer',dict(choice_id=story['choices'][0]['id']))['equipped']
-    assert len(a.call('/wallet')['entries'])==2
+    entries = a.call('/wallet')['entries']
+    assert len(entries)==3
+    assert [entry['amount'] for entry in entries if entry['reason'].startswith('checkin/')]==[3]
     today = a.call('/check-in/today')
     assert today['state']=='claimed'
+    assert today['coin_reward']==3
     assert a.call('/check-in/claim',dict(day=today['day']),key='daily-key')['xp_after']==63
     assert a.call('/check-in/claim',dict(day=today['day']))['xp_after']==63
     clock[0]+=86400

@@ -315,10 +315,11 @@ def test_refund_day_twelve_once_and_streak_ignores_cancelled_date(contest):
             assert (result["streak"], result["shields"], result["shield_used"]) == (3, 0, True)
         if i < 13:
             assert result["rewards"]["refund"] == 0
-    assert (result["completed_days"], result["rewards"]["refund"], result["balance"]) == (12, 500, 1460)
+    assert (result["completed_days"], result["rewards"]["refund"], result["balance"]) == (12, 500, 1460 + 12 * 3)
     with app.app_context():
         ledger = store.records("ledger", owner="learner:1")
         assert sum(r["reason"] == "daily:refund:2026-12" for r in ledger) == 1
+        assert [r["amount"] for r in ledger if r["reason"].startswith("checkin/")] == [3] * 12
 
 
 def test_finalists_snapshot_separate_scores_forfeiture_and_champion(contest):
@@ -336,7 +337,7 @@ def test_finalists_snapshot_separate_scores_forfeiture_and_champion(contest):
     jump(date)
     close()
     close()
-    assert a.call()["qualification_paid"] and a.call()["balance"] == 470
+    assert a.call()["qualification_paid"] and a.call()["balance"] == 470 + 3
     assert a.call("/boards?scope=final&grade=6")["items"] == []
     assert a.call("/boards?scope=month&grade=6")["state"] == "settled"
     grade_update = dict(month="2026-12", grade=7, confirm=True)
@@ -359,7 +360,7 @@ def test_finalists_snapshot_separate_scores_forfeiture_and_champion(contest):
     jump(rules.parse_day("2027-01-01"))
     close()
     close()
-    assert a.call()["balance"] == 790
+    assert a.call()["balance"] == 790 + 2 * 3
     assert a.call()["totems"] == [12]
     assert a.call("/boards?scope=final&grade=6&day=2026-12-31")["champion"]["stars"] == 8
     assert len(a.call("/history?month=2026-12")["items"]) == 2

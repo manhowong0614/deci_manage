@@ -142,6 +142,8 @@ def ledger_label(entry):
     prefixes = (
         ("lottery:", "每日抽奖", "lottery"),
         ("training:", "教材练习与复习", "learning"),
+        ("plus/training:", "PLUS 教材练习加成", "learning"),
+        ("checkin/", "学习签到", "learning"),
         ("daily:completion:", "每日赛完赛", "contest"),
         ("daily:perfect:", "每日赛全对", "contest"),
         ("daily:entry:", "赛事报名", "entry"),
@@ -149,6 +151,7 @@ def ledger_label(entry):
         ("daily:", "赛事奖品", "contest"),
         ("story/", "解锁故事", "exchange"),
         ("exchange/", "兑换收藏", "exchange"),
+        ("shop/", "商城兑换", "exchange"),
         ("clinic/", "兑换错词专题", "exchange"),
     )
     for prefix, label, kind in prefixes:

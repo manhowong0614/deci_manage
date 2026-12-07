@@ -757,7 +757,7 @@ def rewards(r):
     b, u = r["book_id"], r["unit_id"]
     eligible = [i for i in r["items"] if i.get("evidence") and i["first"] in RATING]
     if not eligible:
-        return dict(coins=0, xp=0, first_coins=0, first_xp=0)
+        return dict(coins=0, base_coins=0, plus_bonus=0, xp=0, first_coins=0, first_xp=0)
     p = progress(b, u)
     day = today()
     daily = s.get("training_daily", day, dict(coins=0, xp=0))
@@ -778,10 +778,13 @@ def rewards(r):
         p["clear"] = "paid"
         s.put("unit_progress", [b, u], p)
     profile = s.profile()
+    plus_bonus = coins if profile["member_until"] > s.now() else 0
     money(profile, coins + bonus_coins, "training:" + r["id"])
+    money(profile, plus_bonus, "plus/training:" + r["id"])
     profile["xp"] += xp + bonus_xp
     s.save_profile(profile)
-    return dict(coins=coins, xp=xp, first_coins=bonus_coins, first_xp=bonus_xp)
+    return dict(coins=coins + plus_bonus, base_coins=coins, plus_bonus=plus_bonus,
+                xp=xp, first_coins=bonus_coins, first_xp=bonus_xp)
 
 
 def receipt(r, payment):
@@ -862,7 +865,8 @@ def resolve_review(r, item, verdict):
     s.log_event("animal_reviewed", round_id=r["id"], form_id=form_id, verdict=verdict)
     if r["state"] == "settled":
         # The receipt updates its grading summary after review, but an issued payment never changes.
-        payment = {key: r["receipt"][key] for key in ("coins", "xp", "first_coins", "first_xp")}
+        payment = {key: r["receipt"][key] for key in ("coins", "base_coins", "plus_bonus", "xp", "first_coins", "first_xp")
+                   if key in r["receipt"]}
         r["receipt"] = dict(r["receipt"], **receipt(r, payment))
         revise_animal_event(r)
     refresh_state(r)
