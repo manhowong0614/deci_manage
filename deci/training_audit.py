@@ -7,7 +7,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
-from . import store as s, textbooks
+from . import store as s, textbooks, unit_practice
 from .challenge_bank import GAMES, validate_form
 from .challenge_progress import board_pool
 from .challenge_release import CATALOG
@@ -118,4 +118,72 @@ def audit_training(output, min_words, require_full):
                f"{report['ready_cells']}/{report['total_cells']} 档位达标 · 缺 {report['missing_cells']}")
     if require_full and report["missing_cells"]:
         raise click.ClickException(f"24 款三档验收未通过，见 {output}")
+
+
+def published_catalog():
+    books = [b for stage in ("junior", "senior") for b in textbooks.books(stage)]
+    indexed = {(book["id"], unit) for book in books
+               for unit, row in s.get("game_unit_index", book["id"], {}, owner=CATALOG).items() if row.get("total")}
+    editions = {(e["book_id"], e["unit_id"]): e for e in s.records("game_edition", owner=CATALOG)
+                if (e["book_id"], e["unit_id"]) in indexed}
+    records = s.DeciRecord
+    disabled = dict(db.session.execute(db.select(records.digest, records.value).where(
+        records.owner == CATALOG, records.kind == "game_disabled"
+    )).all())
+    return books, editions, disabled
+
+
+def selectable_content(content, blocked):
+    if not content:
+        return {"words": []}
+    blocked = set(blocked)
+    if not blocked:
+        return content
+    return dict(content, words=[dict(word, forms=[f for f in word["forms"] if f["id"] not in blocked])
+                                for word in content["words"]])
+
+
+def unit_practice_report(books, editions, disabled):
+    counts = Counter()
+    cases = []
+    for book in books:
+        for node in book["units"]:
+            key = book["id"], node["id"]
+            content = selectable_content(editions.get(key), disabled.get(s.digest(list(key)), ()))
+            for game in GAMES:
+                practice, forms = unit_practice.plan(content, {"history": {}}, game, ())
+                selected = list(forms.items())[:practice["count"]]
+                invalid = []
+                for _, form in selected:
+                    try:
+                        validate_form(form)
+                    except (KeyError, TypeError, ValueError) as exc:
+                        invalid.append(dict(id=form["id"], reason=str(exc)))
+                status = "full" if practice["count"] == practice["target"] else (
+                    "short" if practice["count"] else "insufficient" if practice["pool"] else "empty"
+                )
+                if invalid:
+                    status = "invalid"
+                counts[status] += 1
+                cases.append(dict(book_id=key[0], unit_id=key[1], game=game, status=status,
+                                  form_ids=[f["id"] for _, f in selected], invalid=invalid, **practice))
+    return dict(books=len(books), total=len(cases), counts=dict(counts), cases=cases)
+
+
+@click.command("deci-audit-unit-practice")
+@click.argument("output", type=click.Path(dir_okay=False, path_type=Path))
+@with_appcontext
+def audit_unit_practice(output):
+    """Audit new learners' whole-unit launch plans without changing the published catalog."""
+    books, editions, disabled = published_catalog()
+    if not books:
+        raise click.ClickException("暂无已发布的正式教材目录")
+    report = unit_practice_report(books, editions, disabled)
+    counts = Counter(report["counts"])
+    output.parent.mkdir(parents=True, exist_ok=True)
+    write_json(output, report)
+    click.echo(f"{report['total']} 个整单元玩法 · 满 8 词 {counts['full']} · 短练 {counts['short']} · "
+               f"未达最低词量 {counts['insufficient']} · 无题 {counts['empty']} · 题面异常 {counts['invalid']}")
+    if counts["invalid"]:
+        raise click.ClickException(f"开局候选含异常题面，见 {output}")
 

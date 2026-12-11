@@ -110,6 +110,17 @@ def daily_home():
     roster_closed = s.get("dc_seats", "final", owner=season_owner) is not None
     paid = s.get("dc_paid", f"{rules.season(date)}:qualification")
     collection = s.get("dc_collection", "totems", dict(themes=[], rewarded=False))
+    range_start = date - timedelta(days=13)
+    recent_rounds = {r["day"]: r for r in s.records("dc_round") if range_start.isoformat() <= r["day"] <= stamp(date)}
+    recent = []
+    for recent_day in rules.days(range_start, date):
+        key = stamp(recent_day)
+        battle = recent_rounds.get(key)
+        outcome = state(battle, rules.now_ms()) if battle else "none"
+        if outcome == "completed":
+            correct = battle["result"]["correct"]
+            outcome = "perfect" if correct == battle["result"]["total"] else "completed" if correct >= 8 else "low"
+        recent.append(dict(day=key, status=outcome, id=battle["id"] if battle else None))
     upgrade_day = date + timedelta(days=1)
     pending_grade = next((r for r in player["grades"] if r["from"] > stamp(date)), None) if player else None
     eligibility = (
@@ -144,6 +155,9 @@ def daily_home():
         qualification_paid=bool(paid),
         totems=collection["themes"],
         collection_rewarded=collection["rewarded"],
+        recent=recent,
+        rewards=dict(completion=20, perfect=30),
+        inbox_reminder=s.get("inbox_options", "me", {}).get("daily_reminder", True),
     )
 
 

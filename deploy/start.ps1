@@ -1,7 +1,8 @@
 param(
     [string]$PythonPath,
     [int]$Port = 9004,
-    [switch]$OpenBrowser
+    [switch]$OpenBrowser,
+    [switch]$DailyWorker
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -28,7 +29,9 @@ New-Item -ItemType Directory -Path $logFolder -Force | Out-Null
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $stdout = Join-Path $logFolder "web-$stamp.stdout.log"
 $stderr = Join-Path $logFolder "web-$stamp.stderr.log"
-$process = Start-Process -FilePath $PythonPath -ArgumentList @('run_web.py', '--port', [string]$Port) -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+$arguments = @('run_web.py', '--port', [string]$Port)
+if ($DailyWorker) { $arguments += '--settle-daily' }
+$process = Start-Process -FilePath $PythonPath -ArgumentList $arguments -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
 @{ id = $process.Id; started = $process.StartTime.ToUniversalTime().ToString('o'); executable = $PythonPath; port = $Port } | ConvertTo-Json | Set-Content -LiteralPath $pidFile -Encoding UTF8
 $url = "http://127.0.0.1:$Port"
 for ($attempt = 0; $attempt -lt 30; $attempt++) {

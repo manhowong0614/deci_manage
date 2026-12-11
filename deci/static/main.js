@@ -1,6 +1,7 @@
 import {createApp, reactive, nextTick} from './vendor/vue-3.5.22.js'
 import web from './browser.js'
 import sentences from './lib/sentences.js'
+import {atlasImage} from './lib/image-assets.js'
 
 const WordPreview = {
   props: {words: Array, title: String, label: String, subtitle: {default: '本局词单'}},
@@ -56,6 +57,7 @@ async function start() {
   const app = createApp({
     data: () => page.data,
     methods: {
+      atlasImage,
       act(method, event) {
         page[method]({currentTarget: event.currentTarget, detail: {value: event.target.value}})
       }

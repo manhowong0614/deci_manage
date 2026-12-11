@@ -87,7 +87,7 @@ h3 { font-size: 16px; }
 .eyebrow { font-size: 11px; font-weight: 740; letter-spacing: .15em; }
 .hero {
   min-height: 207px; display: flex; align-items: center; padding: 29px 35px; margin-bottom: 19px; border-radius: 17px;
-  background: url('orbit.svg') right -10px center / 400px auto no-repeat,
+  background: var(--admin-orbit) right -10px center / 400px auto no-repeat,
     linear-gradient(103deg, #193f32 0%, #234d3c 53%, #315c48 100%);
   border: 1px solid #27513e; color: #fffdf3; box-shadow: 0 12px 26px #193a2d19;
 }
@@ -192,7 +192,7 @@ textarea { min-height: 76px; resize: vertical; }
 }
 .auth-brand {
   display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 31px;
-  background: url('orbit.svg') right -70px bottom -78px / 410px auto no-repeat,
+  background: var(--admin-orbit) right -70px bottom -78px / 410px auto no-repeat,
     linear-gradient(142deg, #183b2f 0%, #295542 100%); color: #fffdf1;
 }
 .auth-brand .brand { padding: 0; }

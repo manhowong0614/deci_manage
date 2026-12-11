@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field with context %}
+{% block content %}
+<section class="surface"><h2>发布得词站内公告</h2><p class="muted">只显示在小程序站内消息，不发送微信订阅或短信。</p>
+<form class="stack" method="post" action="{{ url_for('.inbox_publish') }}">
+  {{ csrf_field() }}
+  <label>标题<input name="title" maxlength="40" required></label>
+  <label>正文<textarea name="detail" maxlength="240" rows="4" required></textarea></label>
+  <label>接收范围<select name="stage"><option value="">所有学员</option><option value="primary">小学</option><option value="junior">初中</option><option value="senior">高中</option></select></label>
+  <label class="check"><input type="checkbox" name="confirmed" value="yes" required>已核对公告正文与接收范围</label>
+  <button class="button primary" type="submit">发布站内公告</button>
+</form></section>
+<section class="surface"><h2>最近发布</h2>
+  {% for row in notices %}<p><strong>{{ row.title }}</strong> · {{ fmt(row.at) }}<br>{{ row.detail }}</p>{% else %}<p>暂无公告。</p>{% endfor %}
+</section>
+{% endblock %}

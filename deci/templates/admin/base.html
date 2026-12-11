@@ -5,15 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title|default('管理后台') }} · DECI 得词</title>
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('deci.static', filename='admin/mark.svg') }}">
-  <link rel="stylesheet" href="{{ url_for('deci.static', filename='admin/admin.css', v='workbench-2') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ image_url('admin/mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('deci.static', filename='admin/admin.css', v='workbench-3') }}">
+  <link rel="stylesheet" href="{{ url_for('deci.admin_art') }}">
 </head>
 <body>
 <a class="skip" href="#main">跳转到正文</a>
 {% if g.operator and nav is defined %}
 {% set groups = [
   ('工作台', ['dashboard']),
-  ('内容与活动', ['content','daily','station_page','lottery_page']),
+  ('内容与活动', ['content','daily','station_page','lottery_page','shop_page','inbox_page']),
   ('学员与服务', ['learners','reviews','support_page']),
   ('系统', ['settings','audit'])
 ] %}

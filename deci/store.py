@@ -38,6 +38,9 @@ class Failure(Exception):
 
 
 MESSAGES = {
+    'COURSE_ROUTE_NOT_READY':'这册教材的正式路线暂未开通。',
+    'COURSE_CHECKPOINT_NOT_READY':'这一课的关卡素材还未齐全，已有进度不受影响。',
+    'COURSE_REVIEW_EMPTY':'这一类暂时没有待练内容，可以先继续闯关。',
     'TEXTBOOK_SOURCE_UNAVAILABLE':'当前数据库尚未接入正式教材词表。',
     'WECHAT_CONFIG_UNREADABLE':'服务端无法解密得词小程序配置。',
     'WECHAT_UNCONFIGURED':'服务端尚未配置小程序 AppID 或 AppSecret。',
@@ -66,6 +69,10 @@ MESSAGES = {
     'STATION_ACTIVE':'请先继续或结束进行中的驿站内容。',
     'STATION_ATTEMPTS':'今天的故事重试机会已用完。',
     'INVALID_CURSOR':'成长记录的位置已更新，请从第一页查看。',
+    'SPACED_EMPTY':'当前没有到期的记忆卡，可先练一些单词。',
+    'SPACED_CLOSED':'本组复习已结束或过期，请刷新复习计划。',
+    'SPACED_CARD_CHANGED':'复习卡已切换，请刷新后继续。',
+    'SPACED_NOT_REVEALED':'请先回忆并查看释义，再选择记得或忘了。',
     'INSUFFICIENT_COINS':'金币不足。', 'BOSS_REQUIRED':'本关须先完成首领试炼。',
     'AGREEMENT_REQUIRED':'请先阅读并同意当前版本的用户协议和隐私政策。',
     'INVALID_NICKNAME':'请输入有效的昵称，最多 30 字。',

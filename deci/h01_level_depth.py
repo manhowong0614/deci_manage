@@ -151,10 +151,12 @@ def topic_option(key, tier, level, candidates, phone, local_heads, bank):
 
 def spoken_foil(key, target, label, record):
     kind, _, meaning = record
+    origin = (f"得词审校 · {target['headword']} 的同题材近音对照 · CMUdict 美式发音" if kind == "related"
+              else f"本单元教材词 {target['headword']} 的{FINITE[kind]} · CMUdict 美式发音")
+    display_meaning = meaning if kind == "related" else f"{meaning}（{FINITE[kind]}）"
     word = dict(id="h01-sound-" + s.digest([key, target["id"], label, kind])[:20],
-                headword=label, gloss_zh=f"{meaning}（{FINITE[kind]}）", word_tier=target["word_tier"])
-    support = dict(headword=label, gloss_zh=word["gloss_zh"], role="contrast",
-                   source=f"本单元教材词 {target['headword']} 的{FINITE[kind]} · CMUdict 美式发音")
+                headword=label, gloss_zh=display_meaning, word_tier=target["word_tier"])
+    support = dict(headword=label, gloss_zh=display_meaning, role="contrast", source=origin)
     return dict(word=word, support=support)
 
 
@@ -185,7 +187,7 @@ def form_contrast_option(key, candidates, phonetic, local_heads, documented):
     return None
 
 
-def targets(eds, excluded, phonetic, books=None, documented=None):
+def targets(eds, excluded, phonetic, books=None, documented=None, contrast_readings=None):
     rows = []
     bank = TopicFoilBank(eds, books, phonetic) if books else None
     for (book, unit), edition in sorted(eds.items()):
@@ -232,7 +234,7 @@ def targets(eds, excluded, phonetic, books=None, documented=None):
                     rows.append(option_)
                     continue
             if not reviewed and level == "high" and documented:
-                if option_ := form_contrast_option((book, unit), candidates, phonetic,
+                if option_ := form_contrast_option((book, unit), candidates, contrast_readings or phonetic,
                                                     word_senses(edition["words"]), documented):
                     rows.append(option_)
     return rows
@@ -245,11 +247,14 @@ def jobs_for(rows):
 def material_sources(eds, cmu_dictionary):
     phonetic = pronunciation_for(eds, cmu_dictionary)
     if not cmu_dictionary:
-        return phonetic, {}
+        return phonetic, {}, phonetic
     _, sources = source_rows()
     documented, composed = documented_forms(eds, sources, cmu_dictionary)
-    # A complete official pronunciation remains authoritative.
-    return composed | phonetic, documented
+    heads = {normalize(w["headword"]) for e in eds.values() for w in e["words"]}
+    same_dictionary = documented_american(cmu_dictionary, heads, HETERONYMS)
+    # In a documented variant comparison, compare the same US dictionary
+    # across the base and its variants, not two different IPA conventions.
+    return composed | phonetic, documented, phonetic | composed | same_dictionary
 
 
 @click.command("deci-h01-depth-plan")
@@ -260,9 +265,9 @@ def plan_h01_depth(output, cmu_dictionary):
     books, official = catalogue()
     eds = editions_for(official)
     disabled = disable_map()
-    phones, documented = material_sources(eds, cmu_dictionary)
+    phones, documented, contrast_readings = material_sources(eds, cmu_dictionary)
     db.session.remove()
-    rows = targets(eds, disabled, phones, books, documented)
+    rows = targets(eds, disabled, phones, books, documented, contrast_readings)
     plan = dict(format=VERSION, rows=rows, jobs=jobs_for(rows))
     if cmu_dictionary:
         plan["cmu_dictionary_sha256"] = dictionary_signature(cmu_dictionary)
@@ -352,7 +357,7 @@ def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
         books, official = catalogue()
         eds = editions_for(official)
         disabled = disable_map()
-        phonetic, documented = material_sources(eds, cmu_dictionary)
+        phonetic, documented, contrast_readings = material_sources(eds, cmu_dictionary)
         db.session.remove()
         by_unit, pending = defaultdict(list), defaultdict(list)
         seen = set()
@@ -362,7 +367,7 @@ def release_h01_depth(plan, first, second, cmu_dictionary, report, publish):
             require((key, level) not in seen and level in ("medium", "high"), "存在重复或不支持的档位")
             seen.add((key, level))
             check_foils(eds, key, row, books, documented)
-            local_phones = phonetic | {entry["word"]["headword"]:
+            local_phones = (contrast_readings if row.get("spoken_foils") else phonetic) | {entry["word"]["headword"]:
                                       documented[key, word["id"]][entry["word"]["headword"]][1]
                                       for entry in row.get("spoken_foils", ())}
             valid = [anchor(f) for _, f in neighbors(word, row["foils"], local_phones, level)]

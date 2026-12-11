@@ -231,6 +231,39 @@
             },
             "additionalProperties": false
           },
+          "practice": {
+            "type": "object",
+            "description": "默认从整个单元选主考词，去重并检查配对冲突。count 为预计实际词数，零表示未达到玩法最低数量。",
+            "required": [
+              "pool",
+              "count",
+              "target",
+              "minimum",
+              "cold"
+            ],
+            "properties": {
+              "pool": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "target": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minimum": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cold": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
           "level_counts": {
             "type": "object",
             "properties": {
@@ -391,6 +424,7 @@
           "source": {
             "enum": [
               "unit",
+              "free",
               "review",
               "repeat",
               "continue",
@@ -452,6 +486,14 @@
               "high"
             ]
           },
+          "whole_unit": {
+            "type": "boolean",
+            "description": "自动从整个教材单元选词与题面。单局可以有不同内部难度的题。"
+          },
+          "free_practice": {
+            "type": "boolean",
+            "description": "自由训练及其续局、重练。不会推进地图星级或解锁。"
+          },
           "requested_count": {
             "type": "integer",
             "minimum": 0
@@ -469,6 +511,9 @@
       "AnimalScore": {
         "additionalProperties": true,
         "properties": {
+          "free_practice": {
+            "type": "boolean"
+          },
           "base_coins": {
             "type": "integer",
             "minimum": 0
@@ -2079,6 +2124,59 @@
       },
       "Word": {
         "properties": {
+          "phonetic": {
+            "type": "string",
+            "description": "Reference IPA matching the playable pronunciation."
+          },
+          "audio_url": {
+            "type": "string",
+            "description": "Relative URL of the word or phrase MP3."
+          },
+          "audio_locale": {
+            "type": "string",
+            "enum": [
+              "en-US",
+              "en-GB"
+            ]
+          },
+          "audio_source": {
+            "type": "string",
+            "enum": [
+              "synthetic"
+            ],
+            "description": "A synthesized pronunciation, not a human recording."
+          },
+          "spoken_text": {
+            "type": "string",
+            "description": "Word or phrase actually pronounced by the clip."
+          },
+          "pronunciations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ipa": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "textbook",
+                    "dictionary",
+                    "synthetic"
+                  ]
+                }
+              },
+              "required": [
+                "ipa",
+                "label",
+                "source"
+              ]
+            }
+          },
           "book_id": {
             "description": "正式教材查询返回原始教材标识。",
             "type": "string"
@@ -2173,16 +2271,51 @@
       "TextbookMasteryCoverage": {
         "type": "object",
         "description": "当前题库和已有掌握记录能达到的上限，不是本局正确率或学员已掌握数。",
-        "required": ["total", "ready", "required", "missing", "can_clear", "specialty_gaps", "reserved", "reserved_required"],
+        "required": [
+          "total",
+          "ready",
+          "required",
+          "missing",
+          "can_clear",
+          "specialty_gaps",
+          "reserved",
+          "reserved_required"
+        ],
         "properties": {
-          "total": {"type": "integer", "minimum": 0},
-          "ready": {"type": "integer", "minimum": 0},
-          "required": {"type": "integer", "minimum": 0},
-          "missing": {"type": "integer", "minimum": 0},
-          "can_clear": {"type": "boolean"},
-          "specialty_gaps": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
-          "reserved": {"type": "integer", "minimum": 0},
-          "reserved_required": {"type": "integer", "minimum": 0}
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ready": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "can_clear": {
+            "type": "boolean"
+          },
+          "specialty_gaps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserved_required": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "TextbookMap": {
@@ -2230,15 +2363,23 @@
               "properties": {
                 "mastery_coverage": {
                   "anyOf": [
-                    {"$ref": "#/components/schemas/TextbookMasteryCoverage"},
-                    {"type": "null"}
+                    {
+                      "$ref": "#/components/schemas/TextbookMasteryCoverage"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 },
                 "unlock_coverage": {
                   "description": "锁定状态下取其前置单元当前的二星覆盖。",
                   "anyOf": [
-                    {"$ref": "#/components/schemas/TextbookMasteryCoverage"},
-                    {"type": "null"}
+                    {
+                      "$ref": "#/components/schemas/TextbookMasteryCoverage"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 }
               },
@@ -2260,6 +2401,12 @@
             "type": "string",
             "nullable": true
           },
+          "free_active": {
+            "description": "同册自由训练可续局，不改变地图活动节点。",
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
           "active": {
             "type": "object",
             "nullable": true,
@@ -2267,9 +2414,35 @@
           }
         }
       },
+      "CompanionMilestone": {
+        "type": "object",
+        "required": ["id", "title", "description"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "enum": ["first-unit", "first-due-review", "book-badge"]},
+          "title": {"type": "string"},
+          "description": {"type": "string"},
+          "earned": {"type": "boolean"},
+          "book_id": {"type": "string"},
+          "book_title": {"type": "string"},
+          "unit_title": {"type": "string", "nullable": true},
+          "at": {"type": "integer", "nullable": true, "description": "Unix time, or null for older receipts with no timestamp"}
+        }
+      },
+      "CompanionGrowth": {
+        "type": "object",
+        "required": ["milestones", "badges", "leaf_lamp", "cheer"],
+        "properties": {
+          "milestones": {"type": "array", "items": {"$ref": "#/components/schemas/CompanionMilestone"}},
+          "badges": {"type": "array", "items": {"$ref": "#/components/schemas/CompanionMilestone"}},
+          "leaf_lamp": {"type": "boolean"},
+          "cheer": {"type": "boolean"}
+        }
+      },
       "StationView": {
         "type": "object",
         "properties": {
+          "learning_milestones": {"$ref": "#/components/schemas/CompanionGrowth"},
           "adopted": {
             "type": "boolean"
           },
@@ -2763,6 +2936,258 @@
           "source",
           "role"
         ]
+      },
+      "SpacedReviewCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "phonetic": {
+            "type": "string"
+          },
+          "audio_url": {
+            "type": "string"
+          },
+          "audio_locale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "en"
+        ],
+        "additionalProperties": false
+      },
+      "SpacedReviewResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "en": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "remembered",
+              "forgot"
+            ]
+          },
+          "due_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "en",
+          "rating",
+          "due_at",
+          "next_label"
+        ],
+        "additionalProperties": false
+      },
+      "SpacedReviewSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "expired"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expires_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remembered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "forgotten": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpacedReviewResult"
+            }
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/SpacedReviewResult"
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "recall",
+              "revealed",
+              null
+            ]
+          },
+          "card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpacedReviewCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "total",
+          "answered",
+          "expires_at",
+          "remembered",
+          "forgotten",
+          "results",
+          "phase",
+          "card"
+        ],
+        "additionalProperties": false
+      },
+      "SpacedReviewOverview": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "server_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "due": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewed_today": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "long_term": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agenda": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "date",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "intervals": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "retry_minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "session_limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpacedReviewSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "server_time",
+          "total",
+          "due",
+          "overdue",
+          "reviewed_today",
+          "long_term",
+          "next_at",
+          "next_label",
+          "agenda",
+          "intervals",
+          "retry_minutes",
+          "session_limit",
+          "active"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -2789,6 +3214,89 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/course-route-books": {
+      "get": {
+        "summary": "List imported textbook editions available for the formal route",
+        "responses": {"200": {"description": "Book shelf and active choice for the account"}}
+      }
+    },
+    "/course-route-books/selection": {
+      "post": {
+        "summary": "Choose a route book without changing any book's progress",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["book_id"], "properties": {"book_id": {"type": "string", "minLength": 1, "maxLength": 120}}}}}},
+        "responses": {"200": {"description": "Saved textbook choice"}}
+      }
+    },
+    "/course-route/{book}/review": {
+      "get": {
+        "summary": "Read optional wrong, unseen and due review queues from passed textbook lessons",
+        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Server calendar date, queue counts and active sessions"}}
+      }
+    },
+    "/course-route/{book}/review/rounds": {
+      "post": {
+        "summary": "Start or resume one optional review queue",
+        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["mode"], "properties": {"mode": {"type": "string", "enum": ["wrong", "unseen", "due"]}}}}}},
+        "responses": {"200": {"description": "Review round"}, "409": {"description": "No tasks are available for this queue"}}
+      }
+    },
+    "/course-route/{book}/review/rounds/{identifier}/actions": {
+      "post": {
+        "summary": "Answer an optional review item or acknowledge feedback without route or wallet changes",
+        "parameters": [
+          {"in": "path", "name": "book", "required": true, "schema": {"type": "string"}},
+          {"in": "path", "name": "identifier", "required": true, "schema": {"type": "string"}}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object", "required": ["action", "revision"], "properties": {
+            "action": {"type": "string", "enum": ["answer", "next"]},
+            "revision": {"type": "integer", "minimum": 0},
+            "text": {"type": "string", "minLength": 2, "maxLength": 24},
+            "choice": {"type": "string", "minLength": 32, "maxLength": 32}
+          }
+        }}}},
+        "responses": {"200": {"description": "Updated review round, including feedback after an answer"}, "409": {"description": "Review revision changed"}}
+      }
+    },
+    "/course-route/{book}": {
+      "get": {
+        "summary": "Read the learner's formal textbook route, next lesson, and resumable round",
+        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Ordered Units, lesson statuses, first-pass reward and active or last round"}}
+      }
+    },
+    "/course-route/{book}/rounds": {
+      "post": {
+        "summary": "Start or resume the currently unlocked formal checkpoint",
+        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["lesson_id"], "properties": {"lesson_id": {"type": "string", "minLength": 1, "maxLength": 128}}}}}},
+        "responses": {"200": {"description": "Updated course route"}, "409": {"description": "Checkpoint locked or source materials incomplete"}}
+      }
+    },
+    "/course-route/{book}/rounds/{identifier}/actions": {
+      "post": {
+        "summary": "Check a formal round input and settle first-pass reward atomically on completion",
+        "parameters": [
+          {"in": "path", "name": "book", "required": true, "schema": {"type": "string"}},
+          {"in": "path", "name": "identifier", "required": true, "schema": {"type": "string"}}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object", "required": ["action", "revision"], "properties": {
+            "action": {"type": "string", "enum": ["match", "spell", "phrase", "sentence"]},
+            "revision": {"type": "integer", "minimum": 0, "maximum": 120},
+            "cards": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 32, "maxLength": 32}},
+            "text": {"type": "string", "minLength": 2, "maxLength": 24},
+            "choice": {"type": "string", "minLength": 32, "maxLength": 32}
+          }
+        }}}},
+        "responses": {"200": {"description": "User-owned round revision and wallet balance"}, "409": {"description": "Round revision changed"}}
+      }
+    },
+    "/garden": {"get":{"summary":"当前账号词田","responses":{"200":{"description":"成功"}}}},
+    "/garden/plant": {"post":{"summary":"在空地种下教材词","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["plot"],"properties":{"plot":{"type":"integer","minimum":1,"maximum":3}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/garden/care": {"post":{"summary":"对题后照料或收获","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["plot","action","plant_id","choice"],"properties":{"plot":{"type":"integer","minimum":1,"maximum":3},"action":{"type":"string","enum":["water","harvest"]},"plant_id":{"type":"string","maxLength":64},"choice":{"type":"string","maxLength":10}}}}}},"responses":{"200":{"description":"成功"}}}},
     "/shop/goods": {
       "get": {
         "summary": "金币商城、库存和 PLUS 有效权益",
@@ -2830,6 +3338,14 @@
                           },
                           "plus_only": {
                             "type": "boolean"
+                          },
+                          "purchase_blocked_reason": {
+                            "type": "string",
+                            "nullable": true,
+                            "enum": [
+                              "NO_PRACTICE_WORDS",
+                              null
+                            ]
                           },
                           "usable": {
                             "type": "boolean"
@@ -2874,9 +3390,14 @@
         }
       }
     },
+    "/inbox": {"get":{"summary":"站内消息列表","responses":{"200":{"description":"成功"}}}},
+    "/inbox/read": {"post":{"summary":"标为已读","requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string","maxLength":64},"all":{"type":"boolean"}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/inbox/reminder": {"post":{"summary":"开启或关闭每日赛站内提醒","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["enabled"],"properties":{"enabled":{"type":"boolean"}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/shop/purchases": {"get":{"summary":"当前账号商城购买记录","responses":{"200":{"description":"成功"}}}},
     "/shop/goods/{id}/buy": {
       "post": {
         "summary": "按包兑换金币商品",
+        "requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"price":{"type":"integer","minimum":1,"maximum":99999},"quantity":{"type":"integer","minimum":1,"maximum":99}}}}}},
         "parameters": [
           {
             "name": "id",
@@ -2930,6 +3451,14 @@
                         },
                         "plus_only": {
                           "type": "boolean"
+                        },
+                        "purchase_blocked_reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "NO_PRACTICE_WORDS",
+                            null
+                          ]
                         },
                         "usable": {
                           "type": "boolean"
@@ -3010,6 +3539,14 @@
                         "plus_only": {
                           "type": "boolean"
                         },
+                        "purchase_blocked_reason": {
+                          "type": "string",
+                          "nullable": true,
+                          "enum": [
+                            "NO_PRACTICE_WORDS",
+                            null
+                          ]
+                        },
                         "usable": {
                           "type": "boolean"
                         },
@@ -3034,6 +3571,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/shop/goods/{id}/remove": {
+      "post": {
+        "summary": "卸下已佩戴的头像装扮或主题，保留所有权",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "Idempotency-Key", "in": "header", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {"application/json": {"schema": {"type": "object", "properties": {
+              "looks": {"type": "object", "additionalProperties": {"type": "string"}}
+            }}}}
           }
         }
       }
@@ -7145,7 +7699,21 @@
     "/training/books/{book_id}/units/{unit_id}": {
       "get": {
         "operationId": "animal_unit",
+        "description": "整单元入口以 games[].practice.count 大于零作为可开局条件，games[].available 与其一致。旧 counts、tier_counts 和 level_counts 仅用于分档诊断。",
         "parameters": [
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "description": "free 可访问任意已发布单元并只读取自由训练记录。默认 map 保持地图解锁检查。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "map",
+                "free"
+              ]
+            }
+          },
           {
             "in": "path",
             "name": "book_id",
@@ -7174,7 +7742,16 @@
                 "schema": {
                   "additionalProperties": true,
                   "properties": {
-                    "mastery_coverage": {"$ref": "#/components/schemas/TextbookMasteryCoverage"},
+                    "mastery_coverage": {
+                      "$ref": "#/components/schemas/TextbookMasteryCoverage"
+                    },
+                    "free_practice": {
+                      "type": "boolean"
+                    },
+                    "practiced_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
                     "word_tiers": {
                       "type": "array",
                       "items": {
@@ -7204,6 +7781,59 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "phonetic": {
+                            "type": "string",
+                            "description": "Reference IPA matching the playable pronunciation."
+                          },
+                          "audio_url": {
+                            "type": "string",
+                            "description": "Relative URL of the word or phrase MP3."
+                          },
+                          "audio_locale": {
+                            "type": "string",
+                            "enum": [
+                              "en-US",
+                              "en-GB"
+                            ]
+                          },
+                          "audio_source": {
+                            "type": "string",
+                            "enum": [
+                              "synthetic"
+                            ],
+                            "description": "A synthesized pronunciation, not a human recording."
+                          },
+                          "spoken_text": {
+                            "type": "string",
+                            "description": "Word or phrase actually pronounced by the clip."
+                          },
+                          "pronunciations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "ipa": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "textbook",
+                                    "dictionary",
+                                    "synthetic"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "ipa",
+                                "label",
+                                "source"
+                              ]
+                            }
+                          },
                           "id": {
                             "type": "string"
                           },
@@ -7424,7 +8054,8 @@
                   "count": {
                     "maximum": 20,
                     "minimum": 0,
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "整单元训练省略或填 0 时目标为 8 词，实际题数以返回值为准。"
                   },
                   "difficulty": {
                     "enum": [
@@ -7432,7 +8063,8 @@
                       "normal",
                       "hard"
                     ],
-                    "type": "string"
+                    "type": "string",
+                    "description": "与 level、word_tier 都省略时默认从整个单元自动选题，不固定难度。"
                   },
                   "game": {
                     "enum": [
@@ -7476,6 +8108,7 @@
                   "source": {
                     "enum": [
                       "unit",
+                      "free",
                       "review",
                       "repeat",
                       "continue",
@@ -7498,7 +8131,7 @@
                       "core",
                       "stretch"
                     ],
-                    "description": "教材词汇范围，独立于玩法题面难度。默认 all，不跨档补题。",
+                    "description": "显式过滤词档用。默认 all 表示整个单元，不指定 difficulty 时自动选题。",
                     "default": "all"
                   },
                   "level": {
@@ -7572,6 +8205,7 @@
     "/training/rounds/{id}/abandon": {
       "post": {
         "operationId": "abandon_animal_round",
+        "description": "结束本人的活动回合。题库撤下后也允许结束；已撤下的回合不会返回题面或补发奖励。",
         "parameters": [
           {
             "in": "path",
@@ -7665,7 +8299,8 @@
                       "compare",
                       "defer",
                       "complete",
-                      "hint"
+                      "hint",
+                      "tool_hint"
                     ],
                     "type": "string"
                   },
@@ -8078,13 +8713,24 @@
         ]
       }
     },
+    "/companion/growth": {
+      "get": {
+        "operationId": "companionGrowth",
+        "summary": "Read permanent Xiaode decorations, actions and book badges for the current learner",
+        "tags": ["Animal Station"],
+        "responses": {
+          "200": {"description": "Current learner's permanent companion awards", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CompanionGrowth"}}}},
+          "401": {"description": "Login required"}
+        }
+      }
+    },
     "/station": {
       "get": {
         "operationId": "stationHome",
         "tags": [
           "Animal Station"
         ],
-        "summary": "查看栗栗、故事、任务和工程",
+        "summary": "查看小得、故事、任务和工程",
         "security": [
           {
             "bearer": []
@@ -8122,7 +8768,7 @@
         "tags": [
           "Animal Station"
         ],
-        "summary": "为当前学员档案领养栗栗",
+        "summary": "为当前学员档案领养小得",
         "security": [
           {
             "bearer": []
@@ -9224,11 +9870,14 @@
         ]
       }
     },
+    "/me/support/history": {"get":{"summary":"当前账号的反馈记录","responses":{"200":{"description":"成功"}}}},
     "/me/support": {
       "get": {
         "operationId": "supportStatus",
         "summary": "查看本人最近一次服务申请的处理状态",
-        "tags": ["账号与教材"],
+        "tags": [
+          "账号与教材"
+        ],
         "parameters": [
           {
             "in": "query",
@@ -9236,7 +9885,12 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["feedback", "partner", "author", "close_account"]
+              "enum": [
+                "feedback",
+                "partner",
+                "author",
+                "close_account"
+              ]
             }
           }
         ],
@@ -9249,18 +9903,43 @@
                   "type": "object",
                   "properties": {
                     "receipt": {
-                      "type": ["object", "null"],
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
-                        "id": {"type": "string"},
-                        "kind": {"type": "string"},
-                        "status": {"type": "string", "enum": ["received", "processing", "resolved"]},
-                        "at": {"type": "integer"},
-                        "handled_at": {"type": "integer"}
+                        "id": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "received",
+                            "processing",
+                            "resolved"
+                          ]
+                        },
+                        "at": {
+                          "type": "integer"
+                        },
+                        "handled_at": {
+                          "type": "integer"
+                        }
                       },
-                      "required": ["id", "kind", "status", "at"]
+                      "required": [
+                        "id",
+                        "kind",
+                        "status",
+                        "at"
+                      ]
                     }
                   },
-                  "required": ["receipt"]
+                  "required": [
+                    "receipt"
+                  ]
                 }
               }
             }
@@ -9328,7 +10007,14 @@
                   },
                   "confirmation": {
                     "type": "boolean"
-                  }
+                  },
+                  "images": {"type":"array","maxItems":3,"items":{"type":"string","maxLength":1398104}},
+                  "plan": {"type":"object","required":["name","wechat","channels","adult","terms"],"properties":{
+                    "name":{"type":"string","maxLength":40},"wechat":{"type":"string","maxLength":80},
+                    "channels":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","enum":["parents","education","school","other"]}},
+                    "adult":{"type":"boolean"},"terms":{"type":"string","maxLength":30},"note":{"type":"string","maxLength":500},
+                    "phone":{"type":"string","maxLength":40},"region":{"type":"string","maxLength":60}
+                  }}
                 },
                 "required": [
                   "kind"
@@ -9935,6 +10621,273 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spaced-review": {
+      "get": {
+        "operationId": "spacedReviewOverview",
+        "summary": "读取今日到期与未来七天计划",
+        "tags": [
+          "遗忘曲线复习"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "复习状态与当前可见信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpacedReviewOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需登录"
+          },
+          "409": {
+            "description": "复习状态已变化"
+          }
+        }
+      }
+    },
+    "/spaced-review/sessions": {
+      "post": {
+        "operationId": "startSpacedReview",
+        "summary": "开始或恢复一组到期词",
+        "tags": [
+          "遗忘曲线复习"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "复习状态与当前可见信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpacedReviewSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需登录"
+          },
+          "409": {
+            "description": "复习状态已变化"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spaced-review/sessions/{id}": {
+      "get": {
+        "operationId": "getSpacedReview",
+        "summary": "读取本人的复习回合",
+        "tags": [
+          "遗忘曲线复习"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "复习状态与当前可见信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpacedReviewSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需登录"
+          },
+          "409": {
+            "description": "复习状态已变化"
+          }
+        }
+      }
+    },
+    "/spaced-review/sessions/{id}/reveal": {
+      "post": {
+        "operationId": "revealSpacedCard",
+        "summary": "查看当前复习卡的释义与发音",
+        "tags": [
+          "遗忘曲线复习"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "复习状态与当前可见信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpacedReviewSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需登录"
+          },
+          "409": {
+            "description": "复习状态已变化"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "card_id": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "card_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spaced-review/sessions/{id}/answer": {
+      "post": {
+        "operationId": "rateSpacedCard",
+        "summary": "自评并设置下次复习时间",
+        "tags": [
+          "遗忘曲线复习"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "复习状态与当前可见信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpacedReviewSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需登录"
+          },
+          "409": {
+            "description": "复习状态已变化"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "card_id": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 32
+                  },
+                  "rating": {
+                    "type": "string",
+                    "enum": [
+                      "remembered",
+                      "forgot"
+                    ]
+                  }
+                },
+                "required": [
+                  "card_id",
+                  "rating"
+                ],
+                "additionalProperties": false
               }
             }
           }

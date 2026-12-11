@@ -31,7 +31,7 @@ COLLECTION = (
         price=80,
         slot="treehouse",
         icon="🌙",
-        description="为栗栗的树屋点亮一片月色。",
+        description="为小得的树屋点亮一片月色。",
     ),
     dict(
         id="badge-trail",
@@ -142,6 +142,7 @@ def ledger_label(entry):
     prefixes = (
         ("lottery:", "每日抽奖", "lottery"),
         ("training:", "教材练习与复习", "learning"),
+        ("course-route:", "教材关卡首通", "learning"),
         ("plus/training:", "PLUS 教材练习加成", "learning"),
         ("checkin/", "学习签到", "learning"),
         ("daily:completion:", "每日赛完赛", "contest"),

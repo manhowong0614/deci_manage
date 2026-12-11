@@ -51,10 +51,14 @@ def target_rotation(date, grade, pool):
     return selected, rng
 
 
-def build_pack(date, grade, vocab):
+def build_pack(date, grade, vocab, selected_words=None):
     cohorts, phonetics, words = vocab
     pool = cohorts[str(grade)].split()
     selected, rng = target_rotation(date, grade, pool)
+    if selected_words is not None:
+        rules.require(len(selected_words) == 10 and len(set(selected_words)) == 10
+                      and all(head in pool for head in selected_words), "请选择 10 个不重复的本年级词")
+        selected = selected_words
     kinds = list(Counter(rules.FORMAT).elements())
     questions = []
     for i, (head, kind) in enumerate(zip(selected, kinds), 1):

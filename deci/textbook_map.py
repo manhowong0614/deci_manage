@@ -7,7 +7,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
-from . import store as s
+from . import chapter_route, store as s
 from .catalog import catalog_book
 from .challenge_bank import DIFFICULTIES, GAMES, SPECIALTIES, independent_form, require
 from .challenge_progress import (
@@ -62,6 +62,12 @@ def form_choices(word, ability, state):
 
 
 def focus_plan(content, p):
+    route, pairs = chapter_route.plan(content, p)
+    if route:
+        step = route['next']
+        if not step:
+            return dict(action='choose', unavailable={}), []
+        return dict(action='practice' if pairs else 'unavailable', route_step=step, unavailable={}), pairs
     gap = gates(content, p)
     day = today()
     required = required_by_word(content)
@@ -116,6 +122,19 @@ def focus_plan(content, p):
     ), [(wid, form)]
 
 
+def reserved_pairs(content, used=(), excluded=()):
+    used, excluded = set(used), set(excluded)
+    pairs = []
+    for word in content["words"]:
+        if word["id"] in excluded:
+            continue
+        form = next((f for f in word["forms"] if f.get("mastery_only") and f.get("available", True)
+                     and f["id"] not in used), None)
+        if form:
+            pairs.append((word["id"], form))
+    return pairs
+
+
 def mastery_status(content, p):
     book, unit = content["book_id"], content["unit_id"]
     if milestones(book, unit, p)["stars"] >= 3:
@@ -126,18 +145,25 @@ def mastery_status(content, p):
     used = set(s.get("map_mastery_seen", [book, unit], []))
     shown = s.get("map_answer_exposure", [book, unit], {})
     recent = {wid for wid, at in shown.items() if s.now() - at < 300}
-    viable = {
-        w["id"]: next(
-            (f for f in w["forms"] if f.get("mastery_only") and f.get("available", True) and f["id"] not in used), None
-        )
-        for w in content["words"]
-    }
-    pairs = [(wid, form) for wid, form in viable.items() if form and wid not in recent]
+    pairs = reserved_pairs(content, used, recent)
     if not needed or len(pairs) < needed:
         return dict(state="unavailable", needed=needed, available=len(pairs)), []
     return dict(state="ready", needed=needed, available=len(pairs), correct_required=(4 * needed + 4) // 5), pairs[
         :needed
     ]
+
+
+def remember_visible_mastery_form(round_):
+    """Freeze used IDs only as each reserved prompt becomes visible to the learner."""
+    if round_["source"] != "mastery" or round_["state"] != "active":
+        return
+    current = next((item for item in round_["items"] if item["status"] == "open"), None)
+    if current:
+        key = [round_["book_id"], round_["unit_id"]]
+        seen = set(s.get("map_mastery_seen", key, []))
+        identifier = current["form"]["id"]
+        if identifier not in seen:
+            s.put("map_mastery_seen", key, sorted(seen | {identifier}))
 
 
 def active_for_book(book, rows):
@@ -147,9 +173,10 @@ def active_for_book(book, rows):
         return None
     if r["state"] == "active" and r["expires_at"] <= s.now():
         return None
-    if not any(n["unit_id"] == r["unit_id"] and n["unlocked"] for n in rows):
+    free = r.get("free_practice", False)
+    if not any(n["unit_id"] == r["unit_id"] and n["published" if free else "unlocked"] for n in rows):
         return None
-    return dict(round_id=rid, unit_id=r["unit_id"], state=r["state"])
+    return dict(round_id=rid, unit_id=r["unit_id"], state=r["state"]), free
 
 
 def map_payload(book):
@@ -158,7 +185,9 @@ def map_payload(book):
     raw = map_rows(book, meta=meta)
     groups = chapters(meta, s.get("map_chapters", book, owner=CATALOG))
     themes = {uid: group for group in groups for uid in group["units"]}
-    active = active_for_book(book, raw)
+    running = active_for_book(book, raw)
+    active = running[0] if running and not running[1] else None
+    free_active = running[0] if running and running[1] else None
     last = s.get("map_position", [book, meta["version"]])
     result = []
     for node in raw:
@@ -168,13 +197,21 @@ def map_payload(book):
         current = metrics(content, p) if content else {k: node[k] for k in ("total", "mastered", "covered", "percent")}
         group = themes[uid]
         history = milestones(book, uid, p) if node["unlocked"] else dict(stars=0, earned={})
-        gate = gates(content, p) if content else None
+        route = None
+        if chapter_route.stages(content):
+            if node['unlocked']:
+                route, _ = chapter_route.plan(content, p)
+            else:
+                route = dict(total=len(chapter_route.stages(content)), passed=0)
+        gate = gates(content, p) if content and not route else None
         played = bool(p["history"] or history["stars"])
         rec = None
         mastery = None
         if node["unlocked"] and content:
-            rec, _ = focus_plan(content, p)
-            rec.update(book_id=book, unit_id=uid)
+            rec = (dict(action='practice' if route['next']['available'] else 'unavailable', route_step=route['next'])
+                   if route and route['next'] else None if route else focus_plan(content, p)[0])
+            if rec:
+                rec.update(book_id=book, unit_id=uid)
             mastery, _ = mastery_status(content, p)
         state = (
             "unpublished"
@@ -197,7 +234,8 @@ def map_payload(book):
                 star_count=history["stars"],
                 stars=history,
                 gates=gate,
-                mastery_coverage=mastery_inventory(content, history=p["history"]) if content else None,
+                mastery_coverage=mastery_inventory(content, history=p["history"]) if content and not route else None,
+                **({'chapter_route': route} if route else {}),
                 needs_consolidation=bool(p["clear"] and gate and not passes(gate)),
                 recommendation=rec,
                 mastery=mastery,
@@ -231,6 +269,7 @@ def map_payload(book):
         units=result,
         current_unit=current_node,
         active=active,
+        free_active=free_active,
         progress=dict(total=sum(n["total"] for n in result), mastered=sum(n["mastered"] for n in result)),
     )
 

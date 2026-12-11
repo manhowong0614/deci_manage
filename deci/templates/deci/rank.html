@@ -10,7 +10,7 @@
   <div class="highlight"><div class="highlight-copy"><div class="highlight-label">最佳首次答对率</div>
     <div class="hero-number">{{rows.length ? rows[0].rate+'%' : '—'}}</div>
     <div class="hero-caption">{{rows.length ? rows[0].theme+' · '+rows[0].name : '完成一次挑战，记录你的起点。'}}</div></div>
-    <img class="highlight-art trophy" src="/deci/static/assets/atlas/rank.png"></div>
+    <img class="highlight-art trophy" src="{{ image_url('assets/atlas/rank.png') }}"></div>
   <div class="journal-card"><div class="spread"><span class="journal-section">个人战绩</span><span class="small">{{rows.length}} 场</span></div>
     <div v-for="(item, index) in rows" :key="item.id" class="journal-row"><span :class="'rank-position ' + (index===0?'first':'')">{{index+1}}</span>
       <div class="row-main"><div class="row-title">{{item.theme}}</div><div class="small">{{item.name}} · {{item.date}}</div></div>

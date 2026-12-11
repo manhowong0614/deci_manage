@@ -94,6 +94,20 @@ def close_day(day, grade):
             assigned = seats(day)
             final = ranked(r for r in normal if assigned.get(r["owner"], {}).get("grade") == grade)
         s.put("dc_day_board", "closed", dict(normal=normal, final=final, cancelled=cancelled), owner=owner)
+        if normal:
+            from .inbox import send
+            previous = {}
+            for offset in range(1, 15):
+                prior = read_day(day - timedelta(days=offset), grade) or {}
+                for row in prior.get("normal", []):
+                    previous.setdefault(row["owner"], row["rank"])
+            for row in normal:
+                rank = row["rank"]
+                old = previous.get(row["owner"])
+                detail = f'{day.isoformat()} 同年级正式日榜第 {rank} 名'
+                if old and old != rank:
+                    detail += f'，比上次正式排名{"上升" if old > rank else "下降"} {abs(old-rank)} 位'
+                send([day.isoformat(), grade], 'rank', '每日挑战已定榜', detail + '。', f'daily_board:{day.isoformat()}:{grade}', owner=row['owner'])
     db.session.commit()
 
 

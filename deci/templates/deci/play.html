@@ -3,7 +3,7 @@
 <div :class="'skin ' + (night?'night':'') + ' ' + (motion==='quiet'?'quiet':'lively') + ' ' + (booting?'':'arrived')" :style="palette">
 {% endraw %}{% include 'deci/welcome.html' %}{% raw %}
 
-<div class="wrap"><div class="spread"><div class="page-title"><img class="page-icon" :src="'/deci/static/assets/atlas/' + (icon) + '.png'"><span class="section">{{title}}</span></div><span class="pill">{{theme}}</span></div>
+<div class="wrap"><div class="spread"><div class="page-title"><img class="page-icon" :src="atlasImage(icon)"><span class="section">{{title}}</span></div><span class="pill">{{theme}}</span></div>
 <template v-if="(total &amp;&amp; phase!=='result')">{% endraw %}{% include 'deci/guide.html' %}{% raw %}
 </template>
 <word-preview v-if="(total &amp;&amp; !count &amp;&amp; !answered &amp;&amp; phase!=='result')" :words="previewWords" :title="theme" label="预览本局词"></word-preview>

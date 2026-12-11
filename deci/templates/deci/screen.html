@@ -5,7 +5,7 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · 得词</title>
-  <link rel="icon" href="{{ url_for('deci.static', filename='assets/brand/kingfisher.png') }}">
+  <link rel="icon" href="{{ image_url('assets/brand/kingfisher.png') }}">
   <link rel="stylesheet" href="{{ url_for('deci.static', filename='app.css') }}">
   {% if page in ('home','route','profile','settings','library','rank','game','play') %}
   <link rel="stylesheet" href="{{ url_for('deci.static', filename='pages/' ~ page ~ '/' ~ page ~ '.css') }}">
@@ -20,12 +20,13 @@
   <nav class="web-tabs" aria-label="得词导航">
     {% for key, label in tabs.items() %}
     <a href="{{ url_for('deci.screen', page=key) }}"{% if key == page %} aria-current="page"{% endif %}>
-      <img alt="" src="{{ url_for('deci.static', filename='assets/atlas/' ~ key ~ ('' if key == page else '-idle') ~ '.png') }}">{{ label }}
+      <img alt="" src="{{ image_url('assets/atlas/' ~ key ~ ('' if key == page else '-idle') ~ '.png') }}">{{ label }}
     </a>
     {% endfor %}
   </nav>
   {% endif %}
   <output id="notice" role="status"></output>
+  <script type="application/json" id="atlas-images">{{ atlas_images() | tojson }}</script>
   <script type="module" src="{{ url_for('deci.static', filename='main.js') }}"></script>
 </body>
 </html>
