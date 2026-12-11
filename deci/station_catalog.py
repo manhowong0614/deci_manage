@@ -47,7 +47,7 @@ MAPPINGS = {
 }
 SCENES = {
     ("C01", 0): ("under", "Take the path under the roof to the low platform.", ["檐下小路", "露天坡道"]),
-    ("C01", 1): ("across", "Move to the platform across the branch.", ["枝桥对面的平台", "栗栗脚边的平台"]),
+    ("C01", 1): ("across", "Move to the platform across the branch.", ["枝桥对面的平台", "小得脚边的平台"]),
     ("C01", 2): ("across", "Hang the lantern on the hook across the gap.", ["缺口对岸的挂钩", "脚边的挂钩"]),
     ("C02", 0): ("beside", "Bring the piece of wood beside the bell.", ["铃铛边的木片", "箱子后面的木片"]),
     ("C02", 1): ("under", "Put the bell under the shelf.", ["架子下面", "架子上面"]),
@@ -57,7 +57,7 @@ SCENES = {
     ("C03", 2): ("across", "Find the nest across the stream.", ["溪流另一边的鸟巢", "溪流这边的鸟巢"]),
 }
 TRIAL = dict(
-    title="帮栗栗送盏灯",
+    title="帮小得送盏灯",
     prompt="Take the path under the roof.",
     choices=[dict(id="roof", label="檐下小路"), dict(id="open", label="露天小路")],
 )

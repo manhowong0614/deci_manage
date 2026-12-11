@@ -4,18 +4,18 @@ from copy import deepcopy
 import random
 
 import click
-from flask import current_app, g
+from flask import g
 from flask.cli import with_appcontext
 
 from ext import db
 from . import store as s
+from . import chapter_route, shop_goods, unit_practice
+from .spaced_cards import note_training
 from .accounts import money
 from .api import endpoint
-from .challenge_bank import DIFFICULTIES, GAMES, SPECIALTIES, allowed_choice, grade, grade_speech
-from .challenge_release import mastery_inventory
+from .challenge_bank import GAMES, SPECIALTIES, allowed_choice, grade, grade_speech
 from .challenge_progress import (
     access,
-    authorize_unit,
     award_star,
     board_pool,
     due_list,
@@ -24,7 +24,6 @@ from .challenge_progress import (
     metrics,
     milestones,
     passes,
-    pool,
     progress,
     record_evidence,
     specialty_metrics,
@@ -32,23 +31,12 @@ from .challenge_progress import (
     today,
     unlocked_successor,
 )
-from .textbook_map import focus_plan, map_payload, mastery_status
+from .textbook_map import focus_plan, mastery_status, remember_visible_mastery_form
 from .learning_activity import animal_attempts, animal_source, client_reward, revise_animal_event, stamp_event
-from .training_levels import (
-    FORM_PROFILES,
-    TRAINING_LEVELS,
-    WORD_TIERS,
-    level_counts,
-    level_for,
-    level_options,
-    tier_summary,
-)
+from .training_catalog import RULES_VERSION, SPEECH_RULES, public_game, speech_judge
+from .training_levels import TRAINING_LEVELS, level_for
+from .training_round_state import POINTER, ROUND, abandon, active, catalog_block, owned_round, read_round
 
-ROUND = "animal_round"
-POINTER = "animal_pointer"
-RULES_VERSION = "1.1"
-PLAYABLE = {"active", "pending"}
-SPEECH_RULES = {"speech_word", "speech_slots", "speech_features"}
 RATING = {"correct", "incorrect"}
 ACTIONS = {
     "play": {"media_id"},
@@ -59,109 +47,27 @@ ACTIONS = {
     "defer": set(),
     "complete": {"clip_id"},
     "hint": set(),
+    "tool_hint": set(),
 }
 
 
-def speech_judge():
-    value = current_app.config.get("DECI_SPEECH_JUDGE")
-    return value if callable(value) else None
+def hint_positions(item):
+    form = item["form"]
+    answer = form["answer"]["accepted"][0]
+    mask = form["face"].get("mask", "_" * len(answer))
+    return [(i, ch) for i, ch in enumerate(answer) if i < len(mask) and mask[i] == "_" and ch.isalpha()]
 
 
-def public_game(game):
-    spec = GAMES[game]
-    policy = "completion" if spec.rule == "echo" or (spec.rule in SPEECH_RULES and not speech_judge()) else "scored"
-    return dict(
-        id=game,
-        title=spec.title,
-        category=game[0],
-        interaction=spec.rule,
-        ability=spec.ability,
-        exploration=spec.ability is None,
-        scoring=policy,
-        difficulty_profiles=dict(zip(DIFFICULTIES, FORM_PROFILES[game])),
+def can_use_spelling_card(r, item):
+    return (
+        r["source"] == "free"
+        and r["game"] in ("W01", "W02")
+        and item is not None
+        and item.get("first") is None
+        and not item.get("tool_hint_letter")
+        and all(key in item["played"] for key in GAMES[r["game"]].media)
+        and len(hint_positions(item)) >= 3
     )
-
-
-@endpoint("GET", "/training/games")
-def games():
-    return dict(rules_version=RULES_VERSION, items=[public_game(game) for game in GAMES])
-
-
-@endpoint("GET", "/training/books/{id}/map")
-def training_map(id):
-    return map_payload(id)
-
-
-def eligible(unit, progress_, game, difficulty, *, cold=False, review=False, word_tier="all"):
-    forms = pool(unit, progress_, game, difficulty, cold=cold, review=review, word_tier=word_tier)
-    return board_pool(forms) if GAMES[game].rule == "board" else forms
-
-
-@endpoint("GET", "/training/books/{book_id}/units/{unit_id}")
-def training_unit(book_id, unit_id):
-    unit = access(book_id, unit_id)
-    p = progress(book_id, unit_id)
-    recommendation, _ = focus_plan(unit, p)
-    word_tiers = {w["id"]: w["word_tier"] for w in unit["words"]}
-
-    def by_tier(game, cold=False):
-        matrix = {tier: {} for tier in WORD_TIERS}
-        overall = {}
-        constrain = board_pool if GAMES[game].rule == "board" else lambda forms: forms
-        for difficulty in DIFFICULTIES:
-            forms = pool(unit, p, game, difficulty, cold=cold)
-            overall[difficulty] = len(constrain(forms))
-            for tier in matrix:
-                matrix[tier][difficulty] = len(
-                    constrain({wid: f for wid, f in forms.items() if word_tiers[wid] == tier})
-                )
-        return overall, matrix
-
-    entries = []
-    for game in GAMES:
-        entry = public_game(game)
-        entry["counts"], entry["tier_counts"] = by_tier(game)
-        entry["level_counts"] = level_counts(entry["tier_counts"])
-        if game == "W03":
-            entry["cold_counts"], entry["cold_tier_counts"] = by_tier(game, cold=True)
-            entry["cold_level_counts"] = level_counts(entry["cold_tier_counts"])
-        entry["available"] = bool(sum(entry["counts"].values()) or sum(entry.get("cold_counts", {}).values()))
-        entries.append(entry)
-    return dict(
-        book_id=book_id,
-        unit_id=unit_id,
-        version=unit["version"],
-        word_tiers=tier_summary(unit),
-        levels=level_options(unit),
-        games=entries,
-        metrics=metrics(unit, p),
-        specialties=specialty_metrics(unit, p),
-        gates=gates(unit, p),
-        mastery_coverage=mastery_inventory(unit, history=p["history"]),
-        stars=milestones(book_id, unit_id, p),
-        recommendation=recommendation,
-        mastery=mastery_status(unit, p)[0],
-        words=[{k: w[k] for k in ("id", "headword", "gloss_zh", "word_tier")} for w in unit["words"]],
-    )
-
-
-def read_round(id):
-    r = s.get(ROUND, id)
-    s.check(r, "NOT_FOUND", 404)
-    if r["state"] == "active" and s.now() >= r["expires_at"]:
-        r["state"] = "expired"
-    if r["state"] in PLAYABLE:
-        authorize_unit(r["book_id"], r["unit_id"])
-    return r
-
-
-def active():
-    rid = s.get(POINTER, "active")
-    if rid:
-        r = read_round(rid)
-        if r["state"] in PLAYABLE:
-            return r
-    return None
 
 
 @endpoint("GET", "/training/home")
@@ -175,7 +81,7 @@ def reviews():
     return due_list()
 
 
-def board_for(items, rid):
+def board_for(items, rid, *, whole_unit=False):
     cards = []
     for item in items:
         form = item["form"]
@@ -190,7 +96,7 @@ def board_for(items, rid):
         item["pair"] = [mapping[x] for x in form["answer"]["pair"]]
     random.Random(rid).shuffle(cards)
     if items[0]["form"]["game"] == "R01":
-        difficulty = items[0]["form"]["difficulty"]
+        difficulty = "normal" if whole_unit else items[0]["form"]["difficulty"]
         if difficulty == "easy":
             cards.sort(key=lambda card: card["side"])
         elif difficulty == "hard":
@@ -265,6 +171,8 @@ def item_view(item, *, board=False, show=False):
         )
         if "hint_letter" in item:
             out["hint_letter"] = item["hint_letter"]
+        if "tool_hint_letter" in item:
+            out["tool_hint_letter"] = item["tool_hint_letter"]
         if "phase_first" in item:
             out["phase_first"] = item["phase_first"]
         if form["game"] == "S01":
@@ -316,6 +224,16 @@ def view(r):
     )
     if level := level_for(public["word_tier"], public["difficulty"]):
         public["level"] = level
+    if r.get("whole_unit"):
+        public["whole_unit"] = True
+    if r.get("free_practice"):
+        public["free_practice"] = True
+    if r.get("route_step"):
+        public["route_step"] = r["route_step"]
+    if r.get("closed_by_catalog"):
+        return dict(public, current_form_id=None, items=[])
+    if r["state"] == "active" and can_use_spelling_card(r, current):
+        public["spelling_card_count"] = shop_goods.spelling_stock()
     if board:
         cleared = [cid for i in r["items"] if i.get("completed") for cid in i["pair"]]
         public["board"] = dict(cards=r["cards"], cleared_card_ids=cleared, path_progress=len(cleared) // 2)
@@ -333,8 +251,12 @@ def training_round(id):
 
 def round_forms(body):
     source = body.get("source", "unit")
+    free = source == "free"
     word_tier = body.get("word_tier", "all")
     level = body.get("level")
+    if free:
+        s.check(not ({"level", "word_tier", "difficulty"} & body.keys()))
+    whole_unit = source in ("unit", "free") and level is None and word_tier == "all" and "difficulty" not in body
     if level is not None:
         s.check(source == "unit" and level in TRAINING_LEVELS and not ({"word_tier", "difficulty"} & body.keys()))
     if source in ("map", "mastery"):
@@ -345,14 +267,14 @@ def round_forms(body):
         plan, pairs = planner(content, progress(book, unit))
         s.check(pairs, "EMPTY_POOL", 409, recommendation=plan)
         form = pairs[0][1]
-        return content, form["game"], form["difficulty"], bool(form["face"].get("cold")), len(pairs), pairs, "all"
-    if source == "unit":
+        return content, form["game"], form["difficulty"], bool(form["face"].get("cold")), len(pairs), pairs, "all", False, False, plan.get("route_step")
+    if source in ("unit", "free"):
         s.check(not ("previous_id" in body or "revision" in body))
         book, unit, game = body.get("book_id"), body.get("unit_id"), body.get("game")
         difficulty, cold = body.get("difficulty", "normal"), body.get("cold", False)
         if level is not None:
             _, word_tier, difficulty = TRAINING_LEVELS[level]
-        count = body.get("count", 5)
+        count = (body.get("count") or unit_practice.TARGET) if whole_unit else body.get("count", 5)
     elif source == "review":
         s.check("previous_id" not in body and not ({"count", "cold", "word_tier"} & body.keys()))
         listing = due_list()
@@ -385,15 +307,26 @@ def round_forms(body):
         s.check("previous_id" in body and not (set(body) - {"source", "previous_id"}))
         previous = read_round(body["previous_id"])
         word_tier = previous.get("word_tier", "all")
+        whole_unit = previous.get("whole_unit", False)
+        free = previous.get("free_practice", False)
         s.check(previous["state"] == "settled", "WRONG_STATE", 409)
         s.check(previous["source"] != "mastery", "WRONG_STATE", 409)
         book, unit, game, difficulty, cold, count = (
             previous[k] for k in ("book_id", "unit_id", "game", "difficulty", "cold", "count")
         )
     s.check(book and unit and game in GAMES and (not cold or game == "W03"))
-    content = access(book, unit)
-    p = progress(book, unit)
-    forms = eligible(content, p, game, difficulty, cold=cold, review=source == "review", word_tier=word_tier)
+    content = access(book, unit, free_practice=free)
+    p = progress(book, unit, free_practice=free)
+    if whole_unit:
+        order = unit_practice.rotations(book, unit, free_practice=free).get(game, ())
+        mode = body.get("cold") if source in ("unit", "free") else None if source == "continue" else cold
+        practice, forms = unit_practice.plan(content, p, game, order, count=count, cold=mode)
+        if source in ("unit", "free", "continue"):
+            s.check(practice["count"], "EMPTY_POOL", 409, practice=practice)
+            cold = practice["cold"]
+    else:
+        forms = unit_practice.eligible(content, p, game, difficulty, cold=cold,
+                                       review=source == "review", word_tier=word_tier)
     if source in ("repeat", "mistakes"):
         available = {f["id"]: f for w in content["words"] for f in w["forms"] if f.get("available", True)}
         pairs = []
@@ -414,14 +347,17 @@ def round_forms(body):
     else:
         pairs = list(forms.items())[: count or len(forms)]
     s.check(pairs, "EMPTY_POOL", 409)
-    return content, game, difficulty, cold, count, pairs, word_tier
+    if whole_unit:
+        difficulties = {form["difficulty"] for _, form in pairs}
+        difficulty = next(iter(difficulties)) if len(difficulties) == 1 else "normal"
+    return content, game, difficulty, cold, count, pairs, word_tier, whole_unit, free, None
 
 
 @endpoint("POST", "/training/rounds")
 def start_training(body):
-    prior = active()
+    prior = active(retire_withdrawn=True)
     s.check(not prior, "ACTIVE_ROUND", 409, round_id=prior["id"] if prior else None)
-    content, game, difficulty, cold, count, pairs, word_tier = round_forms(body)
+    content, game, difficulty, cold, count, pairs, word_tier, whole_unit, free, route_step = round_forms(body)
     rid, now = s.uid(), s.now()
     items = [dict(word_id=wid, form=deepcopy(f), status="open", played=[]) for wid, f in pairs]
     r = dict(
@@ -443,19 +379,23 @@ def start_training(body):
         items=items,
         submissions=0,
     )
+    if whole_unit:
+        r["whole_unit"] = True
+    if free:
+        r["free_practice"] = True
+    if route_step:
+        r["route_step"] = route_step
     if GAMES[game].rule == "board":
-        r["cards"] = board_for(items, rid)
+        r["cards"] = board_for(items, rid, whole_unit=whole_unit)
     s.put(ROUND, rid, r)
     s.put(POINTER, "active", rid)
-    s.put(POINTER, "last", dict(book_id=r["book_id"], unit_id=r["unit_id"]))
-    from .catalog import catalog_book
+    if not free:
+        s.put(POINTER, "last", dict(book_id=r["book_id"], unit_id=r["unit_id"]))
+        from .catalog import catalog_book
 
-    meta = catalog_book(r["book_id"])
-    s.put("map_position", [r["book_id"], meta["version"]], dict(unit_id=r["unit_id"]))
-    if r["source"] == "mastery":
-        key = [r["book_id"], r["unit_id"]]
-        seen = set(s.get("map_mastery_seen", key, []))
-        s.put("map_mastery_seen", key, sorted(seen | {form["id"] for _, form in pairs}))
+        meta = catalog_book(r["book_id"])
+        s.put("map_position", [r["book_id"], meta["version"]], dict(unit_id=r["unit_id"]))
+    remember_visible_mastery_form(r)
     return view(r)
 
 
@@ -644,17 +584,20 @@ def handle_action(r, item, action, fields):
         return answer_item(r, item, fields["answer"])
     if action == "record":
         return handle_recording(r, item, fields)
-    if action == "hint":
+    if action in ("hint", "tool_hint"):
         only_keys(fields)
         s.check(r["game"] in ("W01", "W02") and "first" not in item)
         require_played(item, *spec.media)
-        form = item["form"]
-        answer = form["answer"]["accepted"][0]
-        mask = form["face"].get("mask", "_" * len(answer))
-        position = next((i for i, ch in enumerate(mask) if ch == "_" and answer[i].isalpha()), None)
-        s.check(position is not None)
-        item.update(assisted=True, hint_letter=dict(index=position, letter=answer[position]))
-        return "hint"
+        positions = hint_positions(item)
+        s.check(positions)
+        if action == "tool_hint":
+            s.check(can_use_spelling_card(r, item), "TOOL_UNAVAILABLE", 409)
+            shop_goods.spend_spelling_card()
+            extra, letter = positions[1]
+            item["tool_hint_letter"] = dict(index=extra, letter=letter)
+        position, letter = positions[0]
+        item.update(assisted=True, hint_letter=dict(index=position, letter=letter))
+        return action
     if action == "compare":
         only_keys(fields)
         s.check(spec.rule == "echo" and item.get("clips"))
@@ -698,7 +641,8 @@ def training_action(body, id):
     # Limit total attempts without counting rejected operations or retransmissions.
     s.check(r["submissions"] < 10000, "WRONG_STATE", 409)
     action = body["action"]
-    if r["source"] == "mastery":
+    no_help = r["source"] == "mastery" or r.get("route_step", {}).get("phase") == "challenge"
+    if no_help:
         s.check(action == "answer")
     fields = {k: v for k, v in body.items() if k not in ("action", "submission_id", "form_id")}
     if "cards" in r:
@@ -710,16 +654,19 @@ def training_action(body, id):
         s.check(body.get("form_id") == item["form"]["id"], "WRONG_STATE", 409)
         s.check(set(fields) <= ACTIONS[action])
         verdict = handle_action(r, item, action, fields)
-        if r["source"] == "mastery":
+        if no_help:
             s.check(verdict in RATING)
             item.update(status="done", completed=True)
     r["shown_form"] = item["form"]["id"]
     refresh_state(r)
+    remember_visible_mastery_form(r)
     feedback = dict(form_id=item["form"]["id"], verdict=verdict, status=item["status"], first=item.get("first"))
     if verdict == "incorrect" and item.get("field_feedback"):
         feedback["incorrect_fields"] = item["field_feedback"]
-    if action == "hint":
+    if action in ("hint", "tool_hint"):
         feedback["hint_letter"] = item["hint_letter"]
+    if action == "tool_hint":
+        feedback["tool_hint_letter"] = item["tool_hint_letter"]
     if action == "answer" and r["game"] == "H04":
         form = item["form"]
         answer = fields["answer"]
@@ -745,11 +692,11 @@ def training_action(body, id):
 
 @endpoint("POST", "/training/rounds/{id}/abandon")
 def abandon_training(body, id):
-    r = read_round(id)
-    s.check(r["state"] in ("active", "abandoned", "expired"), "WRONG_STATE", 409)
-    if r["state"] == "active":
-        r["state"] = "abandoned"
-        s.put(ROUND, id, r)
+    r = owned_round(id)
+    withdrawn = bool(catalog_block(r))
+    s.check(withdrawn or r["state"] in ("active", "abandoned", "expired"), "WRONG_STATE", 409)
+    if withdrawn or r["state"] == "active":
+        abandon(r, withdrawn=withdrawn)
     return view(r)
 
 
@@ -758,7 +705,6 @@ def rewards(r):
     eligible = [i for i in r["items"] if i.get("evidence") and i["first"] in RATING]
     if not eligible:
         return dict(coins=0, base_coins=0, plus_bonus=0, xp=0, first_coins=0, first_xp=0)
-    p = progress(b, u)
     day = today()
     daily = s.get("training_daily", day, dict(coins=0, xp=0))
     attempts = correct = 0
@@ -771,8 +717,12 @@ def rewards(r):
     coins = min(4 + 2 * correct, max(0, 100 - daily["coins"])) if attempts or correct else 0
     xp = min(6 + 3 * correct, max(0, 150 - daily["xp"])) if attempts or correct else 0
     s.put("training_daily", day, dict(coins=daily["coins"] + coins, xp=daily["xp"] + xp))
-    requirements = required_by_word(edition(b, u))
-    first = p["clear"] == "pending" and any(i["evidence"] in requirements.get(i["word_id"], []) for i in eligible)
+    first = False
+    if not r.get("free_practice"):
+        p = progress(b, u)
+        if p["clear"] == "pending":
+            requirements = required_by_word(edition(b, u))
+            first = any(i["evidence"] in requirements.get(i["word_id"], []) for i in eligible)
     bonus_coins, bonus_xp = (20, 30) if first else (0, 0)
     if first:
         p["clear"] = "paid"
@@ -787,29 +737,30 @@ def rewards(r):
                 xp=xp, first_coins=bonus_coins, first_xp=bonus_xp)
 
 
-def receipt(r, payment):
+def receipt(r, payment, content):
     book, unit = r["book_id"], r["unit_id"]
-    content = edition(book, unit)
-    p = progress(book, unit)
-    next_unit = unlocked_successor(book, unit) if p["clear"] else None
+    free = r.get("free_practice", False)
+    p = progress(book, unit, free_practice=free)
     supporting = {}
     for item in r["items"]:
         for word in item["form"].get("support_words", []):
             key = (word["headword"], word["gloss_zh"], word["source"], word["role"])
             supporting[key] = dict(word, id=s.digest(key)[:22])
-    return dict(
+    summary = dict(
         round_id=r["id"],
         **score(r),
         **payment,
         metrics=metrics(content, p),
-        specialties=specialty_metrics(content, p),
-        gates=gates(content, p),
-        stars=milestones(book, unit, p),
-        next_unit=next_unit,
-        newly_unlocked=r.get("unlocked_unit"),
-        first_pass=p["clear"],
         support_words=list(supporting.values()),
     )
+    if free:
+        return dict(summary, free_practice=True)
+    if r.get("route_result"):
+        summary['route_result'] = r['route_result']
+    return dict(summary, specialties=specialty_metrics(content, p), gates=gates(content, p),
+                stars=milestones(book, unit, p),
+                next_unit=unlocked_successor(book, unit) if p["clear"] else None,
+                newly_unlocked=r.get("unlocked_unit"), first_pass=p["clear"])
 
 
 @endpoint("POST", "/training/rounds/{id}/settle")
@@ -819,13 +770,16 @@ def settle_training(body, id):
         return r["receipt"]
     s.check(r["state"] == "pending", "WRONG_STATE", 409)
     book, unit = r["book_id"], r["unit_id"]
-    p = progress(book, unit)
+    content = edition(book, unit)
     if r["source"] == "mastery":
+        p = progress(book, unit)
         result = score(r)
         if p["clear"] and passes(gates(edition(book, unit), p)) and result["passed"]:
             award_star(book, unit, 3, id, p)
-    elif any(i.get("first") in RATING and not i.get("first_assisted") for i in r["items"]):
-        award_star(book, unit, 1, id, p)
+    elif r.get("route_step"):
+        r['route_result'] = chapter_route.settle(content, r)
+    elif not chapter_route.stages(content) and not r.get("free_practice") and any(i.get("first") in RATING and not i.get("first_assisted") for i in r["items"]):
+        award_star(book, unit, 1, id, progress(book, unit))
     if (
         r["source"] != "mastery"
         and not s.get("station_eligible", "textbook")
@@ -838,8 +792,10 @@ def settle_training(body, id):
     check_in = stamp_event(profile, animal_source(r), id, at, **animal_attempts(r))
     if check_in:
         s.save_profile(profile)
-    summary = receipt(r, payment)
+    note_training(r, content)
+    summary = receipt(r, payment, content)
     summary.update(check_in=check_in, wallet=client_reward(profile, payment["coins"] + payment["first_coins"]))
+    unit_practice.remember(r)
     r.update(state="settled", settled_at=at, receipt=summary)
     s.put(ROUND, id, r)
     return r["receipt"]
@@ -859,7 +815,8 @@ def resolve_review(r, item, verdict):
     if queued is not None:
         db.session.delete(queued)
     item.update(last=verdict, status="done" if verdict == "correct" else "reviewed", completed=True)
-    if item["first"] == "pending_review":
+    first_review = item["first"] == "pending_review"
+    if first_review:
         item["first"] = verdict
         record_evidence(r, item, verdict)
     s.log_event("animal_reviewed", round_id=r["id"], form_id=form_id, verdict=verdict)
@@ -867,7 +824,10 @@ def resolve_review(r, item, verdict):
         # The receipt updates its grading summary after review, but an issued payment never changes.
         payment = {key: r["receipt"][key] for key in ("coins", "base_coins", "plus_bonus", "xp", "first_coins", "first_xp")
                    if key in r["receipt"]}
-        r["receipt"] = dict(r["receipt"], **receipt(r, payment))
+        content = edition(r["book_id"], r["unit_id"])
+        if first_review:
+            note_training(r, content, items=[item])
+        r["receipt"] = dict(r["receipt"], **receipt(r, payment, content))
         revise_animal_event(r)
     refresh_state(r)
     s.put(ROUND, r["id"], r)

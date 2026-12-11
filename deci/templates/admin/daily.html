@@ -12,6 +12,29 @@
       <td>{{ row.pack.version|default('—') }}</td><td>{{ row.completed }}</td><td>{{ '已结算' if row.closed else '未结算' }}</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
+<section class="surface"><h2>按日期和年级设置挑战内容</h2>
+  <form class="inline-form" method="get" action="{{ url_for('.daily') }}">
+    <label>日期<input name="day" type="date" value="{{ day_selected }}" required></label>
+    <label>年级<select name="grade">{% for row in rows %}<option value="{{ row.grade }}" {% if row.grade==editor_grade %}selected{% endif %}>{{ row.grade }} 年级</option>{% endfor %}</select></label>
+    <button class="button" type="submit">打开编题</button>
+  </form>
+  <p class="muted">选择十个不同的本年级单词。系统生成选项、校验听音并配置拼写字母。当天已发布的版本不可替换，未来题包可换版。</p>
+  {% if configured_pack %}
+  <details><summary>查看当前已发布题包 · {{ configured_pack.version }}</summary>
+    <ol>{% for question in configured_pack.questions %}<li>{{ {'meaning':'词义选择','listening':'听音选择','spelling':'字母拼写'}[question.kind] }} · {{ question.sense }}</li>{% endfor %}</ol>
+  </details>
+  {% endif %}
+  <form class="stack" method="post" action="{{ url_for('.daily_editor_publish') }}">
+    {{ csrf_field() }}<input name="day" type="hidden" value="{{ day_selected }}"><input name="grade" type="hidden" value="{{ editor_grade }}">
+    <div class="two-col">
+    {% for head in selected_words %}
+    <label>{{ loop.index }} · {{ '词义选择' if loop.index<=4 else '听音选择' if loop.index<=7 else '字母拼写' }}<select name="word{{ loop.index0 }}" required>{% for word in pool %}<option {% if word==head %}selected{% endif %}>{{ word }}</option>{% endfor %}</select></label>
+    {% endfor %}
+    </div>
+    <label class="check"><input type="checkbox" name="confirmed" value="yes" required>已确认日期、年级及所选词，发布到小程序</label>
+    <button class="button primary" type="submit">生成并发布 10 题</button>
+  </form>
+</section>
 <section class="two-col">
   <div class="surface"><h2>发布日题包</h2><p class="muted">题包须经审校，固定包含 4 道词义、3 道听音和 3 道拼写。</p>
     <form class="stack" method="post" enctype="multipart/form-data" action="{{ url_for('.daily_publish') }}">{{ csrf_field() }}

@@ -59,6 +59,7 @@ def test_full_candidate_snapshot_changes_when_a_form_is_retired():
 
 def test_complete_candidate_publisher_commits_after_all_units(monkeypatch):
     from types import SimpleNamespace
+    from deci import inbox
     import deci.training_batch as batch
 
     editions, _ = inputs()
@@ -68,8 +69,10 @@ def test_complete_candidate_publisher_commits_after_all_units(monkeypatch):
     events = []
     monkeypatch.setattr(batch, "db", SimpleNamespace(session=SimpleNamespace(commit=lambda: events.append("commit"))))
     monkeypatch.setattr(batch, "install_unit", lambda unit, *_: events.append(unit["unit_id"]))
+    monkeypatch.setattr(batch.s, "get", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(inbox, "textbook", lambda identifier, *_: events.append("notice:" + identifier))
     publish_atomic(metadata, editions, groups)
-    assert events == ["u1", "u2", "commit"]
+    assert events == ["u1", "u2", "notice:book", "commit"]
 
     events.clear()
 

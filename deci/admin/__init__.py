@@ -11,6 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ext import db
 from .. import store as s
 from ..identity import Operator
+from ..image_assets import admin_sources
 
 admin = Blueprint("deci_admin", __name__, url_prefix="/deci/admin", template_folder="../templates")
 SESSION = "deci_admin_grant"
@@ -176,7 +177,8 @@ def admin_context():
 @admin.after_request
 def headers(response):
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        "default-src 'self'; img-src 'self' " + " ".join(admin_sources())
+        + "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     )
     return response
 

@@ -1,9 +1,10 @@
 import progressionModule from './progression.js'
 import rules from './challenge.js'
+import {atlasImage} from './image-assets.js'
 const worlds = [
-  { name: '风车原野', image: '/deci/static/assets/atlas/world-0.png' },
-  { name: '云帆空港', image: '/deci/static/assets/atlas/world-1.png' },
-  { name: '星轨天文台', image: '/deci/static/assets/atlas/world-2.png' }
+  { name: '风车原野', image: atlasImage('world-0') },
+  { name: '云帆空港', image: atlasImage('world-1') },
+  { name: '星轨天文台', image: atlasImage('world-2') }
 ]
 
 // Self-rated cards and personalised review decks do not award map stars.

@@ -15,6 +15,7 @@ from .audio_level_depth import disable_map, merge
 from .challenge_bank import GAMES, STATIC, media_url, require
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
 from .h04_audio import read_json, write_json
+from .image_assets import image_digest
 from .lexical_level_depth import publish_packages
 from .seven_games import assert_anchors, catalogue, editions_for
 from .training_audit import build_report
@@ -95,6 +96,9 @@ def candidate_media(rows):
             urls.update(c["image_url"] for c in face.get("choices", ()) if c.get("image_url"))
     signatures = {}
     for url in sorted(urls):
+        if digest := image_digest(url):
+            signatures[url] = digest
+            continue
         require(url.startswith("/deci/static/") and media_url(url), f"候选题包的素材不可在本地核验 {url}")
         target = STATIC / url.removeprefix("/deci/static/")
         with target.open("rb") as stream:
@@ -104,11 +108,16 @@ def candidate_media(rows):
 
 def publish_atomic(books, editions, grouped):
     """Call only after locking and validating the exact complete candidate in this transaction."""
+    from .inbox import textbook
+
     for book, packages in sorted(grouped.items()):
+        first_for_book = not s.get("game_unit_index", book, owner=CATALOG)
         for unit, _ in packages:
             edition = editions[book, unit]
             expected = [(w["id"], w["headword"], w["gloss_zh"]) for w in edition["words"]]
             install_unit(edition, books[book]["stage"], expected)
+        if packages and first_for_book:
+            textbook(book, books[book])
     db.session.commit()
 
 
@@ -189,6 +198,13 @@ def publish_full_training(candidate):
         require(checked == payload["units"], "候选题面已变化，须重新预检")
         require(candidate_media(checked) == payload["media"], "图音素材已变化，须重新预检")
         require_full_coverage(build_report(list(books.values()), editions, disabled))
+        from .challenge_textbooks import source_rows
+        from .training_acceptance import matrix_cases
+
+        _, official = source_rows()
+        cases, vocabulary = matrix_cases(books, official, editions, disabled)
+        require(len(cases) == FULL_SCOPE[2] and not vocabulary and all(c["state"] == "ready" for c in cases),
+                "实际开局题池或教材词汇与验收不一致，未提交")
         publish_atomic(books, editions, grouped)
     except OperationalError as exc:
         db.session.invalidate()

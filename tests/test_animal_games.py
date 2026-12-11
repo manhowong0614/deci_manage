@@ -471,10 +471,11 @@ def test_textbook_80_percent_unlock_and_reward_are_independent_of_exploration(ap
     player.action(exploring, answer={"ids": [ids["narrow"], ids["wide"]]})
     assert player.settle(exploring)["first_coins"] == 0
     assert not player.call(f"books/{BOOK}/map")["units"][1]["unlocked"]
-    round_ = player.start("R01", count=1)
+    round_ = player.start("R01")
     assert round_["items"][0]["form_id"] == "r01-alt"
     ids = {c["label"]: c["id"] for c in round_["board"]["cards"]}
     player.action(round_, answer={"ids": [ids["book"], ids["书"]]})
+    player.action(round_, answer={"ids": [ids["map"], ids["地图"]]})
     result = player.settle(round_)
     assert result["metrics"]["mastered"] == threshold and result["first_coins"] == 20
     assert player.settle(round_) == result

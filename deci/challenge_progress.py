@@ -28,8 +28,12 @@ def edition(book, unit):
     return current
 
 
-def progress(book, unit):
-    return s.get("unit_progress", [book, unit], dict(book_id=book, unit_id=unit, history={}, clear=None))
+def progress_kind(free_practice):
+    return "free_unit_progress" if free_practice else "unit_progress"
+
+
+def progress(book, unit, *, free_practice=False):
+    return s.get(progress_kind(free_practice), [book, unit], dict(book_id=book, unit_id=unit, history={}, clear=None))
 
 
 def specialty_targets(unit):
@@ -143,7 +147,7 @@ def map_rows(book, *, optional=False, meta=None):
     return result
 
 
-def authorize_unit(book, unit):
+def authorize_unit(book, unit, *, free_practice=False):
     """Check access without reading other units' progress or the frozen question bank."""
     meta = catalog_book(book)
     nodes = meta["units"] if meta else []
@@ -151,7 +155,7 @@ def authorize_unit(book, unit):
     s.check(position is not None, "NOT_FOUND", 404)
     index = s.get("game_unit_index", book, {}, owner=CATALOG)
     s.check(unit in index and index[unit]["total"], "CONTENT_UNPUBLISHED", 409)
-    if position:
+    if position and not free_practice:
         prerequisite = nodes[position - 1]["id"]
         before = progress(book, prerequisite)
         if before["clear"]:
@@ -167,8 +171,8 @@ def authorize_unit(book, unit):
         )
 
 
-def access(book, unit):
-    authorize_unit(book, unit)
+def access(book, unit, *, free_practice=False):
+    authorize_unit(book, unit, free_practice=free_practice)
     content = edition(book, unit)
     s.check(content and content["words"], "CONTENT_UNPUBLISHED", 409)
     return content
@@ -190,9 +194,10 @@ def review_kind(state, today_value):
     return None
 
 
-def pool(unit, p, game, difficulty, *, cold=False, review=False, word_tier="all"):
+def pool(unit, p, game, difficulty, *, cold=False, review=False, word_tier="all", practice_order=()):
     ability = GAMES[game].ability
     today_value = today()
+    order = {wid: index for index, wid in enumerate(practice_order)}
     selected = []
     for word in unit["words"]:
         if word_tier != "all" and word["word_tier"] != word_tier:
@@ -206,7 +211,7 @@ def pool(unit, p, game, difficulty, *, cold=False, review=False, word_tier="all"
             f
             for f in word["forms"]
             if f["game"] == game
-            and f["difficulty"] == difficulty
+            and (difficulty is None or f["difficulty"] == difficulty)
             and f.get("available", True)
             and not f.get("mastery_only", False)
             and bool(f["face"].get("cold")) == cold
@@ -221,12 +226,24 @@ def pool(unit, p, game, difficulty, *, cold=False, review=False, word_tier="all"
             ]
             forms = alternate if alternate or review else forms
         if forms:
+            if difficulty is None:
+                # Start with accessible forms, then grow difficulty as independent evidence accumulates.
+                preference = (
+                    ("hard", "normal", "easy") if state.get("level") == "P2" else
+                    ("normal", "easy", "hard") if state.get("level") == "P1" else
+                    ("easy", "normal", "hard")
+                )
+                forms.sort(key=lambda f: preference.index(f["difficulty"]))
             recent = state.get("by_game", {}).get(game)
             chosen = next((f for f in forms if f["id"] != recent), forms[0])
             rank = 0 if kind == "correction" else 1 if kind else 2 if not state.get("last_at") else 3
-            selected.append((rank, state.get("last_at", 0), wid, chosen))
-    selected.sort(key=lambda x: x[:2])
-    return {wid: form for _, _, wid, form in selected}
+            if difficulty is None:
+                priority = (rank if rank < 2 else 2, order.get(wid, -1), state.get("last_at", 0))
+            else:
+                priority = (rank, state.get("last_at", 0))
+            selected.append((priority, wid, chosen))
+    selected.sort(key=lambda x: x[0])
+    return {wid: form for _, wid, form in selected}
 
 
 def board_pool(forms):
@@ -319,7 +336,8 @@ def record_evidence(round_, item, verdict):
     b, u, wid = round_["book_id"], round_["unit_id"], item["word_id"]
     form = item["form"]
     ability = GAMES[form["game"]].ability
-    p = progress(b, u)
+    free = round_.get("free_practice", False)
+    p = progress(b, u, free_practice=free)
     old = p["history"].setdefault(wid, {}).get(ability, {})
     at = item["submitted_at"]
     # A human review of an older answer must not roll back a newer learning result.
@@ -329,10 +347,16 @@ def record_evidence(round_, item, verdict):
     item["evidence"] = ability
     content = s.get("game_edition", [b, u], owner=CATALOG)
     if content:
+        if verdict == "incorrect" and old.get("level") != "R0" and not free:
+            word = next((word["headword"] for word in content["words"] if word["id"] == wid), None)
+            if word:
+                from .inbox import word_added
+                word_added('training_wrong', s.digest([b, u, wid]), word)
+        from .chapter_route import stages
         p["metrics"] = metrics(content, p)
-        if not p["clear"] and passes(gates(content, p)):
+        if not free and not stages(content) and not p["clear"] and passes(gates(content, p)):
             p["clear"] = "pending"
             round_["new_clear"] = True
             round_["unlocked_unit"] = unlocked_successor(b, u)
             award_star(b, u, 2, round_["id"])
-    s.put("unit_progress", [b, u], p)
+    s.put(progress_kind(free), [b, u], p)

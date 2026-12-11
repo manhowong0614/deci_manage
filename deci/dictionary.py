@@ -8,6 +8,7 @@ from sqlalchemy import bindparam, text
 from ext import db
 from .api import ROOT, endpoint
 from .dictionary_catalog import category_tree, classification
+from .read_cache import cached
 from . import store as s
 
 MODULES = json.loads((ROOT / 'data/dictionary_modules.json').read_text(encoding="utf-8"))
@@ -20,6 +21,7 @@ CHILDREN = {
     "cognate": "part_of_speech, cognate_en, gloss_zh",
 }
 WORD = "word_id,book_slug,word_slug,headword,phonetic_us,phonetic_uk,memory_hint"
+MAX_VOCAB_ID = (1 << 63) - 1
 
 
 def audio_fields(fields):
@@ -58,6 +60,7 @@ def page(table, fields, key, clauses, params):
         cursor.isascii()
         and cursor.isdigit()
         and len(cursor) <= 19
+        and int(cursor) <= MAX_VOCAB_ID
         and size.isascii()
         and size.isdigit()
         and len(size) <= 3
@@ -76,6 +79,10 @@ def page(table, fields, key, clauses, params):
 def source_book(slug):
     if not slug:
         return None
+    return cached("dictionary-book", slug, lambda: load_source_book(slug))
+
+
+def load_source_book(slug):
     found = rows("""
         SELECT b.book_slug,b.title_zh,
                (SELECT COUNT(*) FROM deci_vocab_word w WHERE w.book_slug=b.book_slug) AS word_count
@@ -111,6 +118,10 @@ def book_flash_batch(slug):
 
 @endpoint("GET", "/dictionary/categories")
 def source_categories():
+    return cached("dictionary-categories", None, load_source_categories)
+
+
+def load_source_categories():
     books = rows("""
         SELECT b.book_id,b.book_slug,b.title_zh,b.cover_url,COUNT(w.word_id) AS word_count
         FROM deci_vocab_book b LEFT JOIN deci_vocab_word w ON w.book_slug=b.book_slug
@@ -151,10 +162,21 @@ def source_words():
 
 @endpoint("GET", "/dictionary/words/{id}")
 def source_detail(id):
-    s.check(id.isascii() and id.isdigit() and len(id) <= 19, "NOT_FOUND", 404)
-    found = rows(f"SELECT {audio_fields(WORD)} FROM deci_vocab_word WHERE word_id=:id", id=int(id))
-    s.check(found, "NOT_FOUND", 404)
-    word = with_audio(found[0])
+    s.check(id.isascii() and id.isdigit() and len(id) <= 19 and int(id) <= MAX_VOCAB_ID, "NOT_FOUND", 404)
+    word_id = int(id)
+    uses_audio = bool(current_app.config.get("DECI_AUDIO_BASE_URL"))
+    word = cached("dictionary-word", [word_id, uses_audio], lambda: load_source_detail(word_id),
+                  ttl="DECI_CACHE_WORD_TTL")
+    s.check(word, "NOT_FOUND", 404)
+    word["sentences"] = [with_audio(row) for row in word["sentences"]]
+    return with_audio(word)
+
+
+def load_source_detail(word_id):
+    found = rows(f"SELECT {audio_fields(WORD)} FROM deci_vocab_word WHERE word_id=:id", id=word_id)
+    if not found:
+        return None
+    word = found[0]
     for table, fields in CHILDREN.items():
         if table == "sentence":
             fields = audio_fields(fields)
@@ -162,7 +184,6 @@ def source_detail(id):
             f"SELECT {table}_id,{fields} FROM deci_vocab_{table} WHERE word_slug=:slug ORDER BY {table}_id",
             slug=word["word_slug"],
         )
-    word["sentences"] = [with_audio(row) for row in word["sentences"]]
     return word
 
 

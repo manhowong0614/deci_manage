@@ -8,6 +8,7 @@ from . import store as s
 from .api import endpoint
 from .challenge import rewards
 from .challenge_progress import today
+from .companion_growth import did_formal_practice, snapshot as learning_milestones
 from .exchange import wearing
 from .learning_activity import animal_attempts, stamp_event
 from .station_catalog import (
@@ -59,7 +60,7 @@ def profile_required():
 
 
 def eligible():
-    if s.get("station_eligible", "textbook"):
+    if s.get("station_eligible", "textbook") or did_formal_practice():
         return True
     # Older profiles already have authoritative receipts and need not replay a textbook round.
     for r in s.records("animal_round"):
@@ -185,7 +186,7 @@ def known_tasks(profile, *, learned=None):
     recent = set(profile["recent_tasks"])
     disabled = set(s.get("station_control", "live", {}, owner="station:catalog").get("paused_tasks", []))
     matches = {}
-    for unit, history, words in units:
+    for unit, history, words, _ in units:
         for w in words:
             term = w["headword"].casefold()
             if not known_term(w, term):
@@ -278,7 +279,7 @@ def remember_board(profile, entries):
 
 def view(profile=None, *, estimate=True):
     if profile is None:
-        return dict(adopted=False, eligible=eligible(), name="栗栗", preview=STORIES["C01"])
+        return dict(adopted=False, eligible=eligible(), name="小得", preview=STORIES["C01"])
     active = active_session(profile)
     learned = learned_units()
     code = profile["story"]
@@ -293,7 +294,7 @@ def view(profile=None, *, estimate=True):
         adopted=True,
         eligible=True,
         id=profile["id"],
-        name="栗栗",
+        name="小得",
         decoration=equipped and {key: equipped[key] for key in ("id", "title", "icon")},
         content_version=VERSION,
         learned_book=learned[0],
@@ -350,7 +351,7 @@ def view(profile=None, *, estimate=True):
 
 @endpoint("GET", "/station")
 def station_home():
-    return view(state())
+    return {**view(state()),'learning_milestones':learning_milestones()}
 
 
 @endpoint("POST", "/station/adopt")

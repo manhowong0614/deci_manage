@@ -17,6 +17,7 @@ from .identity import Learner, Operator, new_learner
 from ext import db
 from . import store as s
 from .mini_program import MiniProgramConfig, credentials
+from .image_assets import resolve_payload
 
 api = Blueprint('deci_api', __name__, url_prefix='/deci/v1')
 ROOT = Path(__file__).parent
@@ -100,7 +101,7 @@ def endpoint(method, path):
                 if p['in'] == 'query' and p['name'] in request.args:
                     validate(request.args[p['name']], p['schema'])
             if method == 'GET':
-                return jsonify(fn(**params))
+                return jsonify(resolve_payload(fn(**params)))
             body = request.get_json(silent=True) if request.get_data() else {}
             validate(body, operation.get('requestBody', {}).get('content', {}).get('application/json', {}).get(
                 'schema', {'type':'object'}))
@@ -123,11 +124,11 @@ def endpoint(method, path):
                 prior = s.get('request', key)
                 if prior:
                     s.check(prior['hash'] == fingerprint, 'KEY_REUSED', 409)
-                    return jsonify(prior['response'])
+                    return jsonify(resolve_payload(prior['response']))
                 result = fn(body, **params)
                 s.put('request', key, dict(hash=fingerprint, response=result, at=s.now()))
             db.session.commit()
-            return jsonify(result)
+            return jsonify(resolve_payload(result))
         return fn
     return decorate
 

@@ -6,11 +6,20 @@
   <div class="section-head"><div><h2>{{ kinds.get(item.kind,item.kind) }}</h2><p class="muted word-break">{{ item.id }} · {{ fmt(item.at) }}</p></div><span class="tag">{{ statuses.get(item.status,item.status) }}</span></div>
   <dl class="info"><dt>学员编号</dt><dd>#{{ item.owner.split(':')[-1] }}</dd><dt>联系方式</dt><dd class="word-break">{{ item.contact or '未填写' }}</dd></dl>
   {% if item.message %}<p class="message-box">{{ item.message }}</p>{% endif %}
+  {% if item.plan %}
+  <dl class="info"><dt>联系人</dt><dd>{{ item.plan.name }}</dd><dt>微信号</dt><dd>{{ item.plan.wechat }}</dd>
+  <dt>渠道</dt><dd>{% for channel in item.plan.channels %}{{ {'parents':'家长社群','education':'教育内容账号','school':'学校或机构','other':'其他'}[channel] }}{{ '、' if not loop.last }}{% endfor %}</dd>
+  <dt>备用电话</dt><dd>{{ item.plan.phone or '未填写' }}</dd><dt>省市</dt><dd>{{ item.plan.region or '未填写' }}</dd>
+  <dt>提交确认</dt><dd>已自述年满 18 岁 · {{ item.plan.terms }}</dd></dl>
+  {% endif %}
+  {% if item.attachments %}<p>{% for mime in item.attachments %}<a class="button" href="{{ url_for('.support_attachment', identifier=item.id, index=loop.index0) }}">{{ '名片' if item.plan else '截图' }} {{ loop.index }} · 下载</a> {% endfor %}</p>{% endif %}
+  {% if item.reply %}<p class="message-box">学员可见的回复：{{ item.reply }}</p>{% endif %}
   {% if item.kind=='close_account' %}<p class="flash warning">变更工单状态只记录运营处理进度，不会删除或停用学员账号。请先依据核对流程处理该请求。</p>{% endif %}
   {% if available %}
   <form class="toolbar filter" method="post">{{ csrf_field() }}
     <input type="hidden" name="expected" value="{{ item.status }}">
     <label for="advance">更改状态</label><select name="state" id="advance" required>{% for state in available %}<option value="{{ state }}">{{ statuses[state] }}</option>{% endfor %}</select>
+    {% if item.kind in ['feedback','partner'] %}<label>给申请人的回复（选填）<textarea name="reply" maxlength="500" rows="3"></textarea></label>{% endif %}
     <button class="button primary" type="submit">更新工单</button>
   </form>
   {% else %}<p class="muted">这份工单已关闭。</p>{% endif %}

@@ -27,7 +27,8 @@ python -m venv .venv
 - `config.py`、`ext.py`：配置和数据库扩展。
 - `deci/identity.py`、`api.py`：账号模型、令牌、鉴权和接口契约校验。
 - `deci/service.py`、`accounts.py`、`rounds.py`：学习接口、个人进度和回合结算。
-- `deci/challenge*.py`：24 款教材游戏、评分、复测和发布。
+- `deci/training_catalog.py`、`unit_practice.py`：训练目录、诊断题量与开局计划。学生能否开局以共用计划为准。
+- `deci/training_round_state.py`、`challenge*.py`：活动回合状态、24 款游戏作答、评分、复测和发布。
 - `deci/dictionary*.py`：正式词典与模块目录。
 - `deci/textbooks.py`：已有教材表的只读适配。
 - `deci/store.py`：业务存储、锁和错误定义。
@@ -68,6 +69,8 @@ python -m flask --app app:create_app deci-staff-token editor@example.com --role 
 
 小程序的「我的」提供显式微信登录、个人设置、好友对战和反馈入口。参见 [我的与登录开发对接](deci/docs/我的与登录开发对接.md)。
 
+「词库」与「我的」提供按个人已有学习记录排期的遗忘曲线复习，独立于地图复测和金币。参见 [遗忘曲线复习开发对接](deci/docs/遗忘曲线复习开发对接.md)。
+
 每日抽奖复用学习者金币钱包，奖品和概率通过接口公示。参见 [每日抽奖开发对接](deci/docs/每日抽奖开发对接.md)。
 
 完成有效练习自动打卡，金币可兑换收藏，家长周报汇总最近七天。接口与新赛季免费规则见 [学习闭环与家长周报开发对接](deci/docs/学习闭环与家长周报开发对接.md)。
@@ -82,6 +85,21 @@ python tools/check_quality.py
 python -m pip check
 ```
 
+连接联调 MySQL 后，可运行 `python -m flask --app app:create_app deci-audit-product .tools/deci-product-audit.json`。
+报告按学生实际开局口径区分满 8 词、短练、无题及损坏题面，并列出每册地图首个不可达单元、未来赛题缺口、教材音标音频和外部依赖状态。核验使用 MySQL 只读事务，不创建学员或修改发布数据。
+
+小程序 `docs/openapi.json` 是 [服务端契约](deci/docs/openapi.json) 的副本。更新接口后可运行
+`python tools/check-deci-contract.py ../deci_app/docs/openapi.json`，防止服务端与小程序文档漂移。
+
 Windows 使用 Waitress；Linux 使用 `gunicorn -c wsgi.py 'app:create_app()'`。示例配置见 `deploy/deci-web.service` 和 `deploy/nginx.conf`。生产设置 `DECI_ENV=production`、随机的 `DECI_SECRET_KEY` 并启用 HTTPS；使用附带的单层 Nginx 代理时设置 `DECI_TRUST_PROXY_HOPS=1`。
 
 `/health/live` 检查进程存活，`/health/ready` 检查得词账号、进度和小程序配置表是否可查询。正式教材为可选数据源，未接入时相关接口返回 `TEXTBOOK_SOURCE_UNAVAILABLE`。
+
+### 公共教材与词书 Redis 缓存
+
+DECI_REDIS_URL 未配置时直接查询数据库。设置为应用专用 Redis 地址后，
+教材与单元目录、词书目录/元数据、词条释义优先读 Redis，未命中才读数据库并回填。
+默认目录有效期 600 秒，词条有效期 3600 秒，可通过 DECI_CACHE_CATALOG_TTL
+和 DECI_CACHE_WORD_TTL（秒，0 表示关闭对应缓存）调整。批量导入或词表更新后，
+可更新 DECI_CACHE_NAMESPACE 并重启所有实例立即切到新缓存，旧键会按有效期淘汰。
+Redis 暂不可用时自动回源。账号、库存、余额、学习进度、题库版本及对局状态仍读数据库。

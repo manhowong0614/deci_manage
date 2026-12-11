@@ -5,6 +5,7 @@ from .catalog import catalog_book
 from .challenge_bank import GAMES, grade, independent_form, normalize
 from .challenge_progress import authorize_unit, edition, map_rows, progress, record_evidence, required_by_word, today
 from .challenge_textbooks import gloss_parts
+from .learned_textbook import learned_words, learning_records, recent_book
 from .station_catalog import MAPPINGS, SCENES, VERSION
 
 SUPPORTED = {"R01", "R02", "R05", "R06", "R07", "R08", "W01", "W03", "W04"}
@@ -12,8 +13,10 @@ SUPPORTED = {"R01", "R02", "R05", "R06", "R07", "R08", "W01", "W03", "W04"}
 
 def textbook_book():
     user = s.profile()
-    last = s.get("animal_pointer", "last", {})
-    return user["books"].get(user["stage"] or "primary") or last.get("book_id")
+    selected = user["books"].get(user["stage"] or "primary")
+    if selected:
+        return selected
+    return recent_book(learning_records()) or s.get("animal_pointer", "last", {}).get("book_id")
 
 
 def learned_units():
@@ -21,20 +24,17 @@ def learned_units():
     if not book or not catalog_book(book):
         return None, []
     units = []
+    records = learning_records(book)
     for node in map_rows(book, optional=True):
-        if not node["unlocked"]:
+        tracks = records.get((book, node["unit_id"]))
+        if not node["published"] or not tracks:
             continue
         content = edition(book, node["unit_id"])
         if not content:
             continue
-        history = progress(book, node["unit_id"])["history"]
-        learned = [
-            w
-            for w in content["words"]
-            if any(x.get("last_at") and x.get("level", "N0") != "N0" for x in history.get(w["id"], {}).values())
-        ]
+        history, learned = learned_words(content, tracks)
         if learned:
-            units.append((content, history, learned))
+            units.append((content, history, learned, tracks.get(False, {}) if node["unlocked"] else {}))
     return book, units
 
 
@@ -75,9 +75,15 @@ def formal_due(state, form, required):
     )
 
 
-def card_choice(form, peers, target):
-    pairs = {c["id"]: c["label"] for c in form["face"]["cards"]}
-    correct = pairs[form["answer"]["pair"][1]]
+def card_choice(form, peers, target, *, textbook_gloss=False):
+    if textbook_gloss:
+        meanings = gloss_parts(target["gloss_zh"])
+        if not meanings:
+            return None, None
+        correct = meanings[0]
+    else:
+        pairs = {c["id"]: c["label"] for c in form["face"]["cards"]}
+        correct = pairs[form["answer"]["pair"][1]]
     options = [correct]
     aliases = set(gloss_parts(target["gloss_zh"])) | {normalize(correct, chinese=True)}
     for word in peers:
@@ -98,6 +104,12 @@ def card_choice(form, peers, target):
     return dict(prompt=f"选出「{target['headword']}」的词义。", choices=choices), answer
 
 
+def practice_item(unit, word, form, *, form_id=None):
+    return dict(id=s.digest([unit["book_id"], unit["unit_id"], word["id"], form_id or form["id"]])[:26],
+                book_id=unit["book_id"], unit_id=unit["unit_id"], word_id=word["id"], form=form,
+                content_version=unit["version"], face=form["face"], mode="review", guaranteed_formal=False)
+
+
 def supported(form):
     game = form["game"]
     return (
@@ -115,37 +127,30 @@ def plan_questions(plan, *, learned=None, ordinary=False):
     recent_key = plan.get("last_key")
     scene = SCENES[code, stage]
     found = []
-    for order, (unit, history, words) in enumerate(units):
+    for order, (unit, history, words, map_history) in enumerate(units):
         uid = unit["unit_id"]
         required = required_by_word(unit)
         for idx, word in enumerate(words):
             wid = word["id"]
             states = history[wid]
+            before = len(found)
+            repeat = source_key(uid, wid) == recent_key
             for form in word["forms"]:
                 if not supported(form):
                     continue
                 ability = GAMES[form["game"]].ability
-                evidence = states.get(ability, {})
-                item = dict(
-                    id=s.digest([book, uid, wid, form["id"]])[:26],
-                    book_id=book,
-                    unit_id=uid,
-                    word_id=wid,
-                    form=form,
-                    content_version=unit["version"],
-                    face=form["face"],
-                    mode="review",
-                    guaranteed_formal=False,
-                )
+                official = map_history.get(wid, {}).get(ability, {})
+                evidence = official if official.get("due") and official["due"] <= today() else states.get(ability, {})
+                item = practice_item(unit, word, form)
                 if keys(item) & rejected:
                     continue
                 if form["game"] == "R01":
-                    item["face"], item["choice_solution"] = card_choice(form, words, word)
+                    item["face"], item["choice_solution"] = card_choice(form, unit["words"], word)
                     if item["face"] is None:
                         continue
-                formal = not ordinary and form["game"] != "R01" and formal_due(evidence, form, required[wid])
+                formal = not ordinary and form["game"] != "R01" and formal_due(official, form, required[wid])
                 item["guaranteed_formal"] = formal
-                item["formal_state"] = s.digest(evidence) if formal else None
+                item["formal_state"] = s.digest(official) if formal else None
                 wrong_at = max((v.get("error_at", 0) for v in states.values() if v.get("level") == "R0"), default=0)
                 if evidence.get("due") and evidence["due"] <= today():
                     rank = (0, evidence["due"], -wrong_at, order, idx)
@@ -155,8 +160,19 @@ def plan_questions(plan, *, learned=None, ordinary=False):
                     rank = (2, "", 0, order, idx)
                 # Prefer ready-to-render single-step formats at an equal learning priority.
                 priority_format = 0 if formal else 1 if form["game"] in ("R01", "W01") else 2
-                repeat = source_key(uid, wid) == recent_key
                 found.append((rank, not repeat if stage == 2 else False, priority_format, item, word))
+            if len(found) == before:
+                for anchor in word["forms"]:
+                    if not anchor.get("available", True) or anchor.get("mastery_only"):
+                        continue
+                    item = practice_item(unit, word, anchor, form_id="textbook-gloss:" + anchor["id"])
+                    if keys(item) & rejected:
+                        continue
+                    face, solution = card_choice(anchor, unit["words"], word, textbook_gloss=True)
+                    if face:
+                        item.update(face=face, choice_solution=solution, textbook_gloss=word["gloss_zh"])
+                        found.append(((2, "", 0, order, idx), not repeat if stage == 2 else False, 3, item, word))
+                        break
     found.sort(key=lambda record: (record[0][:3], record[1], record[0][3:5], record[2]))
     selected, used = [], set()
     for _, _, _, item, word in found:
@@ -230,7 +246,7 @@ def feedback(item):
         return "正确的位置是：" + next(
             c["label"] for c in item["face"]["choices"] if c["id"] == item["choice_solution"]
         )
-    return item["form"]["feedback"]
+    return item.get("textbook_gloss") or item["form"]["feedback"]
 
 
 def formal_answer(session, item, verdict, at):

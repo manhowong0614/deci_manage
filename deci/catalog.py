@@ -129,9 +129,9 @@ def catalog_book(book_id):
 
 @endpoint('GET','/books')
 def books():
-    stage = s.profile()['stage']
-    stages = [stage] if stage and request.args.get('scope')!='all' else STAGES
-    official = [b for selected in stages for b in textbooks.books(selected)]
+    stage = None if request.args.get('scope') == 'all' else s.profile()['stage']
+    stages = [stage] if stage else STAGES
+    official = textbooks.all_books(stages)
     official_ids = {b['id'] for b in official}
     published = [meta(b) for b in s.records('book',GLOBAL) if b['stage'] in stages and b['id'] not in official_ids]
     return dict(items=official + published)
@@ -153,7 +153,12 @@ def select_book(body):
         if book_id:
             book = catalog_book(book_id)
             s.check(book and book['stage'] == stage, 'NOT_FOUND', 404)
-            s.check(not unit_id or any(u['id'] == unit_id for u in book['units']), 'NOT_FOUND', 404)
+            units = book['units']
+            s.check(any(u['word_count'] > 0 for u in units), 'EMPTY_BOOK', 409)
+            if unit_id:
+                unit = next((u for u in units if u['id'] == unit_id), None)
+                s.check(unit, 'NOT_FOUND', 404)
+                s.check(unit['word_count'] > 0, 'EMPTY_UNIT', 409)
         p['books'][stage] = book_id
         if book_id:
             p.setdefault('units', {})[book_id] = unit_id
@@ -187,10 +192,13 @@ def publish_book(body,id):
     s.check(body['expected_revision']==draft['revision'],'STALE_REVISION',409,current_revision=draft['revision'])
     if draft.get('published') != draft['revision']:
         book = deepcopy(draft['book'])
-        s.check(not textbooks.book(id),'TEXTBOOK_ID_RESERVED',409)
+        s.check(not textbooks.book(id, fresh=True),'TEXTBOOK_ID_RESERVED',409)
         book['version'] = s.get('book',id,{},GLOBAL).get('version',0)+1
         s.put('book',id,book,GLOBAL)
         s.put('book_release',[id,book['version']],dict(book=book,publisher=g.owner,at=s.now()),GLOBAL)
+        if book['version'] == 1:
+            from .inbox import textbook
+            textbook(id, book)
         s.log_event('book_published',book_id=id,version=book['version'])
         draft['published'] = draft['revision']
         s.put('draft',id,draft,GLOBAL)

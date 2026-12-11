@@ -17,6 +17,7 @@ from .challenge_mastery_content import add_forms
 from .challenge_release import CATALOG, install_unit, selected_level_inventory, verify
 from .challenge_textbooks import make_form
 from .h04_audio import HETERONYMS, TOKEN, VOICE_EDITION, key_for, pcm_wave, read_audio, read_json, write_json
+from .image_assets import image_digest
 from .seven_games import anchor, catalogue, editions_for, relation_for
 from .training_levels import TRAINING_LEVELS
 
@@ -237,7 +238,7 @@ def release_audio_depth(plan, art, clips, publish):
             require(payload.startswith(b"\x89PNG\r\n\x1a\n") and payload[12:16] == b"IHDR"
                     and int.from_bytes(payload[16:20], "big") == 600
                     and int.from_bytes(payload[20:24], "big") == 440, f"路线图文件无效 {name}")
-            prepare_asset(name, payload)
+            require(image_digest(PUBLIC + name) == sha256(payload).hexdigest(), f"图片未在 OSS 校验登记：{name}")
 
         def speech(line):
             return waveform(clips, line)

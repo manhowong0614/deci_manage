@@ -18,6 +18,7 @@ from .challenge_materials import option, rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory, verify
 from .challenge_textbooks import make_form
 from .h04_audio import HETERONYMS, TOKEN, key_for, pcm_wave, read_audio, read_json, write_json
+from .image_assets import image_digest
 from .training_levels import TRAINING_LEVELS
 
 VERSION = "textbook-seven-1"
@@ -73,7 +74,8 @@ def visual_vocab():
     rows, _ = storyboards()
     for row in rows:
         head = row["head"]
-        require(head not in result, f"情景图与已有图义记录重复 {head}")
+        # A reviewed context board may replace a standalone icon for the same
+        # term. Its scene and frame art produce new, immutable material IDs.
         glyph = " ".join(row["frames"])
         result[head] = dict(head=head, senses=row["senses"], glyph=glyph, group=row["family"],
                             kind=row["kind"], trait=row["trait"], scene=row["scene"])
@@ -334,7 +336,7 @@ def ready_art(path, rows):
                 and 200 <= int.from_bytes(payload[16:20], "big") <= 950
                 and 160 <= int.from_bytes(payload[20:24], "big") <= 850,
                 f"图像尺寸或 PNG 文件头错误：{name}")
-        immutable_asset(name, payload)
+        require(image_digest(PUBLIC + name) == sha256(payload).hexdigest(), f"图片未在 OSS 校验登记：{name}")
 
 
 def assert_anchors(edition, anchors):

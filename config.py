@@ -36,7 +36,12 @@ def database_url():
 
 
 class Config:
+    DECI_REDIS_URL = os.getenv("DECI_REDIS_URL", "").strip()
+    DECI_CACHE_NAMESPACE = os.getenv("DECI_CACHE_NAMESPACE", "default").strip()
+    DECI_CACHE_CATALOG_TTL = int(os.getenv("DECI_CACHE_CATALOG_TTL", "600"))
+    DECI_CACHE_WORD_TTL = int(os.getenv("DECI_CACHE_WORD_TTL", "3600"))
     DECI_AUDIO_BASE_URL = os.getenv("DECI_AUDIO_BASE_URL", "").strip()
+    DECI_TEXTBOOK_PRONUNCIATION_DIR = os.getenv("DECI_TEXTBOOK_PRONUNCIATION_DIR", "").strip()
     DECI_CONFIG_KEY = os.getenv("DECI_CONFIG_KEY")
     DECI_REMINDER_TEMPLATE = os.getenv("DECI_REMINDER_TEMPLATE", "").strip()
     DECI_REMINDER_DATA = os.getenv("DECI_REMINDER_DATA", "")

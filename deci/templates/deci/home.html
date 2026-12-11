@@ -4,7 +4,7 @@
 {% endraw %}{% include 'deci/welcome.html' %}{% raw %}
 
 <div class="wrap hub">
-  <template v-if="ready"><div class="player"><div class="spread"><div class="line"><img class="brand-mark" src="/deci/static/assets/brand/kingfisher.png" aria-label="得词"><span class="strong">{{growth.rank}} · Lv.{{growth.level}}</span></div><button class="wallet-link" @click="act('shop', $event)" :aria-label="(coins) + ' 金币，打开发现小铺'"><span class="balance">{{coins}}</span><span>金币</span></button></div><div class="bar"><div :style="'width:' + (growth.within) + '%'"></div></div><div class="spread small"><span>{{identity}} · 距离升级 {{growth.need}} 经验值</span><span v-if="badge">✦ {{badge}}</span></div></div>
+  <template v-if="ready"><div class="player"><div class="spread"><div class="line"><img class="brand-mark" src="{{ image_url('assets/brand/kingfisher.png') }}" aria-label="得词"><span class="strong">{{growth.rank}} · Lv.{{growth.level}}</span></div><button class="wallet-link" @click="act('shop', $event)" :aria-label="(coins) + ' 金币，打开发现小铺'"><span class="balance">{{coins}}</span><span>金币</span></button></div><div class="bar"><div :style="'width:' + (growth.within) + '%'"></div></div><div class="spread small"><span>{{identity}} · 距离升级 {{growth.need}} 经验值</span><span v-if="badge">✦ {{badge}}</span></div></div>
   <div class="daily spread">
     <div><div class="strong">每日打卡</div><div class="small">{{checkIn.state==='claimed'?'今日学习已打卡':checkIn.state==='ready'?'今天的练习已完成':'完成一局练习可领 '+checkIn.reward+' 经验值'}}</div></div>
     <button class="daily-action" @click="act('dailyTap', $event)" :disabled="(checkIn.state==='claimed')">{{checkIn.state==='claimed'?'已打卡 ✓':checkIn.state==='ready'?'领 '+checkIn.reward+' 经验值':'去练一局'}}</button>
@@ -26,7 +26,7 @@
   <div class="spread mode-head"><div class="section">{{boss?'守关挑战':'挑战方式'}}</div><word-preview :words="previewWords" :title="(stops[level].name)" label="预览词" :subtitle="'本关词池 · 每局抽 ' + (rule.count) + ' 词'"></word-preview></div>
   <div class="loadout">
     <button v-for="(item, index) in modes" :key="item.id" class="cartridge" :data-i="index" @click="act('modeTap', $event)">
-      <img class="gear" :src="'/deci/static/assets/atlas/' + (item.id) + '.png'"><div>{{item.name}}</div>
+      <img class="gear" :src="atlasImage(item.id)"><div>{{item.name}}</div>
     </button>
   </div>
   <div class="block"><div class="spread"><span class="section">教材同步</span></div>

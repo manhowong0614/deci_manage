@@ -12,8 +12,8 @@ SYMBOLS = dict(zip(
 KEY = re.compile(r"([a-z]+)(?:\([1-9][0-9]*\))?\Z")
 
 
-def documented_american(path, heads, excluded=()):
-    """Ignore multiword, conflicting and heteronym entries. Never infer a sound from spelling."""
+def documented_american(path, heads, excluded=(), preferred=None):
+    """Use documented pronunciations. A preferred reading must be present in the file."""
     selected = set(heads) - set(excluded)
     records = defaultdict(set)
     with path.open(encoding="utf-8") as entries:
@@ -27,6 +27,8 @@ def documented_american(path, heads, excluded=()):
                 records[head].add(tuple(words[1:]))
     result = {}
     for head, choices in records.items():
+        if preferred and head in preferred:
+            choices = choices & {tuple(preferred[head].split())}
         if len(choices) != 1:
             continue
         sounds = next(iter(choices))

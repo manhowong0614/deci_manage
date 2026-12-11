@@ -1,14 +1,16 @@
 """Jinja pages and form handlers. Domain services own publication and grading rules."""
 
 from contextlib import contextmanager
+from base64 import b64decode
 from datetime import date, datetime, timezone
 import json
 import re
+import wave
 
-from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
+from flask import Response, abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from ext import db
-from .. import catalog, challenge, daily_rules, daily_settlement, station, store as s, textbook_map
+from .. import catalog, challenge, daily_content, daily_rules, daily_settlement, shop_goods, station, store as s, textbook_map
 from ..accounts import day
 from ..api import SPEC, validate
 from ..challenge_bank import GAMES
@@ -50,6 +52,8 @@ ACTIONS = {
     "form_status": "更新题面状态",
     "daily_publish": "发布每日赛题包",
     "daily_cancel": "取消每日赛场次",
+    "shop_offer": "更新商城商品",
+    "inbox_notice": "发布站内公告",
     "task_status": "更新驿站任务状态",
     "support_status": "处理工单",
     "answer_review": "复核学员作答",
@@ -59,6 +63,8 @@ TITLES = {
     "learners": "学员档案",
     "content": "教材与题库",
     "daily": "每日挑战赛",
+    "shop_page": "商城商品",
+    "inbox_page": "站内消息",
     "station_page": "动物驿站",
     "lottery_page": "每日抽奖",
     "support_page": "服务工单",
@@ -375,6 +381,22 @@ def form_write():
 @operator_required
 def daily():
     date = date_filter()
+    try:
+        editor_grade = int(request.args.get("grade", "1"))
+    except ValueError:
+        abort(400)
+    if editor_grade not in daily_rules.GRADES:
+        abort(400)
+    cohorts, _, vocabulary = daily_content.bundled_vocab()
+    pool = cohorts[str(editor_grade)].split()
+    selected, _ = daily_content.target_rotation(date, editor_grade, pool)
+    approved = daily_rules.pack_record(date, editor_grade)
+    if approved and approved["state"] == "published":
+        by_id = {word["sense_id"]: head for head, word in vocabulary.items()}
+        ordered = sorted(approved["questions"], key=lambda item: tuple(daily_rules.FORMAT).index(item["kind"]))
+        published_words = [by_id.get(item["word_id"]) for item in ordered]
+        if all(head in pool for head in published_words):
+            selected = published_words
     counts = grade_counts(date)
     rows = []
     for grade in daily_rules.GRADES:
@@ -392,6 +414,8 @@ def daily():
         "daily",
         "daily",
         day_selected=date.isoformat(),
+        editor_grade=editor_grade, pool=sorted(pool), selected_words=selected,
+        configured_pack=approved if approved and approved["state"] == "published" else None,
         rows=rows,
         published=sum(bool(r["pack"] and r["pack"]["state"] == "published") for r in rows),
         finalize_through=s.get("dc_job", "through", owner=daily_rules.PACKS),
@@ -407,6 +431,67 @@ def daily_publish():
         return f"{day} · {grade} 年级"
 
     return mutate("daily_publish", change, "daily")
+
+
+@admin.post("/daily/editor")
+@operator_required
+def daily_editor_publish():
+    def change():
+        selected = daily_rules.parse_day(form("day", 10))
+        grade = int(form("grade", 1))
+        s.check(grade in daily_rules.GRADES and form("confirmed") == "yes", "CONFIRM_REQUIRED")
+        words = [form(f"word{index}", 40) for index in range(10)]
+        try:
+            pack = daily_content.build_pack(selected, grade, daily_content.bundled_vocab(), words)
+        except (OSError, wave.Error):
+            raise ValueError("所选词的音频文件暂不可用，请检查素材后再发布。") from None
+        date, grade = daily_settlement.publish_pack(pack)
+        return f"{date} · {grade} 年级"
+
+    return mutate("daily_publish", change, "daily", day=request.form.get("day", "")[:10], grade=request.form.get("grade", "")[:1])
+
+
+@admin.get("/shop")
+@operator_required
+def shop_page():
+    return view("shop", "shop_page", goods=[item for item in shop_goods.catalog() if item["category"] != "toy"])
+
+
+@admin.post("/shop/offer")
+@operator_required
+def shop_offer():
+    def change():
+        identifier = form("id", 32)
+        raw_price = form("price", 5, required=False)
+        shop_goods.configure(identifier, title=form("title", 25), price=int(raw_price) if raw_price else None,
+                             quantity=int(form("quantity", 2)), enabled=request.form.get("enabled") == "yes")
+        return identifier
+
+    return mutate("shop_offer", change, "shop_page")
+
+
+@admin.get("/inbox")
+@operator_required
+def inbox_page():
+    from ..inbox import PUBLIC
+    notices = sorted(s.records('inbox_message', owner=PUBLIC), key=lambda row: row['at'], reverse=True)[:30]
+    return view("inbox", "inbox_page", notices=notices)
+
+
+@admin.post("/inbox/publish")
+@operator_required
+def inbox_publish():
+    from ..inbox import PUBLIC, send
+
+    def change():
+        title, detail = form("title", 40), form("detail", 240)
+        audience = form("stage", 10, required=False)
+        s.check(audience in ("", "primary", "junior", "senior"))
+        s.check(form("confirmed") == "yes", "CONFIRM_REQUIRED")
+        send(s.uid(), "announcement", title, detail, owner=PUBLIC, stage=audience or None)
+        return title
+
+    return mutate("inbox_notice", change, "inbox_page")
 
 
 @admin.post("/daily/cancel")
@@ -545,8 +630,16 @@ def support_write(identifier):
         s.check(item, "NOT_FOUND", 404)
         s.check(item["status"] == prior, "STALE_REVISION", 409)
         s.check(state in TRANSITIONS.get(prior, ()))
+        reply = form("reply", 500, required=False)
         item.update(status=state, handled_at=s.now())
+        if reply and item["kind"] in ("feedback", "partner"):
+            item["reply"] = reply
         s.put("support_inbox", identifier, item, owner=SUPPORT)
+        if item["kind"] in ("feedback", "partner"):
+            from ..inbox import send
+            send([identifier, state], "support", SUPPORT_TYPES[item["kind"]] + "有新进展",
+                 "已办结，可查看处理结果。" if state == "resolved" else "运营已开始处理，可查看当前进度。",
+                 f"support:{item['kind']}", owner=item["owner"])
         if item["kind"] == "close_account":
             owner = item["owner"]
             s.lock(owner)
@@ -556,6 +649,23 @@ def support_write(identifier):
         return f"{identifier} · {state}"
 
     return mutate("support_status", change, "support_page")
+
+
+@admin.get("/support/<identifier>/attachment/<int:index>")
+@operator_required
+def support_attachment(identifier, index):
+    item = support_item(identifier)
+    if not item or index >= len(item.get("attachments") or []):
+        abort(404)
+    image = s.get("support_attachment", [identifier, index], owner=SUPPORT)
+    if not image:
+        abort(404)
+    ext = "png" if image["mime"] == "image/png" else "jpg"
+    response = Response(b64decode(image["data"]), mimetype=image["mime"])
+    response.headers["Content-Disposition"] = f'attachment; filename="attachment-{index + 1}.{ext}"'
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @contextmanager

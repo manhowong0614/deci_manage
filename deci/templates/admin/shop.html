@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import csrf_field with context %}
+{% block content %}
+<section class="surface"><h2>货架设置</h2><p class="muted">保存后，小程序下次刷新货架即可看到改动。下架不收回已购装扮、皮肤或库存。道具效果由游戏配置决定。</p></section>
+<div class="two-col">
+{% for item in goods %}
+<form class="surface stack" method="post" action="{{ url_for('.shop_offer') }}">
+  {{ csrf_field() }}<input name="id" type="hidden" value="{{ item.id }}">
+  <h2>{{ item.title }}</h2><p class="muted">{{ {'frame':'头像装扮','theme':'主题皮肤','tool':'游戏道具'}[item.category] }} · {{ item.id }}</p>
+  <label>显示名称<input required maxlength="25" name="title" value="{{ item.title }}"></label>
+  {% if item.price is not none %}<label>金币价格<input required name="price" type="number" min="1" max="99999" value="{{ item.price }}"></label>
+  {% else %}<p>PLUS 借用，不向用户扣币</p>{% endif %}
+  {% if item.category == 'tool' %}<label>每包数量<input required name="quantity" type="number" min="1" max="99" value="{{ item.quantity }}"></label>
+  {% else %}<input type="hidden" name="quantity" value="1">{% endif %}
+  <label class="check"><input type="checkbox" name="enabled" value="yes" {% if item.enabled %}checked{% endif %}>在货架上展示</label>
+  <button class="button primary" type="submit">保存商品</button>
+</form>
+{% endfor %}
+</div>
+{% endblock %}

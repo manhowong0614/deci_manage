@@ -241,7 +241,11 @@ def publish_manifest(unit, *, require_playable=False):
         selected = next(u for u in catalog["units"] if u["id"] == uid)
         entries = [published_word(book, uid, w) for w in selected["words"]]
     expected = [(w["entry_id"], w["en"], w["zh"]) for w in entries]
+    first_for_book = not s.get("game_unit_index", book, owner=CATALOG)
     install_unit(unit, meta["stage"], expected)
+    if first_for_book:
+        from .inbox import textbook
+        textbook(book, meta)
     return uid
 
 

@@ -26,6 +26,8 @@ def paginate(rows, key, reverse=False):
     if cursor:
         try:
             bound = json.loads(base64.urlsafe_b64decode(cursor.encode()).decode())
+            if rows and isinstance(key(rows[0]), tuple):
+                bound = tuple(bound)
             rows = [r for r in rows if (key(r)<bound if reverse else key(r)>bound)]
         except (TypeError,ValueError,UnicodeError):
             raise s.Failure('INVALID_CURSOR') from None
@@ -35,13 +37,15 @@ def paginate(rows, key, reverse=False):
 
 @endpoint('GET','/me')
 def me():
+    from .shop_goods import looks
+
     p = s.profile()
     learner = db.session.get(Learner, int(g.owner.split(':')[1]))
     source = source_book(p.get('dictionary_slug'))
     book_id = None if source else p['books'].get(p['stage'] or 'primary')
     return dict(source_book=source,unit_id=p.get('units', {}).get(book_id),server_time=s.now(),stage=p['stage'],growth=growth(p['xp']),trial_used=bool(p['member_until']),
                 member_until=p['member_until'],preferences=PROFILE_PREFERENCES | p['preferences'],balance=p['balance'],
-                nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),
+                nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),shop_looks=looks(p),
                 book_id=book_id)
 
 
@@ -98,17 +102,24 @@ def word_state(w):
 
 def record_word(w,correct,review=None,*,independent=True):
     row = word_state(w)
+    row['spaced_eligible'] = row.get('spaced_eligible', bool(row['seen'])) or independent
     if w['sense_id'].startswith('dictionary.'):
         previously_known = row.get('dictionary_mastered', bool(row['seen'] and not row['misses']))
         row['dictionary_mastered'] = previously_known or bool(correct and independent)
     row['seen'] += 1
     row['seen_on'] = day()
     if not correct:
+        if not row['wrong']:
+            from .inbox import word_added
+            word_added('wrong', w['sense_id'], w['en'])
         row.update(wrong=True,streak=0,misses=row['misses']+1,due=s.now())
     elif review and row['wrong'] and row['due']<=s.now() and row.get('last_round')!=review:
         row['streak'] += 1
         row.update(last_round=review,wrong=row['streak']<2,due=s.now()+DAY)
     s.put('word',w['sense_id'],row)
+    if independent:
+        from .spaced_cards import note_practice
+        note_practice(w, correct, s.now())
 
 
 @endpoint('GET','/words')
@@ -149,6 +160,9 @@ def bookmark(body,sense_id):
         w = textbooks.find_word(sense_id) or WORDS.get(sense_id)
         s.check(w,'NOT_FOUND',404)
         row = word_state(w)
+    if body['saved'] and not row['saved']:
+        from .inbox import word_added
+        word_added('saved', sense_id, row['en'])
     row['saved'] = body['saved']
     return public_word(s.put('word',sense_id,row))
 

@@ -8,6 +8,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from . import store as s
+from .image_assets import image_digest
 
 DIFFICULTIES = ("easy", "normal", "hard")
 SPECIALTIES = ("contrast", "derivation")
@@ -77,9 +78,14 @@ def media_url(value):
     if value.startswith("/deci/static/"):
         if any(part in (".", "..") for part in value.split("/")) or any(c in value for c in "\\%?#"):
             return False
+        if image_digest(value):
+            return True
         path = (STATIC / value.removeprefix("/deci/static/")).resolve()
         return path.is_relative_to(STATIC) and path.is_file()
-    url = urlsplit(value)
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return False
     return url.scheme == "https" and bool(url.hostname) and not url.username and not url.password
 
 
