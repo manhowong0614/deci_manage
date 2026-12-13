@@ -38,7 +38,8 @@ def classification(book):
 def category_tree(books):
     categories = {}
     for book in books:
-        meta = classification(book)
+        fields = ('category_id','category_name','series_name','section_name','leaf_name')
+        meta = {field:book[field] for field in fields} if 'category_id' in book else classification(book)
         key = meta['category_id']
         category = categories.setdefault(key, {})
         series = category.setdefault(meta['series_name'], {})

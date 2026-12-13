@@ -1,6 +1,12 @@
 {% extends "admin/base.html" %}
 {% from "admin/common.html" import csrf_field with context %}
 {% block content %}
+{% if courses %}
+<section class="surface">
+  <div class="section-head"><h2>新版教材内容</h2></div>
+  <div class="filters">{% for course in courses %}<a class="button plain" href="{{ url_for('.course_detail', book=course.id) }}">{{ course.title }} →</a>{% endfor %}</div>
+</section>
+{% endif %}
 <section class="surface">
   <div class="section-head"><div><h2>教材目录</h2><p class="muted">查看正式教材和自建教材的题库覆盖率。</p></div></div>
   <div class="filters">{% for key, label in stages.items() %}<a class="button compact {{ 'selected' if stage==key else 'plain' }}" href="{{ url_for('.content', stage=key) }}">{{ label }}</a>{% endfor %}</div>

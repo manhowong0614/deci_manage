@@ -375,6 +375,9 @@ def source_rows():
 def supplemental(units):
     wanted = {normalize(r["headword"]) for rows in units.values() for r in rows}
     references = defaultdict(lambda: defaultdict(set))
+    schema = inspect(db.session.connection())
+    if not all(schema.has_table(table) for table in ('deci_vocab_word', 'deci_vocab_translation', 'deci_vocab_sentence')):
+        return references, defaultdict(list)
     for head, slug, gloss in db.session.execute(
         text("""
         SELECT w.headword,w.word_slug,t.gloss_zh FROM deci_vocab_word w

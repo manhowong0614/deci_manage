@@ -174,8 +174,8 @@ def plan(plan_id):
 
 @endpoint('GET','/clinic/{plan_id}')
 def clinic_read(plan_id):
-    return dict(plan_id=plan_id,items=[{k:i[k] for k in ('item_id','cloze','translation')}
-                                      for i in plan(plan_id)['items']])
+    return dict(plan_id=plan_id,items=[dict(item_id=i['item_id'],cloze=i['cloze'],translation=i['translation'],
+                                         answer_length=len(i['word']['en'].strip())) for i in plan(plan_id)['items']])
 
 
 @endpoint('POST','/clinic/{plan_id}/attempts')

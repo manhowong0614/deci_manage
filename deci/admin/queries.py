@@ -57,14 +57,14 @@ def lottery_metrics(day):
 
 
 def lottery_distribution(day):
-    coin = by_number("coins")
+    prize = by_text("prize_id")
     rows = db.session.execute(
-        db.select(coin, db.func.count())
+        db.select(prize, db.func.count())
         .select_from(RECORD)
         .where(RECORD.kind == DRAW_KIND, by_text("day") == day)
-        .group_by(coin)
+        .group_by(prize)
     ).all()
-    return {int(value): int(count) for value, count in rows}
+    return {value: int(count) for value, count in rows}
 
 
 def catalog_rows(stage):

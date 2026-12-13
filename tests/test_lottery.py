@@ -34,28 +34,22 @@ def status_of(player, path="/lottery"):
 
 
 @pytest.mark.parametrize(
-    ("ticket", "coins"),
+    ("ticket", "prize"),
     [
-        (0, 6),
-        (3999, 6),
-        (4000, 10),
-        (6999, 10),
-        (7000, 16),
-        (8999, 16),
-        (9000, 30),
-        (9799, 30),
-        (9800, 60),
-        (9999, 60),
+        (0, "coins-6"), (2899, "coins-6"), (2900, "coins-10"),
+        (4999, "coins-10"), (5000, "coins-16"), (6399, "coins-16"),
+        (6400, "coins-30"), (7049, "coins-30"), (7050, "coins-60"), (7199, "coins-60"),
+        (7200, "trial-1"), (9199, "trial-1"), (9200, "spell-hint-1"), (9999, "spell-hint-1"),
     ],
 )
-def test_exact_weight_boundaries(ticket, coins):
-    assert lottery.select_prize(ticket)["coins"] == coins
+def test_exact_weight_boundaries(ticket, prize):
+    assert lottery.select_prize(ticket)["id"] == prize
 
 
 def test_same_day_receipt_wallet_and_date_cutover(app, monkeypatch):
     now = [time_at("2026-12-03T23:59:59")]
     monkeypatch.setattr(s, "now", lambda: now[0])
-    monkeypatch.setattr(lottery, "randbelow", lambda _: 9800)
+    monkeypatch.setattr(lottery, "randbelow", lambda _: 7100)
     p = Player(app)
     other = Player(app, 2)
     assert app.test_client().get("/deci/v1/lottery").status_code == 401
@@ -84,7 +78,7 @@ def test_concurrent_devices_share_one_draw(app, monkeypatch):
 
     def rng(size):
         calls.append(size)
-        return 7200
+        return 5500
 
     monkeypatch.setattr(lottery, "randbelow", rng)
     players = [Player(app) for _ in range(4)]

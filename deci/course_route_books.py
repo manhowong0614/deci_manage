@@ -7,6 +7,24 @@ from .course_lab import EDITION
 from .course_route_selection import DEFAULT_COUNTS, SKILLS
 
 SELECTION='course_route_book'
+BEIJING_GRADE3B='bjpress-en-grade3b-9787200191783'
+PRINTED_LESSONS='按教材原有课次设关，复习课保留在原位置。'
+COURSE_PLANS={
+    EDITION:(28,PRINTED_LESSONS),
+    BEIJING_GRADE3B:(28,PRINTED_LESSONS),
+    'pep-en-grade9a-25538732':(38,'先按教材 Unit 和 Section 分段，再按词表顺序拆关，每组最多 15 条。'),
+    'pep-en-senior-compulsory1-cd1b44e5':(26,'保留 Welcome Unit 和 Unit 1–5，在各单元内按原词表顺序均衡分组，每组最多 15 条。'),
+}
+
+
+def coverage(book, loaded):
+    planned, rule=COURSE_PLANS.get(book['id'],(loaded,'按教材单元和教师配置的课次设关。'))
+    return dict(loaded=loaded,planned=planned,partial=loaded<planned,rule=rule)
+
+
+def beijing_route(volume='三年级上册'):
+    return dict(title=f'北京版英语{volume}', stage='小学', grade=3, label='课', edition='北京版',
+                volume=volume, counts=DEFAULT_COUNTS, pass_percent=80)
 
 
 def bookshelf(conn):
@@ -18,8 +36,7 @@ def bookshelf(conn):
         manifest=json.loads(row['manifest_json'])
         raw=manifest.get('route')
         if row['id']==EDITION and raw is None:
-            raw=dict(title='北京版英语三年级上册',stage='小学',grade=3,label='课',edition='北京版',
-                     volume='三年级上册',counts=DEFAULT_COUNTS,pass_percent=80)
+            raw=beijing_route()
         if not isinstance(raw,dict):
             continue
         counts=raw.get('counts',{})
@@ -47,6 +64,12 @@ def book_policy(conn,id_):
 def book_choice(books):
     saved=s.get(SELECTION,'current')
     return saved if any(b['id']==saved for b in books) else books[0]['id'] if books else None
+
+
+def selected_course(conn):
+    books = bookshelf(conn) if conn else []
+    selected = book_choice(books)
+    return next((book for book in books if book['id'] == selected), None)
 
 
 def choose(id_):

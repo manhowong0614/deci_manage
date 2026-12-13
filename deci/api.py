@@ -86,7 +86,7 @@ def identify(staff):
     return f'learner:{user}'
 
 
-def endpoint(method, path):
+def endpoint(method, path, *, related_owners=None):
     operation = SPEC['paths'][path][method.lower()]
     route = path.replace('{','<').replace('}','>')
     def decorate(fn):
@@ -110,9 +110,13 @@ def endpoint(method, path):
             else:
                 key = request.headers.get('Idempotency-Key', '')
                 s.check(8 <= len(key) <= 128, 'INVALID_IDEMPOTENCY_KEY')
-                # Start a fresh transaction after identity lookup, before taking the write lock.
+                owners = set(related_owners(body, **params)) if related_owners else set()
+                owners.add('catalog' if staff else g.owner)
+                # Resolve relationship IDs before resetting the read snapshot, then lock all
+                # affected owners in the same order for either direction of a shared write.
                 db.session.rollback()
-                s.lock('catalog' if staff else g.owner)
+                for owner in sorted(owners):
+                    s.lock(owner)
                 grant = getattr(g, 'mini_session', None)
                 if grant:
                     fresh = s.get('mini_session', grant['device'], {})
@@ -125,6 +129,8 @@ def endpoint(method, path):
                 if prior:
                     s.check(prior['hash'] == fingerprint, 'KEY_REUSED', 409)
                     return jsonify(resolve_payload(prior['response']))
+                if related_owners:
+                    s.check(set(related_owners(body, **params)) <= owners, 'STALE_REVISION', 409)
                 result = fn(body, **params)
                 s.put('request', key, dict(hash=fingerprint, response=result, at=s.now()))
             db.session.commit()
@@ -199,6 +205,7 @@ def login(body):
         s.check(not linked or linked.subject==subject,'IDENTITY_CONFLICT',409)
     identity = db.session.get(s.DeciIdentity, subject)
     s.check(not identity or link_id is None or identity.learner_id==link_id,'IDENTITY_CONFLICT',409)
+    fresh_account = not identity and link_id is None
     if not identity:
         learner_id = link_id or new_learner('得词学习者').id
         identity = s.DeciIdentity(subject=subject, learner_id=learner_id)
@@ -212,6 +219,9 @@ def login(body):
         s.put('mini_session', device, dict(nonce=nonce, at=s.now()), owner=owner)
         if not s.get('agreement', agreement, owner=owner):
             s.put('agreement', agreement, dict(version=agreement, accepted_at=s.now()), owner=owner)
+        if fresh_account and body.get('referral_code'):
+            from .referrals import reward_registration
+            reward_registration(body['referral_code'], owner)
         claims.update(device=device, nonce=nonce)
     token = signer().dumps(claims)
     return dict(access_token=token, expires_at=s.now()+7200)

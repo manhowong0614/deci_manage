@@ -14,7 +14,8 @@ import time
 
 import click
 from flask import Blueprint, current_app, jsonify, request, send_file
-from .course_oss import CourseOSS
+from flask.cli import with_appcontext
+from .course_oss import oss_transport
 
 preview = Blueprint("course_lab", __name__, url_prefix="/deci/v1/course-preview")
 SCHEMA = Path(__file__).with_name("course_lab_schema.sql")
@@ -50,7 +51,8 @@ def lab_file(path):
 def write(conn, name, row):
     keys = list(row)
     marks = ",".join("?" for _ in keys)
-    conn.execute(f"INSERT INTO {name} ({','.join(keys)}) VALUES ({marks})", [row[k] for k in keys])
+    cols = ",".join(f"`{k}`" for k in keys)
+    conn.execute(f"INSERT INTO `{name}` ({cols}) VALUES ({marks})", [row[k] for k in keys])
 
 
 def add(conn, name, **row):
@@ -99,12 +101,12 @@ def move_media_to_oss(conn, links):
     conn.execute("PRAGMA user_version = 2")
 
 
-def import_lesson(path, bundle):
-    """Seed this explicitly staged edition, preserving an existing same-hash import."""
+def read_lesson_package(bundle):
+    """Verify the first-lesson source before opening a write transaction."""
     from .challenge_bank import validate_form
     from .challenge_progress import board_pool
 
-    path, bundle = lab_file(path), Path(bundle).resolve()
+    bundle = Path(bundle).resolve()
     raw = (bundle / "lesson1-authoring-sample.json").read_bytes()
     phones = (bundle / "phonetics.json").read_bytes()
     sample, phonetics = json.loads(raw), json.loads(phones)
@@ -125,11 +127,24 @@ def import_lesson(path, bundle):
     if set(pairs) != core or len(core) != 6 or len(board_pool(pairs)) != len(pairs):
         raise ValueError("The first lesson must supply six unambiguous vocabulary pairs.")
 
-    def key(v):
-        return f"{EDITION}/{v}" if v is not None else None
-
     if any(row["state"] != "development_only" for row in sample["covers"]):
         raise ValueError("Only development covers are allowed in the pilot.")
+    return sample, phonetics, assets, fingerprints
+
+
+def lesson_key(value):
+    return f"{EDITION}/{value}" if value is not None else None
+
+
+def lesson_import_counts(conn):
+    tables = ("course_lesson", "lesson_target", "form_phonetic", "content_asset", "game_item", "material_release_item")
+    return {name: conn.execute(f"SELECT count(*) FROM deci_{name}").fetchone()[0] for name in tables}
+
+
+def import_lesson(path, bundle):
+    """Seed this explicitly staged edition, preserving an existing same-hash import."""
+    path = lab_file(path)
+    sample, phonetics, assets, fingerprints = read_lesson_package(bundle)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = conn_for(path)
     try:
@@ -156,13 +171,12 @@ def import_lesson(path, bundle):
         else:
             if version == 1:
                 move_media_to_oss(conn, assets)
-            _seed(conn, sample, phonetics, assets, fingerprints, key)
+            _seed(conn, sample, phonetics, assets, fingerprints, lesson_key)
         conn.commit()
         if version == 1:
             conn.execute("VACUUM")
             conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        tables = ("course_lesson", "lesson_target", "form_phonetic", "content_asset", "game_item", "material_release_item")
-        return {name: conn.execute(f"SELECT count(*) FROM deci_{name}").fetchone()[0] for name in tables}
+        return lesson_import_counts(conn)
     finally:
         conn.close()
 
@@ -236,6 +250,32 @@ def import_command(db_file, bundle):
         raise click.ClickException(str(err)) from err
 
 
+@click.command("course-mysql-import")
+@click.option("--bundle", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True)
+@with_appcontext
+def import_mysql_command(bundle):
+    """Import the first-lesson package directly into the configured MySQL database."""
+    from ext import db
+    from .course_mysql import CourseSchemaMissing, mysql_course_database
+
+    if db.engine.dialect.name != "mysql":
+        raise click.ClickException("This command requires the application MySQL database.")
+    try:
+        sample, phonetics, assets, fingerprints = read_lesson_package(bundle)
+        with mysql_course_database(db.engine, write=True) as conn:
+            prior = conn.execute("SELECT package_sha256 FROM deci_course_edition WHERE id=?", (EDITION,)).fetchone()
+            if prior is None:
+                _seed(conn, sample, phonetics, assets, fingerprints, lesson_key)
+            elif prior[0] != fingerprints:
+                raise ValueError("This edition already has a different package. No data was replaced.")
+            counts = lesson_import_counts(conn)
+    except CourseSchemaMissing as error:
+        raise click.ClickException("Install the MySQL course schema first.") from error
+    except (ValueError, OSError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(encoded(counts))
+
+
 class PilotError(Exception):
     def __init__(self, code, message, status):
         self.code, self.message, self.status = code, message, status
@@ -264,6 +304,17 @@ def require(check, code="INVALID_ACTION", message="请选择有效的卡片。",
 
 @contextmanager
 def database(write=False):
+    from ext import db
+    from .course_mysql import CourseSchemaMissing, mysql_course_database
+
+    if db.engine.dialect.name == "mysql":
+        try:
+            with mysql_course_database(db.engine, write=write) as conn:
+                yield conn
+        except CourseSchemaMissing as error:
+            raise PilotError("COURSE_NOT_OPEN", "MySQL 课程数据尚未配置。", 404) from error
+        return
+
     flag = current_app.config.get("DECI_COURSE_LAB_DB") or os.getenv("DECI_COURSE_LAB_DB")
     raw = lab_file(flag) if flag else None
     require(raw and raw.is_file(), "COURSE_NOT_OPEN", "首课试练暂未开放。", 404)
@@ -279,7 +330,17 @@ def database(write=False):
 
 
 def media_url(key):
-    return "/deci/v1/course-preview/media/" + key.rsplit("/", 1)[-1] if key else None
+    if not key:
+        return None
+    edition, _, asset = key.rpartition('/')
+    path = f'{edition}/{asset}' if edition and edition != EDITION else asset
+    return '/deci/v1/course-preview/media/' + path
+
+
+def match_sounds(conn):
+    return {r[0].rsplit("/fx-", 1)[-1]: media_url(r[0]) for r in conn.execute(
+        "SELECT id FROM deci_content_asset WHERE edition_id=? AND kind='audio' AND id LIKE ?",
+        (EDITION, f"{EDITION}/fx-%"))}
 
 
 def lesson_number(value):
@@ -336,27 +397,24 @@ def lesson_detail():
             word["forms"].append(dict(en=row["surface"], ipa=row["ipa"], locale=row["locale"],
                                       source_url=row["source_url"], audio_url=media_url(row["asset_id"])))
         review = {key: lesson[key] for key in ("title", "lesson_no", "unit_no", "unit_title", "book")}
-        fx = {r[0].rsplit("/fx-", 1)[-1]: media_url(r[0]) for r in conn.execute(
-            "SELECT id FROM deci_content_asset WHERE edition_id=? AND id LIKE ?", (EDITION, f"{EDITION}/fx-%"))}
         pair_count=conn.execute("""SELECT count(*) FROM deci_material_release r JOIN deci_material_release_item i ON i.release_id=r.id
                        WHERE r.lesson_id=? AND r.game_code='R01' AND r.state='local_preview'""",(lesson['id'],)).fetchone()[0]
-        return jsonify(**review, words=list(words.values()), pair_count=pair_count, cover_url=media_url(lesson["cover"]), sounds=fx,
+        return jsonify(**review, words=list(words.values()), pair_count=pair_count, cover_url=media_url(lesson["cover"]), sounds=match_sounds(conn),
                        original_audio='not_supplied', listening_open=False,speaking_open=False,local_preview=True)
 
 
 @preview.get("/media/<asset>")
-def media(asset):
-    require(re.fullmatch(r"[a-z0-9-]{1,64}", asset), status=404)
+@preview.get("/media/<edition>/<asset>")
+def media(asset, edition=EDITION):
+    require(re.fullmatch(r"[a-z0-9-]{1,120}", edition) and re.fullmatch(r"[a-z0-9-]{1,64}", asset), status=404)
     with database() as conn:
-        row = conn.execute("SELECT oss_key,byte_length,mime,sha256 FROM deci_content_asset WHERE id=?", (f"{EDITION}/{asset}",)).fetchone()
+        row = conn.execute("SELECT oss_key,byte_length,mime,sha256 FROM deci_content_asset WHERE id=? AND edition_id=?",
+                           (f"{edition}/{asset}", edition)).fetchone()
         require(row is not None, "NOT_FOUND", "素材不存在。", 404)
     provider = current_app.config.get("DECI_COURSE_OSS_READER") if current_app.testing else None
     try:
         if provider is None:
-            if "course_oss" not in current_app.extensions:
-                config = current_app.config.get("DECI_COURSE_OSS_CONFIG") or os.getenv("DECI_COURSE_OSS_CONFIG")
-                current_app.extensions["course_oss"] = CourseOSS(config)
-            provider = current_app.extensions["course_oss"].read
+            provider = oss_transport().read
         data = provider(row["oss_key"], row["byte_length"])
         if len(data) != row["byte_length"] or digest(data) != row["sha256"]:
             raise ValueError("OSS object failed integrity validation")

@@ -35,7 +35,11 @@ CAMERA_SCENES={
 
 
 def mode_counts(conn):
-    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='deci_course_activity'").fetchone():
+    from .course_mysql import MySQLCourseConnection
+
+    exists = (conn.has_table("deci_course_activity") if isinstance(conn, MySQLCourseConnection)
+              else conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='deci_course_activity'").fetchone())
+    if not exists:
         return {}
     rows=conn.execute("SELECT lesson_id,mode,count(*) FROM deci_course_activity WHERE state='local_preview' GROUP BY lesson_id,mode")
     counts={}
@@ -197,6 +201,8 @@ def public_round(conn, row, state):
             Random(row['id']+card['id']).shuffle(face['options'])
         result['item']=dict(id=card['id'].rsplit('/',1)[-1],**face,audio_url=media_url(card['asset_id']),
                             audio_origin='synthetic_demo' if card['asset_id'] else None)
+        if state.get('game')==MINE_RECALL:
+            result['item']['answer_length']=len(json.loads(card['answer_json'])['accepted'][0])
         if state.get('game')==MINE:
             word,tiles=mine_tiles(row['id'],card)
             result['item'].update(slots=len(word),tiles=tiles,confirmed=state['confirmed'] or [None]*len(word))

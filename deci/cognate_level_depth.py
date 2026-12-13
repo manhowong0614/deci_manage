@@ -7,7 +7,7 @@ import re
 
 import click
 from flask.cli import with_appcontext
-from sqlalchemy import bindparam, text
+from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import OperationalError
 
 from ext import db
@@ -86,6 +86,7 @@ def batches(values, length=550):
 
 def dictionary_records(heads):
     links = defaultdict(set)
+    result = defaultdict(set)
     connector = """SELECT w.headword, c.cognate_en, c.gloss_zh, c.part_of_speech
                       FROM deci_vocab_cognate c JOIN deci_vocab_word w ON w.word_slug = c.word_slug
                       WHERE {by} IN :values"""
@@ -93,6 +94,9 @@ def dictionary_records(heads):
                           FROM deci_vocab_translation t JOIN deci_vocab_word w ON w.word_slug = t.word_slug
                           WHERE w.headword IN :values""").bindparams(bindparam("values", expanding=True))
     with db.engine.connect() as cx:
+        schema = inspect(cx)
+        if not all(schema.has_table(table) for table in ('deci_vocab_word', 'deci_vocab_translation', 'deci_vocab_cognate')):
+            return links, result
         for by in ("w.headword", "c.cognate_en"):
             q = text(connector.format(by=by)).bindparams(bindparam("values", expanding=True))
             for portion in batches(heads):
@@ -104,7 +108,6 @@ def dictionary_records(heads):
                     if part and WORD.fullmatch(base) and WORD.fullmatch(child) and base != child:
                         for zh in gloss_parts(gloss_):
                             links[base].add((child, zh, part))
-        result = defaultdict(set)
         for portion in batches(links):
             for base_, gloss_, part_ in cx.execute(translation, dict(values=portion)):
                 if not isinstance(base_, str):

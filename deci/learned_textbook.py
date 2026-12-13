@@ -40,6 +40,8 @@ def learned_words(content, records):
 
 
 def recall_items():
+    for row in s.records('shop_recall_word'):
+        yield 0, row['at'], row['en'], row['zh']
     for row in s.records("word"):
         if row.get("seen") and row["en"].strip() and row["zh"].strip():
             yield row.get("misses", 0), row.get("last_at", 0), row["en"], row["zh"]

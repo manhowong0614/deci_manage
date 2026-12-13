@@ -1,0 +1,48 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+{% set book = materials.book %}
+<section class="surface">
+  <div class="filters">
+    <a class="button plain" href="{{ url_for('.content', stage={'小学':'primary','初中':'junior','高中':'senior'}.get(book.stage, 'primary')) }}">‹ 教材目录</a>
+    {% if materials.unit or materials.section %}<a class="button plain" href="{{ url_for('.course_detail', book=book.id) }}">{{ book.title }}</a>{% endif %}
+    {% if materials.lesson %}<a class="button plain" href="{{ url_for('.course_detail', book=book.id, unit=materials.unit.number) }}">{{ book.unit_labels.get(materials.unit.number|string, 'Unit ' ~ materials.unit.number) }}</a>{% endif %}
+  </div>
+  <h2>{{ materials.lesson.title if materials.lesson else materials.unit.title if materials.unit else materials.section.title if materials.section else book.title }}</h2>
+  {% if materials.units and book.cover_url %}<img src="{{ book.cover_url }}" alt="{{ book.title }}封面" width="130">{% endif %}
+  {% if materials.units %}
+  <h3>单元目录</h3>
+  <div class="table-wrap"><table><thead><tr><th>单元</th><th>课次</th></tr></thead><tbody>
+    {% for unit in materials.units %}<tr><td><a href="{{ url_for('.course_detail', book=book.id, unit=unit.number) }}">{{ book.unit_labels.get(unit.number|string, 'Unit ' ~ unit.number) }} · {{ unit.title }}</a></td><td>{{ unit.lesson_count }} {{ book.label }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% if materials.sections %}
+  <h3>全册资料</h3>
+  <ul>{% for part in materials.sections %}<li><a href="{{ url_for('.course_detail', book=book.id, section=part.id) }}">{{ part.title }}</a> · {{ part.page_count }} 页</li>{% endfor %}</ul>
+  {% endif %}
+  {% if materials.lessons %}
+  <h3>课次</h3>
+  <ul>{% for lesson in materials.lessons %}<li><a href="{{ url_for('.course_detail', book=book.id, unit=materials.unit.number, lesson=lesson.number) }}">第 {{ lesson.number }} {{ book.label }} · {{ lesson.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% if materials.words or materials.expressions %}
+<section class="surface">
+  {% if materials.words %}
+  <h3>本课词汇</h3>
+  <div class="table-wrap"><table><thead><tr><th>词汇</th><th>中文释义</th><th>学习类型</th></tr></thead><tbody>
+    {% for word in materials.words %}<tr><td>{{ word.en }}</td><td>{{ word.zh }}</td><td>{{ '复习' if word.role == 'review' else '本课' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+  {% if materials.expressions %}
+  <h3>重点表达</h3>
+  <ul>{% for expression in materials.expressions %}<li>{{ expression.en }} · {{ expression.zh }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+{% for page in materials.pages %}
+<section class="surface">
+  <h3>{{ page.title }} · {{ '第 ' ~ page.printed_label ~ ' 页' if page.printed_label else 'PDF 第 ' ~ page.number ~ ' 页' }}</h3>
+  {% if page.image_url %}<a href="{{ page.image_url }}" target="_blank" rel="noopener"><img src="{{ page.image_url }}" alt="{{ page.title }}" width="650" style="max-width:100%;height:auto" loading="lazy"></a>
+  {% elif page.text %}<div style="white-space:pre-wrap">{{ page.text }}</div>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

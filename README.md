@@ -21,6 +21,36 @@ python -m venv .venv
 
 数据库已经建立时，执行 `python -m flask --app app:create_app init-deci` 创建缺失的业务表和账号表；`init-db` 为同一命令的别名。初始化不会导入正式教材或改写现有数据。
 
+### 新版教材地图
+
+正式教材统一导入应用配置的 MySQL。新版教材地图、内容和试练直接读取同一个 MySQL 库。配好目标库后，先创建课程表，再运行对应册次的 MySQL 导入命令。
+
+```sh
+python -m flask --app app:create_app course-mysql-init
+python -m flask --app app:create_app course-mysql-import --bundle /path/to/first-lesson-bundle
+```
+
+北京版三年级上下册共用整册导入命令，按原 PDF 校验值识别册次。上册沿用首课的教材和关卡 ID。导入工具环境需安装 `pdfplumber`、`PyMuPDF`，应用和导入工具均使用 `DECI_COURSE_OSS_CONFIG` 指向 OSS 配置。配置文件沿用 `[OSS]` 的 `endpoint`、`bucket`、`access_key_id` 和 `access_key_secret`。
+
+```sh
+book_pdf='/path/to/教材-义务教育教科书·英语 三年级下册.pdf'
+python ../deci_app/tools/capture-course-book.py --pdf "$book_pdf" --output - \
+  | python -m flask --app app:create_app course-mysql-import-beijing --capture - --pdf "$book_pdf"
+```
+
+教材目录、词汇和可提取的页文本保存在 MySQL。原 PDF、教材正面封面和 90 张原页预览保存在私有 OSS。小程序教材地图里的「查看教材内容」和运营后台「教材与题库」里的「新版教材内容」均可按册、单元、课次查看。
+
+查词和自由选练使用 MySQL 中的新版教材。导入新册后，练习词汇来自教材词表。为听写、句子和短语玩法发布练习素材时，可把 `PDF 页码|sentence 或 phrase|英文原文|中文参考释义` 逐行传给 `python tools/release_course_practice.py <册次 ID> --oss-config <OSS 配置路径>`，并设置 `DECI_DATABASE_URL`。该工具在 macOS 上核对教材页正文、生成练习发音并上传私有 OSS，再将引用写入 MySQL。
+
+初中九年级上册和高中必修第一册可将 PDF 的采集结果直接传给 MySQL 导入命令。以下示例从 `deci_manage` 仓库运行，把脚本和 PDF 路径换成对应册次即可。
+
+```sh
+python ../deci_app/tools/capture-pep-grade9a.py /path/to/grade9a.pdf - \
+  | python -m flask --app app:create_app course-mysql-import-textbook --capture -
+```
+
+高中使用 `capture-pep-high1.py`。导入将册次、单元、关卡、词汇、题库和教材来源记录写入 MySQL，并在提交事务前验证每一关能开局。重复导入同一来源会返回现有结果。账号、进度和旧词库沿用现有表。首课样包只提供其中包含的课次，SQLite 工具用于离线编辑和测试。
+
 ## 代码导航
 
 - `app.py`：应用工厂、功能注册、请求处理和健康检查。

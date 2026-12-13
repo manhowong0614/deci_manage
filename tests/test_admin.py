@@ -53,6 +53,22 @@ def post(browser, url, **data):
     return browser.post(ROOT + url, data=dict(data, csrf=csrf))
 
 
+def test_admin_can_open_and_renew_membership(browser, app):
+    assert login(browser).status_code == 303
+    valid_through = date.fromisoformat(day()) + timedelta(days=15)
+    route = '/learners/1/membership'
+    before = browser.get(ROOT + '/learners/1').get_data(as_text=True)
+    assert '有效至（含当天，北京时间）' in before
+    assert browser.post(ROOT + route, data={'valid_through': valid_through.isoformat()}).status_code == 403
+    assert post(browser, route, valid_through=valid_through.isoformat()).status_code == 303
+    profile = send(Player(app), '/me')
+    assert date.fromisoformat(day(profile['member_until'] - 1)) == valid_through
+    assert post(browser, route, valid_through=valid_through.isoformat()).status_code == 303
+    assert send(Player(app), '/me')['member_until'] == profile['member_until']
+    assert post(browser, route, valid_through=day()).status_code == 422
+    assert not send(Player(app, 2), '/shop/goods')['plus']
+
+
 def test_requires_operator_session_and_csrf_then_renders_every_workspace(app, browser):
     pages = [
         "",

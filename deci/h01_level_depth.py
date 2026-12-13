@@ -9,7 +9,6 @@ import wave
 
 import click
 from flask.cli import with_appcontext
-from sqlalchemy import text
 
 from ext import db
 from . import store as s
@@ -20,6 +19,7 @@ from .challenge_extensions import word_senses, verify_support
 from .challenge_materials import option, rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
 from .challenge_textbooks import make_form, source_rows
+from .course_game_material import american_phonetics
 from .h01_audio import PUBLIC, recording, store_media
 from .h01_spoken_forms import FINITE, documented_forms
 from .h03_level_depth import CONSONANTS, VOWELS
@@ -70,8 +70,8 @@ def documented_sound(head, raw_set):
 def pronunciation_for(eds, cmu_dictionary=None):
     heads = {normalize(w["headword"]) for e in eds.values() for w in e["words"]}
     variants = defaultdict(set)
-    for head, ipa in db.session.execute(text("SELECT headword, phonetic_us FROM deci_vocab_word "
-                                            "WHERE phonetic_us IS NOT NULL")):
+    for row in american_phonetics():
+        head, ipa = row['surface'], row['ipa']
         n = normalize(head)
         if n in heads and isinstance(ipa, str) and ipa.strip():
             variants[n].add(ipa)

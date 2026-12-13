@@ -9,7 +9,7 @@ from itertools import islice, product
 import re
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import bindparam, text
+from sqlalchemy import bindparam, inspect, text
 
 from ext import db
 from .challenge_bank import normalize, require
@@ -115,6 +115,9 @@ def read_glosses(heads):
     result = defaultdict(set)
     ordered = iter(sorted(heads))
     with db.engine.connect() as connection:
+        schema = inspect(connection)
+        if not all(schema.has_table(table) for table in ('deci_vocab_word', 'deci_vocab_translation')):
+            return result
         while batch := tuple(islice(ordered, 600)):
             for head, part, zh, en in connection.execute(query, {"heads": batch}):
                 actual_pos = coarse_pos(part)

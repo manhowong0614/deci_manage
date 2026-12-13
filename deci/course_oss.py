@@ -2,8 +2,18 @@
 
 import configparser
 from hashlib import sha256
+import os
 from pathlib import Path
 import re
+
+from flask import current_app
+
+
+def oss_transport():
+    if 'course_oss' not in current_app.extensions:
+        config = current_app.config.get('DECI_COURSE_OSS_CONFIG') or os.getenv('DECI_COURSE_OSS_CONFIG')
+        current_app.extensions['course_oss'] = CourseOSS(config)
+    return current_app.extensions['course_oss']
 
 
 def digest(data):
@@ -41,16 +51,24 @@ class CourseOSS:
         return data
 
     def put_verified(self, key, data, mime):
+        checksum = digest(data)
+        head = self.oss.HeadObjectRequest(bucket=self.bucket, key=key)
         try:
-            self.client.put_object(self.oss.PutObjectRequest(
-                bucket=self.bucket, key=key, body=data, content_type=mime, content_disposition="inline",
-                cache_control="private, max-age=86400", forbid_overwrite=True, acl="private",
-                metadata={"sha256": digest(data)},
-            ))
+            meta = self.client.head_object(head)
         except Exception as exc:
             cause = exc.unwrap() if hasattr(exc, "unwrap") else exc
-            if getattr(cause, "code", None) != "FileAlreadyExists":
-                raise ValueError(f"OSS upload failed ({getattr(cause, 'code', type(cause).__name__)})") from None
-        meta = self.client.head_object(self.oss.HeadObjectRequest(bucket=self.bucket, key=key))
-        if meta.content_type != mime or digest(self.read(key, len(data))) != digest(data):
+            if getattr(cause, "status_code", None) != 404 and getattr(cause, "code", None) != "NoSuchKey":
+                raise ValueError(f"OSS lookup failed ({getattr(cause, 'code', type(cause).__name__)})") from None
+            try:
+                self.client.put_object(self.oss.PutObjectRequest(
+                    bucket=self.bucket, key=key, body=data, content_type=mime, content_disposition="inline",
+                    cache_control="private, max-age=86400", forbid_overwrite=True, acl="private",
+                    metadata={"sha256": checksum},
+                ))
+            except Exception as exc:
+                cause = exc.unwrap() if hasattr(exc, "unwrap") else exc
+                if getattr(cause, "code", None) != "FileAlreadyExists":
+                    raise ValueError(f"OSS upload failed ({getattr(cause, 'code', type(cause).__name__)})") from None
+            meta = self.client.head_object(head)
+        if meta.content_type != mime or digest(self.read(key, len(data))) != checksum:
             raise ValueError("OSS object validation failed")

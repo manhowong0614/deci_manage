@@ -140,10 +140,12 @@ def exchange_good(body, id):
 def ledger_label(entry):
     reason = entry["reason"]
     prefixes = (
-        ("lottery:", "每日抽奖", "lottery"),
+        ("lottery:", "今日福利", "lottery"),
+        ("referral:", "邀请好友奖励", "referral"),
         ("training:", "教材练习与复习", "learning"),
         ("course-route:", "教材关卡首通", "learning"),
         ("plus/training:", "PLUS 教材练习加成", "learning"),
+        ("checkin/streak/", "连续打卡奖励", "learning"),
         ("checkin/", "学习签到", "learning"),
         ("daily:completion:", "每日赛完赛", "contest"),
         ("daily:perfect:", "每日赛全对", "contest"),
@@ -153,6 +155,12 @@ def ledger_label(entry):
         ("story/", "解锁故事", "exchange"),
         ("exchange/", "兑换收藏", "exchange"),
         ("shop/", "商城兑换", "exchange"),
+        ("orchard/sell", "农场出售收成", "orchard"),
+        ("orchard/buy_seed", "农场购买种子", "orchard"),
+        ("orchard/buy_fertilizer", "农场购买肥料", "orchard"),
+        ("orchard/expand", "农场开垦新地", "orchard"),
+        ("orchard/order", "农场订单收入", "orchard"),
+        ("orchard/daily", "每日农事奖励", "orchard"),
         ("clinic/", "兑换错词专题", "exchange"),
     )
     for prefix, label, kind in prefixes:

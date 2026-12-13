@@ -1,6 +1,6 @@
 """Idempotent learning-day awards and privacy-minimal learning events."""
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import store as s
@@ -8,6 +8,7 @@ from . import store as s
 ZONE = ZoneInfo("Asia/Shanghai")
 EVENT = "learning_completion"
 CHECKIN_XP = 3
+STREAK_BONUSES = {3: 5, 7: 12, 14: 25}
 RATED = ("correct", "incorrect")
 
 
@@ -19,6 +20,27 @@ def checkin_coins(profile, at):
     return 6 if profile.get("member_until", 0) > at else 3
 
 
+def attendance_days():
+    return {receipt['day'] for receipt in s.records('attendance')}
+
+
+def streak_from(days, last):
+    count = 0
+    while last.isoformat() in days:
+        count += 1
+        last -= timedelta(days=1)
+    return count
+
+
+def attendance_progress(current, claimed):
+    today = date.fromisoformat(current)
+    days = attendance_days()
+    streak = streak_from(days, today if claimed else today-timedelta(days=1))
+    dates = [(today-timedelta(days=offset)).isoformat() for offset in range(6,-1,-1)]
+    return dict(streak=streak, calendar=[dict(day=d,label=d[5:].replace('-','/'),checked=d in days,today=d==current) for d in dates],
+                milestones=[dict(days=n,coins=coins,reached=streak>=n) for n,coins in STREAK_BONUSES.items()])
+
+
 def award_attendance(profile, current, source, at):
     """Caller owns the learner write lock and commits wallet, progression and receipt together."""
     from .accounts import money
@@ -27,11 +49,17 @@ def award_attendance(profile, current, source, at):
     if previous:
         return dict(previous, new=False)
     coins = checkin_coins(profile, at)
+    streak = 1 + streak_from(attendance_days(), date.fromisoformat(current)-timedelta(days=1))
+    bonus = STREAK_BONUSES.get(streak, 0)
     money(profile, coins, "checkin/" + current)
+    if bonus:
+        money(profile, bonus, 'checkin/streak/' + current)
     profile["xp"] += CHECKIN_XP
     receipt = dict(
         day=current,
         coins_awarded=coins,
+        bonus_coins=bonus,
+        streak_days=streak,
         xp_awarded=CHECKIN_XP,
         reward_kind="xp",
         xp_after=profile["xp"],
@@ -68,7 +96,7 @@ def animal_source(round_):
     return "review" if round_["source"] in ("review", "mistakes") else "textbook"
 
 
-def stamp_event(profile, source, ref, at, *, correct, total, observed, book_id=None):
+def stamp_event(profile, source, ref, at, *, correct, total, observed, book_id=None, auto_attendance=True):
     if observed <= 0:
         return None
     key = [source, ref]
@@ -83,7 +111,8 @@ def stamp_event(profile, source, ref, at, *, correct, total, observed, book_id=N
         ),
     )
     s.put("practiced", current, True)
-    return award_attendance(profile, current, source, at)
+    if auto_attendance:
+        return award_attendance(profile, current, source, at)
 
 
 def revise_animal_event(round_):

@@ -43,7 +43,7 @@ def create_app(config=None):
 
 def register_features(app):
     """Load route modules before registering their shared blueprints."""
-    from deci import deci, challenge, daily, dictionary, station, friend_duel, lottery, exchange, shop_goods, spaced_review, inbox, word_garden  # noqa: F401 - route registration
+    from deci import deci, challenge, daily, dictionary, station, friend_duel, lottery, exchange, shop_goods, spaced_review, inbox, orchard, referrals, desk_pk  # noqa: F401 - route registration
     from deci.service import api
     from deci.api import init_deci, staff_token
     from deci.challenge import list_answer_reviews, review_answer
@@ -86,20 +86,28 @@ def register_features(app):
     from deci.mini_program import configure_wechat
     from deci.profile_features import support_inbox
     from deci.learning_reminders import send_reminders
-    from deci.course_lab import import_command as import_course_lab, preview as course_lab_preview
+    from deci.course_lab import (import_command as import_course_lab, import_mysql_command as import_course_mysql,
+                                 preview as course_lab_preview)
+    from deci.course_mysql import init_mysql_command as init_course_mysql
+    from deci.writing_games import writing
+    from deci import textbook_games  # noqa: F401 - registers textbook practice routes
     from deci.course_book import import_book_command
+    from deci.course_beijing import import_beijing
+    from deci.course_book_import import import_mysql_textbook
     from deci.course_pep_grade9 import import_grade9_command
     from deci.course_pep_high1 import import_high1_command
     from deci import course_practice  # noqa: F401 - registers the local preview routes
     from deci import course_maze  # noqa: F401 - registers the local recognition maze
     from deci import course_sorting  # noqa: F401 - registers the local word sorting game
-    from deci import course_route  # noqa: F401 - registers account-owned textbook checkpoints
+    from deci import course_route, course_missions  # noqa: F401 - registers account-owned textbook checkpoints
+    from deci import course_content  # noqa: F401 - registers the textbook reader
     from deci import course_review  # noqa: F401 - optional review separated from route settlement
     from deci import companion_growth  # noqa: F401 - permanent learning milestones
     from deci.admin import admin, views as admin_views  # noqa: F401 - admin route registration
 
     app.register_blueprint(api)
     app.register_blueprint(course_lab_preview)
+    app.register_blueprint(writing)
     app.register_blueprint(deci)
     app.register_blueprint(admin)
     app.jinja_env.globals.update(image_url=image_url, atlas_images=atlas_images)
@@ -155,6 +163,10 @@ def register_features(app):
         support_inbox,
         send_reminders,
         import_course_lab,
+        init_course_mysql,
+        import_course_mysql,
+        import_mysql_textbook,
+        import_beijing,
         import_book_command,
         import_grade9_command,
         import_high1_command,

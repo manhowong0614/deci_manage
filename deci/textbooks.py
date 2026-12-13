@@ -7,6 +7,8 @@ import math
 from sqlalchemy import bindparam, inspect, text
 from ext import db
 from . import store as s
+from .course_game_material import course_words, practice_books, practice_database
+from .dictionary import source_id
 from .read_cache import cached
 from .textbook_pronunciation import index as pronunciation_index, public_pronunciation
 
@@ -20,7 +22,27 @@ def textbook_stage(book_id):
 
 
 def has_entries():
+    if db.engine.dialect.name == 'mysql':
+        with practice_database() as conn:
+            return bool(practice_books(conn))
     return inspect(db.session.connection()).has_table("deyan_vocab_entry")
+
+
+def course_entry(book, row):
+    return dict(sense_id=PREFIX+row['id'],entry_id=row['id'],book_id=book,unit_id=row['unit_id'],lesson_id=row['lesson_id'],
+                en=row['line'],zh=row['clue'],source_word_id=source_id(row['id']),audio_url=row['audio'],
+                audio_locale='en-US' if row['audio'] else None,phonetic=row['phonetic_us'])
+
+
+def current_entries(book=None):
+    with practice_database() as conn:
+        for item in practice_books(conn):
+            if book is None or item['id']==book:
+                seen = set()
+                for row in course_words(conn,item['id'],include_phrases=True):
+                    if row['id'] not in seen:
+                        seen.add(row['id'])
+                        yield course_entry(item['id'],row)
 
 
 def word(row):
@@ -36,6 +58,9 @@ def word(row):
 
 
 def find_word(sense_id):
+    if db.engine.dialect.name == 'mysql' and sense_id.startswith(PREFIX) and '/' in sense_id:
+        book = sense_id[len(PREFIX):].split('/',1)[0]
+        return next((row for row in current_entries(book) if row['sense_id']==sense_id),None)
     if not sense_id.startswith(PREFIX) or not has_entries():
         return None
     row = (
@@ -56,13 +81,31 @@ def entry_index(entry_ids):
     sql = text(f"SELECT {ENTRY_FIELDS} FROM deyan_vocab_entry WHERE entry_id IN :ids AND is_active=1").bindparams(
         bindparam("ids", expanding=True)
     )
-    ids = list(entry_ids)
-    return {row["entry_id"]: word(row) for offset in range(0, len(ids), 500)
-            for row in db.session.execute(sql, {"ids": ids[offset:offset + 500]}).mappings()}
+    ids = [key for key in entry_ids if '/' not in key]
+    items = {row["entry_id"]: word(row) for offset in range(0, len(ids), 500)
+             for row in db.session.execute(sql, {"ids": ids[offset:offset + 500]}).mappings()}
+    if db.engine.dialect.name == 'mysql' and len(ids)!=len(entry_ids):
+        items.update({row['entry_id']:row for row in current_entries() if row['entry_id'] in entry_ids})
+    return items
 
 
 def word_page(args):
     s.check(has_entries(), "TEXTBOOK_SOURCE_UNAVAILABLE", 503)
+    if db.engine.dialect.name == 'mysql':
+        unit = args.get('unit_id')
+        term = args.get('q','').strip().casefold()
+        last = ''
+        if args.get('cursor'):
+            try:
+                last = base64.b64decode(args['cursor'], altchars=b'-_', validate=True).decode()
+            except (binascii.Error, ValueError, UnicodeError):
+                raise s.Failure('INVALID_CURSOR') from None
+            s.check(last.startswith(PREFIX) and last[len(PREFIX):], 'INVALID_CURSOR')
+        rows = sorted((row for row in current_entries(args.get('book_id')) if row['sense_id']>last
+                       and (not unit or row['unit_id']==unit)
+                       and (term in row['en'].casefold() or term in row['zh'].casefold())),key=lambda row:row['sense_id'])
+        cursor = base64.urlsafe_b64encode(rows[29]['sense_id'].encode()).decode() if len(rows)>30 else None
+        return rows[:30],cursor
     clauses = ["is_active=1"]
     params = {}
     for field in ("book_id", "unit_id"):
@@ -97,14 +140,26 @@ def books(stage):
 
 
 def all_books(stages):
-    selected = [stage for stage in stages if stage in ("junior", "senior")]
+    selected = [stage for stage in stages if stage in ("primary", "junior", "senior")]
     if not selected:
         return []
-    catalog = cached("textbook-catalog", None, load_catalog)
+    catalog = cached("course-textbook-catalog", None, load_catalog)
     return [book for stage in selected for book in catalog if book["stage"] == stage]
 
 
 def load_catalog():
+    if db.engine.dialect.name == 'mysql':
+        with practice_database() as conn:
+            choices = []
+            for book in practice_books(conn):
+                words = course_words(conn,book['id'],include_phrases=True)
+                units = []
+                for unit in conn.execute('SELECT id,title FROM deci_course_unit WHERE edition_id=? ORDER BY unit_no',(book['id'],)):
+                    count = len({word['id'] for word in words if word['unit_id']==unit['id']})
+                    units.append(dict(id=unit['id'],name=unit['title'],word_count=count,groups=math.ceil(count/8)))
+                choices.append(dict(id=book['id'],edition=book['edition'],grade=book['stage'],volume=book['volume'],
+                                    stage=book['level'],version=1,units=units))
+            return choices
     if not inspect(db.session.connection()).has_table("deyan_vocab_book"):
         return []
     source = db.session.execute(text("""
@@ -148,6 +203,9 @@ def load_catalog():
 
 
 def book(book_id, *, fresh=False):
+    if db.engine.dialect.name == 'mysql':
+        catalog = load_catalog() if fresh else cached('course-textbook-catalog', None, load_catalog)
+        return next((book for book in catalog if book['id']==book_id),None)
     stage = textbook_stage(book_id)
     if stage:
         candidates = load_catalog() if fresh else books(stage)
@@ -155,6 +213,8 @@ def book(book_id, *, fresh=False):
 
 
 def group_words(book_id, unit_id, group):
+    if db.engine.dialect.name == 'mysql':
+        return [row for row in current_entries(book_id) if row['unit_id']==unit_id][group*8:(group+1)*8]
     rows = db.session.execute(
         text("""
         SELECT e.entry_id,e.book_id,e.unit_id,e.lesson_id,e.headword,e.gloss_zh

@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from random import Random
 import re
+from flask import request
 
 from . import store as s
 from .accounts import day
@@ -41,16 +42,28 @@ def recognition_foils(target,cards):
     return found
 
 
-def inventory(book,progress,review,today):
+def review_scope(fields):
+    lesson,unit=fields.get('lesson_id'),fields.get('unit_id')
+    s.check(not (lesson and unit))
+    return ('id',lesson) if lesson else ('unit_id',unit) if unit else None
+
+
+def round_key(mode,scope):
+    return mode if not scope else s.digest([mode,*scope])
+
+
+def inventory(book,progress,review,today,scope=None):
     queues={mode:[] for mode in MODES}
     future=[]
+    completed=0
     with material() as conn:
         lessons=catalog(conn,book)
         for lesson in lessons:
             lid=lesson['id']
             passed=progress['passed'].get(lid)
-            if not passed:
+            if not passed or scope and lesson[scope[0]]!=scope[1]:
                 continue
+            completed+=1
             learned=progress.get('history',{}).get(lid,{}).get('records',{})
             memory=review['memory'].get(lid,{})
             pools=question_pools(conn,lesson)
@@ -84,15 +97,16 @@ def inventory(book,progress,review,today):
                             future.append(record['next_day'])
     queues['due'].sort(key=lambda q:q['review_record']['next_day'])
     queues['wrong'].sort(key=lambda q:q['review_record']['last_day'])
-    return queues,min(future,default=None)
+    return queues,min(future,default=None),completed
 
 
-def roll_plan(book,progress,review,today):
-    queues,next_date=inventory(book,progress,review,today)
-    return dict(day=today,next_date=next_date,intervals=list(INTERVALS),max_items=LIMIT,passed=len(progress['passed']),
-                groups={mode:dict(count=len(queues[mode]),active=public(review['rounds'][mode])
-                                  if mode in review['rounds'] and review['rounds'][mode]['state']=='active' else None)
-                        for mode in MODES})
+def roll_plan(book,progress,review,today,scope=None):
+    queues,next_date,completed=inventory(book,progress,review,today,scope)
+    groups={}
+    for mode in MODES:
+        run=review['rounds'].get(round_key(mode,scope))
+        groups[mode]=dict(count=len(queues[mode]),active=public(run) if run and run['state']=='active' else None)
+    return dict(day=today,next_date=next_date,intervals=list(INTERVALS),max_items=LIMIT,passed=completed,groups=groups)
 
 
 def make_session(mode,queue):
@@ -163,16 +177,18 @@ def schedule(mode,q,correct,today):
 
 @endpoint('GET','/course-route/{book}/review')
 def course_review_view(book):
-    return roll_plan(book,state(book),reviewed(book),day())
+    return roll_plan(book,state(book),reviewed(book),day(),review_scope(request.args))
 
 
 @endpoint('POST','/course-route/{book}/review/rounds')
 def course_review_start(body,book):
     mode=body['mode']
     review=reviewed(book)
-    run=review['rounds'].get(mode)
+    scope=review_scope(body)
+    key=round_key(mode,scope)
+    run=review['rounds'].get(key)
     if not run or run['state']!='active':
-        queues,_=inventory(book,state(book),review,day())
+        queues,_,_=inventory(book,state(book),review,day(),scope)
         s.check(queues[mode],'COURSE_REVIEW_EMPTY',409)
         if run and companion.passed_review(run) and not s.get(companion.RECORD,companion.FIRST_REVIEW):
             prior={}
@@ -180,7 +196,7 @@ def course_review_start(body,book):
             if prior:
                 s.put(companion.RECORD,companion.FIRST_REVIEW,prior[companion.FIRST_REVIEW])
         run=make_session(mode,queues[mode])
-        review['rounds'][mode]=run
+        review['rounds'][key]=run
         s.put(RECORD,book,review)
     return public(run)
 

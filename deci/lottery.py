@@ -1,4 +1,4 @@
-"""One free daily wheel draw with atomic coin settlement."""
+"""One free daily draw with atomic settlement."""
 
 from datetime import date, datetime, time, timedelta
 from secrets import randbelow
@@ -7,17 +7,20 @@ from . import store as s
 from .accounts import day, money
 from .api import endpoint
 from .challenge_progress import ZONE
+from . import welfare
 
-ODDS_VERSION = "wheel-1"
+ODDS_VERSION = "wheel-2"
 DRAW_KIND = "lottery_draw"
 SCALE = 10_000
 # Keep the display order clockwise from twelve o'clock. Angles are visual only.
 PRIZES = (
-    dict(id="coins-6", coins=6, chance_bp=4000, color="#ffae1b"),
-    dict(id="coins-10", coins=10, chance_bp=3000, color="#4869f6"),
-    dict(id="coins-16", coins=16, chance_bp=2000, color="#fb89b2"),
-    dict(id="coins-30", coins=30, chance_bp=800, color="#2dc98d"),
-    dict(id="coins-60", coins=60, chance_bp=200, color="#a167f6"),
+    dict(id="coins-6", coins=6, chance_bp=2900, color="#ffae1b"),
+    dict(id="coins-10", coins=10, chance_bp=2100, color="#4869f6"),
+    dict(id="coins-16", coins=16, chance_bp=1400, color="#fb89b2"),
+    dict(id="coins-30", coins=30, chance_bp=650, color="#2dc98d"),
+    dict(id="coins-60", coins=60, chance_bp=150, color="#a167f6"),
+    dict(id="trial-1", coins=0, chance_bp=2000, color="#8dc879", label="游戏体验券", quantity=1),
+    dict(id="spell-hint-1", coins=0, chance_bp=800, color="#ffe188", label="拼写提示卡", quantity=1),
 )
 assert sum(prize["chance_bp"] for prize in PRIZES) == SCALE
 
@@ -38,6 +41,8 @@ def next_midnight(value):
 
 
 def lottery_state(stamp, current, profile, receipt):
+    if receipt and not receipt.get("label"):
+        receipt = dict(receipt, label=f'{receipt["coins"]} 金币')
     return dict(
         day=current,
         server_time=stamp,
@@ -45,7 +50,8 @@ def lottery_state(stamp, current, profile, receipt):
         balance=profile["balance"],
         can_draw=receipt is None,
         odds_version=ODDS_VERSION,
-        prizes=list(PRIZES),
+        prizes=[dict(prize, label=prize.get("label") or f'{prize["coins"]} 金币') for prize in PRIZES],
+        trial_count=welfare.trials(),
         receipt=receipt,
     )
 
@@ -67,8 +73,14 @@ def lottery_draw(body):
     receipt = s.get(DRAW_KIND, current)
     if receipt is None:
         prize = select_prize(randbelow(SCALE))
-        money(profile, prize["coins"], "lottery:" + current)
-        s.save_profile(profile)
+        if prize["coins"]:
+            money(profile, prize["coins"], "lottery:" + current)
+            s.save_profile(profile)
+        elif prize["id"] == "trial-1":
+            welfare.grant_trial()
+        else:
+            from .shop_goods import SPELLING_CARD
+            s.put('shop_stock', SPELLING_CARD, s.get('shop_stock', SPELLING_CARD, 0) + 1)
         receipt = dict(
             id=s.uid(),
             day=current,
@@ -76,6 +88,8 @@ def lottery_draw(body):
             coins=prize["coins"],
             balance_after=profile["balance"],
             drawn_at=stamp,
+            label=prize.get("label") or f'{prize["coins"]} 金币',
+            quantity=prize.get("quantity", 0),
             odds_version=ODDS_VERSION,
         )
         s.put(DRAW_KIND, current, receipt)

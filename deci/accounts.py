@@ -10,7 +10,7 @@ from . import store as s
 from .api import endpoint
 from .catalog import growth, route_map, published_word, GLOBAL, WORDS
 from .identity import Learner
-from .learning_activity import CHECKIN_XP, award_attendance, checkin_coins
+from .learning_activity import CHECKIN_XP, attendance_progress, award_attendance, checkin_coins
 
 DAY = 86400
 PROFILE_PREFERENCES = dict(game_sound=True, background_music=True, encouragement=True, voice_style='auto', daily_goal=10)
@@ -37,15 +37,16 @@ def paginate(rows, key, reverse=False):
 
 @endpoint('GET','/me')
 def me():
-    from .shop_goods import looks
+    from .shop_goods import avatar_view, looks
 
     p = s.profile()
     learner = db.session.get(Learner, int(g.owner.split(':')[1]))
     source = source_book(p.get('dictionary_slug'))
     book_id = None if source else p['books'].get(p['stage'] or 'primary')
+    equipped = looks(p)
     return dict(source_book=source,unit_id=p.get('units', {}).get(book_id),server_time=s.now(),stage=p['stage'],growth=growth(p['xp']),trial_used=bool(p['member_until']),
                 member_until=p['member_until'],preferences=PROFILE_PREFERENCES | p['preferences'],balance=p['balance'],
-                nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),shop_looks=looks(p),
+                nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),shop_looks=equipped, **avatar_view(equipped.get('frame')),
                 book_id=book_id)
 
 
@@ -190,7 +191,8 @@ def checkin():
     receipt = s.get('attendance',today)
     state = 'claimed' if receipt else 'ready' if s.get('practiced',today) else 'pending'
     coins = receipt.get('coins_awarded', 0) if receipt else checkin_coins(s.profile(), at)
-    return dict(day=today,state=state,reward=CHECKIN_XP,coin_reward=coins,attendance=receipt)
+    return dict(day=today,state=state,reward=CHECKIN_XP,coin_reward=coins,attendance=receipt,
+                **attendance_progress(today, bool(receipt)))
 
 
 @endpoint('POST','/check-in/claim')

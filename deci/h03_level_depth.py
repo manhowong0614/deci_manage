@@ -7,7 +7,6 @@ import wave
 
 import click
 from flask.cli import with_appcontext
-from sqlalchemy import text
 
 from ext import db
 from . import store as s
@@ -16,6 +15,7 @@ from .challenge_bank import normalize, require
 from .challenge_materials import option, rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
 from .challenge_textbooks import make_form
+from .course_game_material import american_phonetics
 from .h04_audio import HETERONYMS, key_for, read_json, write_json
 from .seven_games import anchor, assert_anchors, beat_options, catalogue, editions_for, stress_vocab
 from .training_levels import TRAINING_LEVELS
@@ -78,8 +78,8 @@ def dictionary_pattern(values):
 
 def phonetics_for(heads):
     saved = defaultdict(set)
-    query = text("SELECT headword, phonetic_us FROM deci_vocab_word WHERE phonetic_us IS NOT NULL")
-    for head, raw in db.session.execute(query):
+    for row in american_phonetics():
+        head, raw = row['surface'], row['ipa']
         normalized = normalize(head)
         if normalized in heads and isinstance(raw, str) and raw.strip():
             saved[normalized].add(raw)

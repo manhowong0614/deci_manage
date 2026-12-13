@@ -513,6 +513,10 @@ def story_view(session):
                     "W04": "slots",
                 }[item["form"]["game"]],
             )
+            if question['format']=='text' and item['form']['game'] in ('W01','W03'):
+                lengths={len(value.strip()) for value in item['form']['answer']['accepted']}
+                if len(lengths)==1:
+                    question['answer_length']=lengths.pop()
         questions.append(question)
     ordinary = session["kind"] == "review"
     return dict(

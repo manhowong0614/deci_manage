@@ -731,6 +731,8 @@
       },
       "CheckInReceipt": {
         "properties": {
+          "bonus_coins": {"type": "integer", "minimum": 0, "description": "本次连续打卡加奖"},
+          "streak_days": {"type": "integer", "minimum": 1},
           "coins_awarded": {
             "type": "integer",
             "minimum": 0
@@ -770,6 +772,9 @@
       },
       "CheckInToday": {
         "properties": {
+          "streak": {"type": "integer", "minimum": 0},
+          "calendar": {"type": "array", "items": {"type": "object", "properties": {"day": {"type": "string", "format": "date"}, "label": {"type": "string"}, "checked": {"type": "boolean"}, "today": {"type": "boolean"}}}},
+          "milestones": {"type": "array", "items": {"type": "object", "properties": {"days": {"type": "integer", "minimum": 0}, "coins": {"type": "integer", "minimum": 0}, "reached": {"type": "boolean"}}}},
           "coin_reward": {
             "type": "integer",
             "minimum": 0
@@ -796,7 +801,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/LearningDayReceipt"
+                "$ref": "#/components/schemas/CheckInReceipt"
               }
             ]
           }
@@ -1999,6 +2004,8 @@
       },
       "SourceWord": {
         "properties": {
+          "book_title": {"type": "string"},
+          "gloss_zh": {"type": "string"},
           "audio_format": {
             "nullable": true,
             "type": "string"
@@ -3217,7 +3224,8 @@
     "/course-route-books": {
       "get": {
         "summary": "List imported textbook editions available for the formal route",
-        "responses": {"200": {"description": "Book shelf and active choice for the account"}}
+        "parameters": [{"in": "query", "name": "progress", "schema": {"type": "string", "enum": ["1"]}}],
+        "responses": {"200": {"description": "Book shelf and active choice, with the selected unit progress when requested"}}
       }
     },
     "/course-route-books/selection": {
@@ -3230,7 +3238,7 @@
     "/course-route/{book}/review": {
       "get": {
         "summary": "Read optional wrong, unseen and due review queues from passed textbook lessons",
-        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
+        "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}, {"in": "query", "name": "unit_id", "schema": {"type": "string", "maxLength": 128}}, {"in": "query", "name": "lesson_id", "schema": {"type": "string", "maxLength": 128}}],
         "responses": {"200": {"description": "Server calendar date, queue counts and active sessions"}}
       }
     },
@@ -3238,7 +3246,7 @@
       "post": {
         "summary": "Start or resume one optional review queue",
         "parameters": [{"in": "path", "name": "book", "required": true, "schema": {"type": "string"}}],
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["mode"], "properties": {"mode": {"type": "string", "enum": ["wrong", "unseen", "due"]}}}}}},
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["mode"], "properties": {"mode": {"type": "string", "enum": ["wrong", "unseen", "due"]}, "unit_id": {"type": "string", "maxLength": 128}, "lesson_id": {"type": "string", "maxLength": 128}}}}}},
         "responses": {"200": {"description": "Review round"}, "409": {"description": "No tasks are available for this queue"}}
       }
     },
@@ -3294,9 +3302,36 @@
         "responses": {"200": {"description": "User-owned round revision and wallet balance"}, "409": {"description": "Round revision changed"}}
       }
     },
-    "/garden": {"get":{"summary":"当前账号词田","responses":{"200":{"description":"成功"}}}},
-    "/garden/plant": {"post":{"summary":"在空地种下教材词","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["plot"],"properties":{"plot":{"type":"integer","minimum":1,"maximum":3}}}}}},"responses":{"200":{"description":"成功"}}}},
-    "/garden/care": {"post":{"summary":"对题后照料或收获","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["plot","action","plant_id","choice"],"properties":{"plot":{"type":"integer","minimum":1,"maximum":3},"action":{"type":"string","enum":["water","harvest"]},"plant_id":{"type":"string","maxLength":64},"choice":{"type":"string","maxLength":10}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/referrals": {"get":{"summary":"邀请注册奖励","responses":{"200":{"description":"成功"}}}},
+    "/referrals/share": {"post":{"summary":"创建注册邀请","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}}}},
+    "/course-reports/{id}": {"get":{"summary":"按分享编号读取正式闯关战报","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"string","maxLength":32}}],"responses":{"200":{"description":"成功"}}}},
+    "/desk-pk/options": {"get":{"summary":"同桌 PK 的单元、题源和可用玩法","parameters":[{"name":"book","in":"query","schema":{"type":"string","maxLength":128}},{"name":"unit_id","in":"query","schema":{"type":"string","maxLength":128}},{"name":"lesson_id","in":"query","schema":{"type":"string","maxLength":128}},{"name":"scope","in":"query","schema":{"type":"string","enum":["learned","unit"]}}],"responses":{"200":{"description":"成功"}}}},
+    "/desk-pk": {"get":{"summary":"同桌 PK 记录","responses":{"200":{"description":"成功"}}},"post":{"summary":"创建同桌邀请，应战后按双方教材进度出题","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"book":{"type":"string","maxLength":128},"lesson_id":{"type":"string","maxLength":128},"game":{"type":"string","maxLength":40},"difficulty":{"type":"string","enum":["easy","normal","hard"]},"duration_minutes":{"type":"integer","enum":[10,30,60]},"scope":{"type":"string","enum":["learned","unit"],"default":"learned"},"report_id":{"type":"string","maxLength":32}},"required":["book","lesson_id","game"]}}}}}},
+    "/desk-pk/{id}": {"get":{"summary":"查看同桌 PK","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}]}},
+    "/desk-pk/{id}/invitation": {"get":{"summary":"查看邀请的教材和题源","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}]}},
+    "/desk-pk/{id}/join": {"post":{"summary":"校验双方进度并生成共用题目","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}}}},
+    "/desk-pk/{id}/actions": {"post":{"summary":"开始或提交 PK 当前题","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["ready","answer","expire"]},"revision":{"type":"integer","minimum":0,"maximum":500},"selection":{"type":"string","maxLength":64},"text":{"type":"string","maxLength":180},"parts":{"type":"array","maxItems":2,"items":{"type":"string","maxLength":64}}},"required":["action","revision"]}}}}}},
+    "/course-route/{book}/mission": {"get":{"summary":"当前正式课次、必练能力与可用玩法","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"context","in":"query","schema":{"type":"string","enum":["pk","trial","catalogue","unit-match"]}},{"name":"lesson_id","in":"query","description":"PK 选题使用的已通关或当前可闯关课次","schema":{"type":"string","maxLength":128}}],"responses":{"200":{"description":"成功"}}}},
+    "/course-route/{book}/mission/rounds": {"post":{"summary":"开启、续玩或切换教材玩法","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"}],"responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"lesson_id":{"type":"string","maxLength":128},"game":{"type":"string","maxLength":40},"mode":{"type":"string","enum":["formal","repair","practice","trial","unit-match"]},"replace":{"type":"boolean"},"unit_id":{"type":"string","maxLength":128}},"required":["lesson_id","game"]}}}}}},
+    "/course-route/{book}/mission/rounds/{identifier}/actions": {"post":{"summary":"开始计时、验证题目操作或处理超时","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"identifier","required":true,"schema":{"type":"string","maxLength":128},"in":"path"}],"responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["ready","answer","expire","hint","compass","replay"]},"revision":{"type":"integer","minimum":0,"maximum":500},"selection":{"type":"string","maxLength":64},"text":{"type":"string","maxLength":180},"parts":{"type":"array","maxItems":2,"items":{"type":"string","maxLength":64}}},"required":["action","revision"]}}}}}},
+    "/garden/orchard": {"get":{"summary":"小得农场和个人集市","responses":{"200":{"description":"成功"}}}},
+    "/garden/orchard/plots": {"post":{"summary":"播种、浇水、施肥、除草或收获","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["plant","water","fertilize","weed","harvest"]},"plot":{"type":"integer","minimum":1,"maximum":4},"crop":{"type":"string","enum":["apple","orange","pear","strawberry","corn","carrot"]},"plant_id":{"type":"string","maxLength":32}},"required":["action","plot"]}}}}}},
+    "/garden/orchard/market": {"post":{"summary":"购买种子或肥料、出售收获、开垦新地","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["buy_seed","buy_fertilizer","sell","expand"]},"crop":{"type":"string","enum":["apple","orange","pear","strawberry","corn","carrot"]},"count":{"type":"integer","minimum":1}},"required":["action"]}}}}}},
+    "/garden/orchard/orders": {"post":{"summary":"交付农场订单并结算收成","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"id":{"type":"string","maxLength":20},"day":{"type":"string","minLength":10,"maxLength":10}},"required":["id","day"]}}}}}},
+    "/garden/orchard/daily/claim": {"post":{"summary":"领取每日农事奖励","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"day":{"type":"string","minLength":10,"maxLength":10}},"required":["day"]}}}}}},
+    "/garden/orchard/invites": {"post":{"summary":"创建农场好友邀请","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}}}},
+    "/garden/orchard/invites/{id}": {"get":{"summary":"查看邀请和邀请人","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","maxLength":32}}]}},
+    "/garden/orchard/invites/{id}/accept": {"post":{"summary":"接受邀请并互为农场好友","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}},"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","maxLength":32}}]}},
+    "/garden/orchard/friends/{id}": {"get":{"summary":"查看好友农场","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","maxLength":32}}]}},
+    "/garden/orchard/friends/{id}/remove": {"post":{"summary":"解除农场好友关系","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}},"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","maxLength":32}}]}},
+    "/garden/orchard/friends/{id}/plots": {"post":{"summary":"帮好友浇水、除草、放杂草或偷摘","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["water","weed","add_weeds","steal"]},"plot":{"type":"integer","minimum":1,"maximum":4},"plant_id":{"type":"string","maxLength":32}},"required":["action","plot","plant_id"]}}}},"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","maxLength":32}}]}},
+    "/garden/practice": {"get":{"summary":"打开当前闯关教材的农场练词","responses":{"200":{"description":"配对词卡"}}},"post":{"summary":"配对词卡并在通关时结算种子","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["token","ids"],"properties":{"token":{"type":"string","maxLength":16384},"ids":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","maxLength":64}}}}}}},"responses":{"200":{"description":"配对结果"}}}},
+    "/free-practice/limits": {"get":{"summary":"查询限次游戏当天剩余局数","responses":{"200":{"description":"成功"}}}},
+    "/free-practice/rounds": {"post":{"summary":"开始一局限次自由练习","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["game","book"],"properties":{"game":{"type":"string","maxLength":40},"book":{"type":"string","maxLength":100},"level":{"type":"integer","minimum":1,"maximum":6}}}}}},"responses":{"200":{"description":"开局成功"},"403":{"description":"当天额度已用完"}}}},
+    "/free-practice/check": {"post":{"summary":"核对当前账号开启的限次游戏题目","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["ticket","answer"],"additionalProperties":true,"properties":{"ticket":{"type":"string","maxLength":2048}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/shop/tools": {"get":{"summary":"查询道具库存和指定消消乐棋盘的罗盘提示","parameters":[{"name":"round_id","in":"query","schema":{"type":"string","maxLength":32}}],"responses":{"200":{"description":"成功"}}}},
+    "/free-practice/match-completed": {"post":{"summary":"将已消除教材词对加入回想卡词池","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["ticket"],"properties":{"ticket":{"type":"string","maxLength":16384}}}}}},"responses":{"200":{"description":"成功"}}}},
+    "/shop/tools/{id}": {"post":{"summary":"在当前自由练习题中使用道具","requestBody":{"content":{"application/json":{"schema":{"type":"object","required":["ticket"],"properties":{"ticket":{"type":"string","maxLength":16384},"proof":{"type":"string","maxLength":500}}}}}},"responses":{"200":{"description":"使用成功"}}}},
     "/shop/goods": {
       "get": {
         "summary": "金币商城、库存和 PLUS 有效权益",
@@ -5469,6 +5504,8 @@
                       },
                       "type": "array"
                     },
+                    "total": {"type": "integer", "minimum": 0},
+                    "editions": {"type": "integer", "minimum": 0},
                     "next_cursor": {
                       "nullable": true,
                       "type": "string"
@@ -5491,7 +5528,7 @@
             "description": "见文档错误码表"
           }
         },
-        "summary": "按词书或英文前缀检索",
+        "summary": "在已发布教材的核心词汇和词组中按不区分大小写的英文前缀检索",
         "tags": [
           "词库"
         ]
@@ -5777,6 +5814,16 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 30
+                    },
+                    "avatar_title": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "当前佩戴的商城头像名称"
+                    },
+                    "avatar_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "当前佩戴头像的商城图片地址"
                     },
                     "avatar": {
                       "type": "string",
@@ -7314,6 +7361,7 @@
                     "minLength": 1,
                     "maxLength": 40
                   },
+                  "referral_code": {"type":"string","maxLength":32},
                   "device_id": {
                     "type": "string",
                     "minLength": 20,

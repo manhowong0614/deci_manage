@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 from base64 import b64decode
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import re
 import wave
@@ -15,6 +15,9 @@ from ..accounts import day
 from ..api import SPEC, validate
 from ..challenge_bank import GAMES
 from ..challenge_release import CATALOG, mastery_inventory, publish_manifest, selected_level_inventory, set_form_availability
+from ..course_content import content_view
+from ..course_lab import PilotError, database as course_database
+from ..course_route_books import bookshelf
 from ..training_levels import TRAINING_LEVELS
 from ..identity import Learner
 from ..learning_reminders import settings as reminder_settings
@@ -53,6 +56,7 @@ ACTIONS = {
     "daily_publish": "发布每日赛题包",
     "daily_cancel": "取消每日赛场次",
     "shop_offer": "更新商城商品",
+    "membership_grant": "开通或续期超级会员",
     "inbox_notice": "发布站内公告",
     "task_status": "更新驿站任务状态",
     "support_status": "处理工单",
@@ -242,6 +246,7 @@ def learner(identifier):
         "learners",
         learner=row,
         profile=profile,
+        member_date=datetime.fromtimestamp(profile['member_until'] - 1, timezone(timedelta(hours=8))).date().isoformat() if profile['member_until'] else '',
         mastered=progress,
         draw=draw,
         companion=bool(companion),
@@ -254,6 +259,26 @@ def learner(identifier):
     )
 
 
+@admin.post('/learners/<int:identifier>/membership')
+@operator_required
+def learner_membership(identifier):
+    def change():
+        valid_through = date.fromisoformat(form('valid_through', 10))
+        until = int(datetime.combine(valid_through + timedelta(days=1), time.min,
+                                     tzinfo=timezone(timedelta(hours=8))).timestamp())
+        owner = f'learner:{identifier}'
+        s.lock(owner)
+        if not db.session.get(Learner, identifier):
+            abort(404)
+        profile = s.profile(owner=owner)
+        if until <= s.now() or until < profile['member_until']:
+            raise ValueError('请选择今天或之后的日期，且新到期日不得早于当前到期日。')
+        s.put('profile', 'me', dict(profile, member_until=until), owner=owner)
+        return f'学员 {identifier} · 有效至 {valid_through.isoformat()}'
+
+    return mutate('membership_grant', change, 'learners', q=identifier)
+
+
 @admin.get("/content")
 @operator_required
 def content():
@@ -261,14 +286,31 @@ def content():
     if stage not in STAGE_LABEL:
         abort(400, description="学段无效。")
     drafts = db.session.execute(value_query("draft", owner=catalog.GLOBAL).order_by(RECORD.digest).limit(50))
+    try:
+        with course_database() as conn:
+            courses = [book for book in bookshelf(conn) if book['stage'] == STAGE_LABEL[stage]]
+    except PilotError:
+        courses = []
     return view(
         "content",
         "content",
         stage=stage,
         stages=STAGE_LABEL,
         books=catalog_rows(stage),
+        courses=courses,
         drafts=[row.value for row in drafts],
     )
+
+
+@admin.get('/content/courses/<book>')
+@operator_required
+def course_detail(book):
+    try:
+        with course_database() as conn:
+            materials = content_view(conn, book, request.args)
+    except PilotError as error:
+        abort(error.status, description=error.message)
+    return view('course', 'content', materials=materials)
 
 
 @admin.get("/content/books/<book>")
@@ -564,7 +606,7 @@ def lottery_page():
         "lottery_page",
         day_selected=selected,
         metrics=lottery_metrics(selected),
-        prizes=[dict(item, count=prizes.get(item["coins"], 0)) for item in PRIZES],
+        prizes=[dict(item, count=prizes.get(item["id"], 0)) for item in PRIZES],
         rows=rows,
         pagination=pagination,
         filters={"day": selected},
