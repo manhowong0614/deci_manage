@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% from "admin/common.html" import pages with context %}
+{% block content %}
+<section class="surface">
+  <div class="section-head"><div><h2>学习与推荐</h2><p class="muted">已排除配置的内部验收账号。未开通收款，尚无真实付费数据。</p></div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>观察项</th><th>人数</th><th>统计范围</th></tr></thead>
+    <tbody>
+    {% for row in retention %}
+      <tr><td>第 {{ row.offset }} 天回来练习</td><td>{{ row.returned }} / {{ row.eligible }} · {{ (row.rate|string+'%') if row.rate is not none else '等待样本' }}</td><td>最近 30 个已可观察的首练日，按北京时间统计当天再次完成练习的账号</td></tr>
+    {% endfor %}
+      <tr><td>愿意考虑付费</td><td>{{ interest }} / {{ parents }}</td><td>当前已绑定家长中选择正数月预算的账号，每位家长只计一次。未回答的家长意向未知。</td></tr>
+      <tr><td>推荐被接受</td><td>{{ invited }} / {{ teachers }}</td><td>曾创建推荐链接且仍有接收人授权的账号。教师身份为自选</td></tr>
+      <tr><td>推荐后开始学习</td><td>{{ activated }} / {{ accepted }}</td><td>接受后 7 天内至少完成一次练习，含仍在观察中的接收人</td></tr>
+    </tbody>
+  </table></div>
+  <p>每月预算调研 · 每组家长与孩子保留一份回答</p>
+  <p class="muted">{% for label, amount in budgets.items() %}{{ label }}（{{ amount }} 份） {% endfor %}</p>
+</section>
+<section class="surface">
+  <div class="section-head"><div><h2>会员订单 · 内部验收</h2><p class="muted">仅模拟。没有实际扣费或返款，批准退款会撤回未使用的对应验收权益。</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>下单时间 / 单号</th><th>家长 → 学员</th><th>期限 / 测试金额</th><th>状态</th><th>售后</th></tr></thead>
+    <tbody>{% for order in receipts %}<tr>
+      <td>{{ fmt(order.created) }}<br><small>{{ order.id }}</small></td>
+      <td>#{{ order.parent }} → #{{ order.child }}</td><td>{{ order.days }} 天 · ¥{{ '%.2f'|format(order.amount / 100) }}</td>
+      <td>{{ order.label }}</td><td>
+        {% if order.status == 'reviewing' %}
+        <form method="post" action="{{ url_for('.family_refund',parent=order.parent,identifier=order.id) }}">
+          <input type="hidden" name="csrf" value="{{ admin_csrf() }}">
+          <input name="note" maxlength="100" required placeholder="给家长的处理说明" aria-label="处理说明">
+          <button class="button compact" name="decision" value="approve">批准模拟退款</button>
+          <button class="button plain compact" name="decision" value="reject">驳回</button>
+        </form>
+        {% else %}{{ order.note or '—' }}{% endif %}
+      </td></tr>{% else %}<tr><td class="empty" colspan="5">尚无内部订单</td></tr>{% endfor %}
+    </tbody>
+  </table></div>{{ pages(pagination, {}) }}
+</section>
+{% endblock %}

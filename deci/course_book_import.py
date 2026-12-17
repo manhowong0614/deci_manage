@@ -11,6 +11,7 @@ from flask.cli import with_appcontext
 
 from .course_lab import add, conn_for, encoded, lab_file
 from .course_practice import normal
+from .phonics_store import sync_edition
 
 SOURCE_SCHEMA=Path(__file__).with_name('course_source_page_schema.sql')
 PRACTICE_SCHEMA=SOURCE_SCHEMA.with_name('course_practice_schema.sql')
@@ -31,6 +32,14 @@ class CaptureWrites:
             self.connection.insert_many(insert,records)
         self.pending.clear()
         return self.connection.execute(statement,parameters)
+
+def check_new_pdf(conn, file_sha):
+    """Check under the import lock before writing a different edition ID."""
+    source = conn.execute('SELECT edition_id FROM deci_content_source WHERE file_sha256=?',
+                          (file_sha,)).fetchone()
+    if source:
+        raise ValueError(f'PDF already registered in {source[0]}. Review the existing source.')
+
 
 def phrase(row):
     value=row['term']
@@ -65,7 +74,10 @@ def store_captured_book(conn,book,data,route,checkpoints,*,sentence_section,page
     if prior:
         if prior[0]!=package:
             raise ValueError('This edition already has a different source capture. Do not overwrite student progress.')
+        sync_edition(conn,edition_id)
         return statistics(conn,edition_id)
+
+    check_new_pdf(conn,file_sha)
 
     def key(val):
         return f'{edition_id}/{val}'
@@ -102,9 +114,12 @@ def store_captured_book(conn,book,data,route,checkpoints,*,sentence_section,page
     for row in book['entries']:
         if phrase(row) and row['term'] not in [r['term'] for r in by_unit[row['unit']]]:
             by_unit[row['unit']].append(row)
-    samples={row['unit']:row for row in book['samples']}
+    samples=defaultdict(list)
+    for row in book['samples']:
+        if not row.get('adapted') and row['en']==row['source_en']:
+            samples[row['unit']].append(row)
     for step,(unit,section,index,size,rows) in enumerate(checkpoints,1):
-        sample=samples.get(unit) if section==sentence_section and index==size else None
+        sample=samples[unit] if section==sentence_section and index==size else []
         mark=f'u{unit:02}-{section.lower()}{index:02}'
         anchor=rows[0][1].get('reference_page')
         file_page=anchor+page_offset if anchor is not None else rows[0][1]['file_page']
@@ -117,7 +132,7 @@ def store_captured_book(conn,book,data,route,checkpoints,*,sentence_section,page
         for order,(i,row) in enumerate(rows,1):
             term=row['term']
             stem=f'vocab-{i:03}'
-            loc={k:row[k] for k in ('column','reference_page','source_type','raw','pos','y','curriculum','proper') if k in row}
+            loc={k:row[k] for k in ('column','reference_page','source_type','raw','pos','y','curriculum','proper','section') if k in row}
             sense_rows=row.get('senses') or [dict(zh=row['zh'])]
             zh=sense_rows[0]['zh']
             if len(sense_rows)>1 or 'senses' in row:
@@ -153,17 +168,19 @@ def store_captured_book(conn,book,data,route,checkpoints,*,sentence_section,page
                              dict(choice='o0',expected=term))
         if n_spell<route['counts']['spell']:
             raise ValueError(f'{mark} has too few independently spelled words: {n_spell}.')
-        if sample:
-            ref=evidence(mark+'-sentence-ref',sample['file_page'],sample['printed_page'],source_text=sample['source_en'],
-                         adapted=sample['adapted'],translation='lesson_authoring_zh')
-            seq=chunks(sample['en'])
-            exercise(conn,key(mark+'-sentence'),lesson,ref,'sentence',1,
-                     dict(clue=sample['zh'],options=[dict(id=f't{j}',label=o) for j,o in enumerate(seq)],slots=len(seq)),
-                     dict(expected=sample['en'],sequence=seq))
+        for position,line in enumerate(sample,1):
+            stem=mark+'-sentence'+('' if position==1 else f'-{position}')
+            ref=evidence(stem+'-ref',line['file_page'],line['printed_page'],source_text=line['source_en'],
+                         adapted=False,translation='lesson_authoring_zh')
+            seq=chunks(line['en'])
+            exercise(conn,key(stem),lesson,ref,'sentence',position,
+                     dict(clue=line['zh'],options=[dict(id=f't{j}',label=o) for j,o in enumerate(seq)],slots=len(seq)),
+                     dict(expected=line['en'],sequence=seq))
 
     from .course_route import build_round, catalog
     for lesson in catalog(conn,edition_id):
         build_round(conn,lesson,policy=route)  # Never activate a checkpoint that cannot open.
+    sync_edition(conn,edition_id)
     return statistics(conn,edition_id)
 
 

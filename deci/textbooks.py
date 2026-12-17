@@ -1,4 +1,4 @@
-"""Read-only textbook adapter. Legacy table names and sense IDs remain stable."""
+"""Read PDF editions on MySQL. Retain the public sense ID prefix for saved words."""
 
 import base64
 import binascii
@@ -58,9 +58,11 @@ def word(row):
 
 
 def find_word(sense_id):
-    if db.engine.dialect.name == 'mysql' and sense_id.startswith(PREFIX) and '/' in sense_id:
-        book = sense_id[len(PREFIX):].split('/',1)[0]
-        return next((row for row in current_entries(book) if row['sense_id']==sense_id),None)
+    if db.engine.dialect.name == 'mysql':
+        if not sense_id.startswith(PREFIX):
+            return None
+        key = sense_id[len(PREFIX):]
+        return entry_index([key]).get(key)
     if not sense_id.startswith(PREFIX) or not has_entries():
         return None
     row = (
@@ -76,7 +78,14 @@ def find_word(sense_id):
 
 def entry_index(entry_ids):
     """Resolve a learner's historical textbook IDs without loading whole editions."""
-    if not entry_ids or not has_entries():
+    if not entry_ids:
+        return {}
+    if db.engine.dialect.name == 'mysql':
+        ids = {key for key in entry_ids if '/' in key}
+        books = {key.split('/', 1)[0] for key in ids}
+        return {row['entry_id']: row for book in books for row in current_entries(book)
+                if row['entry_id'] in ids}
+    if not has_entries():
         return {}
     sql = text(f"SELECT {ENTRY_FIELDS} FROM deyan_vocab_entry WHERE entry_id IN :ids AND is_active=1").bindparams(
         bindparam("ids", expanding=True)
@@ -84,8 +93,6 @@ def entry_index(entry_ids):
     ids = [key for key in entry_ids if '/' not in key]
     items = {row["entry_id"]: word(row) for offset in range(0, len(ids), 500)
              for row in db.session.execute(sql, {"ids": ids[offset:offset + 500]}).mappings()}
-    if db.engine.dialect.name == 'mysql' and len(ids)!=len(entry_ids):
-        items.update({row['entry_id']:row for row in current_entries() if row['entry_id'] in entry_ids})
     return items
 
 

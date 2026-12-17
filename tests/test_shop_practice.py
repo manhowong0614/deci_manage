@@ -169,11 +169,8 @@ def test_shop_catalog_art_and_all_tools_against_mysql(mysql_route_device):
     assert route['reward']['coins'] == 10
     lesson = route['next']['id']
     mission = p.api + '/mission'
-    for group in p.call(mission)['groups']:
-        if group['required']:
-            game = 'match' if group['id'] == 'recognize' else 'word-vault'
-            run = finish_mission(p, p.call(mission+'/rounds', dict(lesson_id=lesson, game=game))['run'])
-            assert run['status'] == 'passed'
+    run = finish_mission(p, p.call(mission+'/rounds', dict(lesson_id=lesson, game='match'))['run'])
+    assert run['status']=='passed'
     reward = run['result']
     assert reward['passed'] and reward['coins'] == 10
     assert [entry['amount'] for entry in p.ledger()] == [10]

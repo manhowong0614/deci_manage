@@ -7,7 +7,7 @@ User=deci
 Group=deci
 WorkingDirectory=/opt/deci
 EnvironmentFile=/opt/deci/.env
-ExecStart=/opt/deci/.venv/bin/gunicorn -c wsgi.py app:create_app()
+ExecStart=/usr/bin/env DECI_ENV=production /opt/deci/.venv/bin/gunicorn -c wsgi.py app:create_app()
 Restart=on-failure
 PrivateTmp=true
 NoNewPrivileges=true

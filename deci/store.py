@@ -38,6 +38,14 @@ class Failure(Exception):
 
 
 MESSAGES = {
+    'FAMILY_DENIED':'双方确认绑定后才能操作。请刷新家庭列表。',
+    'FAMILY_CODE':'家庭码无效、已使用或超过 10 分钟，请在孩子端重新生成。',
+    'FAMILY_LIMIT':'家庭成员已达上限，请先解除不再使用的绑定。',
+    'FAMILY_LINK':'请核对双方账号，已有申请时无需重复绑定。',
+    'ORDER_DISABLED':'暂未开放售卖，只有指定验收账号可以模拟下单。',
+    'ORDER_CHANGED':'订单状态或套餐已变化，请刷新后查看。',
+    'TEACHER_LINK':'推荐已停用、来自自己或已接受其他推荐，请核对。',
+    'MEMBER_CODE_INVALID':'请核对学员编号和邀请码。每个码仅限指定账号使用一次，7 天内有效。',
     'ACCOUNT_ROUND_REQUIRED':'请用开局时的账号继续这款游戏。',
     'DAILY_GAME_LIMIT':'这款游戏今天已玩两次。超级会员可以继续玩。',
     'TOOL_UNAVAILABLE':'当前题目无法使用这件道具。',

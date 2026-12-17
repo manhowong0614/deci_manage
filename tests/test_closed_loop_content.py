@@ -50,7 +50,8 @@ def test_week_one_daily_packs_have_verified_audio_unique_targets_and_stable_dist
             previous = targets
             for q in questions:
                 if q["kind"] == "listening":
-                    assert q["audio_url"].endswith("/" + headwords[q["word_id"]] + ".wav")
+                    word = vocab[2][headwords[q["word_id"]]]
+                    assert q["audio_url"] == "/deci/static/" + word["audio"]
                     assert any(o["id"] == q["answer"] and o["label"] == headwords[q["word_id"]] for o in q["options"])
 
 

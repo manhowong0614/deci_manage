@@ -203,14 +203,23 @@ def pk_options():
 
 @endpoint('GET', '/desk-pk/{id}')
 def pk_details(id):
-    return response(load(id))
+    duel = load(id)
+    if request.args.get('view') == 'entry' and g.owner not in duel['seats']:
+        if len(duel['seats']) > 1:
+            return dict(full=True)
+        return dict(invitation=invitation_summary(duel))
+    return response(duel)
 
 
 @endpoint('GET', '/desk-pk/{id}/invitation')
 def pk_invitation(id):
     duel = load(id)
     s.check(len(duel['seats']) == 1 or g.owner in duel['seats'], 'DUEL_FULL', 409)
-    return dict(book=duel['book'], book_title=duel['book_title'], game=duel['game'], report_id=duel.get('report_id'),
+    return invitation_summary(duel)
+
+
+def invitation_summary(duel):
+    return dict(id=duel['id'], book=duel['book'], book_title=duel['book_title'], game=duel['game'], report_id=duel.get('report_id'),
                 scope=duel.get('scope'), scope_label=duel.get('scope_label'),
                 expired=s.now()>=duel['expires_at'], old_invite=duel.get('scope') not in SOURCE_LABELS)
 

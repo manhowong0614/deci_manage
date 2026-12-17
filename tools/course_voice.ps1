@@ -11,7 +11,19 @@ try {
     $memory=[IO.MemoryStream]::new()
     try {
       $voice.SetOutputToAudioStream($memory,$format)
-      $voice.Speak($item.text)
+      if ($item.ipa) {
+        $alphabet='ipa'
+        $phones=[Security.SecurityElement]::Escape([string]$item.ipa)
+        if ($item.sapi) {
+          $alphabet='x-microsoft-sapi'
+          $phones=[Security.SecurityElement]::Escape([string]$item.sapi)
+        }
+        $label=[Security.SecurityElement]::Escape([string]$item.text)
+        $xml='<speak xmlns="http://www.w3.org/2001/10/synthesis" version="1.0" xml:lang="en-US"><phoneme alphabet="'+$alphabet+'" ph="'+$phones+'">'+$label+'</phoneme></speak>'
+        $voice.SpeakSsml($xml)
+      } else {
+        $voice.Speak($item.text)
+      }
       $voice.SetOutputToNull()
       [pscustomobject]@{id=$item.id;audio=[Convert]::ToBase64String($memory.ToArray())} | ConvertTo-Json -Compress
     } finally {$memory.Dispose()}

@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from random import Random
+import re
 import wave
 
 import click
@@ -23,16 +24,28 @@ def bundled_vocab():
     phonetics = dict(line.split("\t") for line in
                      (DATA / "daily-word-phonetics.tsv").read_text(encoding="utf-8-sig").splitlines() if line)
     words = {word["en"]: word for word in catalog.WORDS.values()}
+    for line in (DATA / "daily-extra.tsv").read_text(encoding="utf-8-sig").splitlines():
+        head, meaning, ipa, example, translation, audio = line.split("\t")
+        rules.require(re.fullmatch("[a-z]{2,24}", head) and head not in words and head in example.split()
+                      and re.search("[一-鿿]", meaning) and re.search("[一-鿿]", translation)
+                      and re.fullmatch(r"assets/(h01|seven|depth-audio)/[0-9a-f]{24}\.wav", audio),
+                      f"每日词条内容或发音路径异常，{head}")
+        phonetics[head] = ipa
+        words[head] = dict(en=head, zh=meaning, sense_id="daily."+head, audio=audio,
+                           translation=f"例：{example}（{translation}）。")
     for grade in rules.GRADES:
         pool = cohorts[str(grade)].split()
-        rules.require(len(pool) >= 10 and len(set(pool)) == len(pool), f"{grade} 年级词池不足或出现重复")
+        rules.require(len(pool) == 30 and len(set(pool)) == len(pool), f"{grade} 年级需要 30 个不同目标词")
         for head in pool:
             rules.require(head in words and bool(phonetics.get(head)), f"缺少 {head} 词义或音标")
+        rules.require(len({words[w]["zh"] for w in pool}) == len(pool), f"{grade} 年级有相同释义")
     return cohorts, phonetics, words
 
 
 def viable_audio(word):
     path = STATIC / word["audio"]
+    if word["sense_id"].startswith("daily."):
+        rules.require(sha256(path.read_bytes()).hexdigest()[:24] == path.stem, f"{word['en']} 录音内容有变")
     with wave.open(str(path), "rb") as audio:
         rules.require(audio.getnframes() >= audio.getframerate() / 6, "听力音频过短")
         pcm = audio.readframes(audio.getnframes())
@@ -42,12 +55,17 @@ def viable_audio(word):
 
 
 def target_rotation(date, grade, pool):
-    # Fixed daily ordering for every participant. Adjacent dates shift target words
-    # as well as changing which skill and answer position is tested.
-    shift = ((date.toordinal() * 7) + grade) % len(pool)
-    selected = (pool[shift:] + pool[:shift])[:10]
-    rng = Random(int.from_bytes(sha256(f"{date}:{grade}:bundled-v1".encode()).digest()[:8]))
-    rng.shuffle(selected)
+    # Interleave original and supplementary vocabulary. Eleven is coprime to 30.
+    # Consecutive days are disjoint, with every skill balanced over 30 days.
+    pool = [head for pair in zip(pool[:15], pool[15:]) for head in pair]
+    shift = ((date.toordinal() * 11) + grade) % len(pool)
+    ring = (pool[shift:] + pool[:shift])[:10]
+    rng = Random(int.from_bytes(sha256(f"{date}:{grade}:bundled-v3".encode()).digest()[:8]))
+    selected = []
+    for size in rules.FORMAT.values():
+        group = ring[len(selected):len(selected)+size]
+        rng.shuffle(group)
+        selected.extend(group)
     return selected, rng
 
 
@@ -60,6 +78,12 @@ def build_pack(date, grade, vocab, selected_words=None):
                       and all(head in pool for head in selected_words), "请选择 10 个不重复的本年级词")
         selected = selected_words
     kinds = list(Counter(rules.FORMAT).elements())
+    # No other target can appear among the foils. Don't repeat a foil in one format.
+    foils = {}
+    for kind in ("meaning", "listening"):
+        foils[kind] = rng.sample([head for head in pool if head not in selected], 3 * rules.FORMAT[kind])
+    positions = list(range(4)) + rng.sample(range(4), 3)
+    rng.shuffle(positions)
     questions = []
     for i, (head, kind) in enumerate(zip(selected, kinds), 1):
         word = words[head]
@@ -71,21 +95,70 @@ def build_pack(date, grade, vocab, selected_words=None):
             q.update(gloss=word["zh"], phonetics=f"/{phonetics[head]}/", answer=head, keys=keys)
         else:
             field = "zh" if kind == "meaning" else "en"
-            distractors = {words[en][field]: en for en in pool if words[en][field] != word[field]}
-            labels = [(head, word[field])] + [(distractors[label], label) for label in rng.sample(list(distractors), 3)]
-            rng.shuffle(labels)
-            options = [dict(id=f"o{j}", label=label) for j, (_, label) in enumerate(labels, 1)]
-            correct = next(options[j]["id"] for j, (en, _) in enumerate(labels) if en == head)
-            q.update(options=options, answer=correct)
+            labels = [words[foils[kind].pop()][field] for _ in range(3)]
+            position = positions.pop()
+            labels.insert(position, word[field])
+            options = [dict(id=f"o{j}", label=label) for j, label in enumerate(labels, 1)]
+            q.update(options=options, answer=options[position]["id"])
             if kind == "meaning":
                 q.update(headword=head, phonetics=f"/{phonetics[head]}/")
             else:
                 q["audio_url"] = viable_audio(word)
         questions.append(q)
     identity = sha256(json.dumps(questions, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
-    pack = dict(day=date.isoformat(), grade=grade, version="bundled-v1-" + identity, reviewed=True, questions=questions)
+    pack = dict(day=date.isoformat(), grade=grade, version="bundled-v3-" + identity, reviewed=True, questions=questions)
     rules.review_pack(pack)
     return pack
+
+
+def prepare_issue(*, dry_run=False):
+    """One Shanghai day, one transaction. Never rewrite a reviewed or cancelled board."""
+    day = rules.day_at(rules.now_ms())
+    created, kept, cancelled = [], [], []
+    vocab = None
+    try:
+        for grade in rules.GRADES:
+            if not dry_run:
+                s.lock(rules.board_owner(day, grade))
+            existing = rules.pack_record(day, grade, fresh=not dry_run)
+            if existing is not None:
+                rules.require(existing.get("day") == day.isoformat() and existing.get("grade") == grade,
+                              f"已有题包日期或年级不符，年级 {grade}")
+                if existing.get("state") == "cancelled":
+                    cancelled.append(grade)
+                    continue
+                rules.require(existing.get("state") == "published", f"已有题包状态异常，年级 {grade}")
+                rules.review_pack({k: v for k, v in existing.items() if k != "state"})
+                kept.append(grade)
+                continue
+            vocab = vocab or bundled_vocab()
+            pack = build_pack(day, grade, vocab)
+            if not dry_run:
+                boards.publish_pack(pack)
+            created.append(grade)
+        rules.require(day == rules.day_at(rules.now_ms()), "备题期间发生换日，请重新运行")
+        if dry_run:
+            db.session.rollback()
+        else:
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return dict(day=day.isoformat(), created=created, kept=kept, cancelled=cancelled)
+
+
+@click.command("deci-daily-prepare")
+@click.option("--dry-run", is_flag=True, help="只预检当期，不写入任何题包。")
+@with_appcontext
+def prepare_daily(dry_run):
+    """Prepare only today's contest in Asia/Shanghai."""
+    try:
+        issue = prepare_issue(dry_run=dry_run)
+    except (ValueError, KeyError, OSError, wave.Error) as exc:
+        raise click.ClickException(str(exc)) from exc
+    verb = "预检待补" if dry_run else "新增"
+    click.echo(f"{issue['day']} · {verb} {len(issue['created'])} 套 · 保留 {len(issue['kept'])} 套"
+               f" · 已取消 {len(issue['cancelled'])} 套")
 
 
 @click.command("deci-daily-release-bundled")

@@ -10,10 +10,13 @@ from .accounts import day
 from .api import endpoint
 from . import companion_growth as companion
 from .course_route_books import book_policy
+from .course_approval import filter_active
 from .course_fireworks import gloss_keys
 from .course_practice import normal
 from .course_route import catalog, material, materialize, question_pools, state
 from .course_route_selection import SKILLS, question_key
+from .course_progress import record_skill
+from .learning_activity import stamp_event
 
 RECORD='course_review'
 MODES=('wrong','unseen','due')
@@ -26,7 +29,26 @@ def plus_days(stamp,days):
 
 
 def reviewed(book):
-    return s.get(RECORD,book,dict(memory={},rounds={}))
+    review = s.get(RECORD,book,dict(memory={},rounds={}))
+    rounds = review['rounds']
+    filter_active(book,[(rounds,key) for key in rounds])
+    return review
+
+
+def reopen_misses(book, words, today):
+    """A missed word returns to error practice even midway through its review cycle."""
+    misses = {word['line'].casefold() for word in words if not word['correct']}
+    if not misses:
+        return
+    review = reviewed(book)
+    changed = False
+    for memory in review['memory'].values():
+        for record in memory.values():
+            if record.get('word') in misses and not record['wrong']:
+                record.update(step=0,wrong=True,confirmed=False,next_day=None,last_day=today)
+                changed = True
+    if changed:
+        s.put(RECORD, book, review)
 
 
 def recognition_foils(target,cards):
@@ -214,6 +236,10 @@ def course_review_act(body,book,identifier):
         if run['index']==len(run['cards']):
             run['state']='completed'
             run['closed_at']=s.now()
+            fresh = [r for r in run['results'] if not r.get('previously_reviewed')]
+            stamp_event(s.profile(), 'review', run['id'], run['closed_at'],
+                        correct=sum(r['correct'] for r in fresh), total=len(fresh),
+                        observed=len(fresh), book_id=book, auto_attendance=False)
             if companion.passed_review(run) and not s.get(companion.RECORD,companion.FIRST_REVIEW):
                 with material() as conn:
                     policy=book_policy(conn,book)
@@ -227,9 +253,29 @@ def course_review_act(body,book,identifier):
         if correct is not None:
             today=day()
             record=schedule(run['mode'],q,correct,today)
-            review['memory'].setdefault(q['lesson_id'],{})[q['key']]=record
+            memory=review['memory'].setdefault(q['lesson_id'],{})
+            current=memory.get(q['key'])
+            # Two scopes may have opened the same question. Only the first answer
+            # may advance a particular scheduled review or reset its interval.
+            stale = current is not None and current != q.get('review_record')
+            if stale:
+                record=current
+            else:
+                tested=run['mode']=='due' or bool((current or {}).get('tested'))
+                if q['kind'] in ('match','spell'):
+                    record.update(word=q.get('line',q['answer']).casefold(), tested=tested,
+                                  confirmed=correct and record['step']==len(INTERVALS))
+                if run['mode']=='due':
+                    skill='recognize' if q['kind']=='match' else q['kind']
+                    record_skill(review,skill,int(correct),1,today)
+                    if q['kind'] in ('match', 'spell') and q['review_record']['last_day'] < today:
+                        s.put('recall_evidence', [book, q['lesson_id'], q['key'], today],
+                              dict(day=today, word=record['word'], skill=skill, correct=correct,
+                                   gap=(date.fromisoformat(today)-date.fromisoformat(q['review_record']['last_day'])).days,
+                                   confirmed=record['confirmed']))
+                memory[q['key']]=record
             run['feedback']=dict(correct=correct,en=q.get('line',q['answer']),zh=q['clue'],next_date=record['next_day'],
-                                 cycle_done=correct and record['step']==len(INTERVALS))
+                                 previously_reviewed=stale,cycle_done=correct and record['step']==len(INTERVALS))
             run['results'].append(run['feedback'])
     run['revision']+=1
     s.put(RECORD,book,review)

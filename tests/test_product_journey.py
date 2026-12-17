@@ -10,10 +10,11 @@ from test_station import act
 
 def test_training_rewards_can_fund_recall_and_unlock_station_without_map_stars(app, monkeypatch):
     monkeypatch.setattr(s, "now", lambda: time_at("2026-12-08T14:00:00"))
-    monkeypatch.setattr(lottery, "randbelow", lambda _: 9800)
+    monkeypatch.setattr(lottery, "randbelow", lambda _: 7100)
     p = Player(app)
     starting = send(p, "/wallet")["balance"]
-    draw(p, "2026-12-08", key="journey-first-draw")
+    prize = draw(p, "2026-12-08", key="journey-first-draw")["receipt"]
+    assert prize["coins"] == 60
     assert send(p, "/check-in/today")["state"] == "pending"
     send(p, "/me/trial", {})
     round_ = p.start("H01", source="free")

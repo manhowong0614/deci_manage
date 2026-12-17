@@ -123,6 +123,8 @@ def import_book(db_file, capture, phase):
             conn.execute("""INSERT OR IGNORE INTO deci_course_page_capture
                 (evidence_id,unit_id,lesson_id,capture_kind,text_layer,review_state,original_audio_state) VALUES (?,?,?,?,?,?,?)""",
                 (loc,units[page["unit_no"]],lessons.get(page["lesson_no"]),page["kind"],page["text"],page["review_state"],"not_supplied"))
+        from .phonics_store import sync_edition
+        sync_edition(conn, EDITION)
         if conn.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("Capture import violates a course-library foreign key.")
         conn.commit()

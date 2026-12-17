@@ -1,5 +1,5 @@
 -- One-time MySQL 8 migration for the imported WordsFunny source tables.
-USE `deyan`;
+USE `deci`;
 
 RENAME TABLE `book` TO `deci_vocab_book`,
   `word` TO `deci_vocab_word`,

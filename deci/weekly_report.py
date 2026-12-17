@@ -13,11 +13,11 @@ SOURCES = {"textbook": "教材与词汇练习", "review": "正式复习", "conte
 ABILITIES = {"M": "词义", "F": "音形", "U": "语境", "contrast": "易混词", "derivation": "词族"}
 
 
-def read(kind, key, low, high, *, numeric=True):
+def read(kind, key, low, high, *, numeric=True, owner=None):
     record = s.DeciRecord
     value = record.value[key].as_integer() if numeric else record.value[key].as_string()
     return db.session.scalars(
-        db.select(record.value).where(record.owner == g.owner, record.kind == kind, value >= low, value < high)
+        db.select(record.value).where(record.owner == (owner or g.owner), record.kind == kind, value >= low, value < high)
     ).all()
 
 
@@ -133,13 +133,8 @@ def weekly_report():
         days.append(dict(day=label, **numbers([row for row in records if row["day"] == label])))
     current_rows = [row for row in records if row["day"] >= first.isoformat()]
     last_rows = [row for row in records if row["day"] < first.isoformat()]
-    attendance = {row["day"] for row in s.records("attendance")}
-    active = {row["day"] for row in current_rows} | {
-        label for label in attendance if first.isoformat() <= label <= current.isoformat()
-    }
-    last_active = {row["day"] for row in last_rows} | {
-        label for label in attendance if previous.isoformat() <= label < first.isoformat()
-    }
+    active = {row["day"] for row in current_rows}
+    last_active = {row["day"] for row in last_rows}
     kinds = []
     for code, label in SOURCES.items():
         subset = [row for row in current_rows if row["source"] == code]

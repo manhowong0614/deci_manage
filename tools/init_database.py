@@ -6,15 +6,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sqlalchemy import create_engine
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import create_app
-from config import database_url
+from config import application_database_url, database_url
 
 
 def main():
-    url = make_url(database_url())
+    url = application_database_url(database_url())
     if url.get_backend_name() != "mysql" or not url.database:
         raise SystemExit("This command requires a named MySQL database.")
     try:

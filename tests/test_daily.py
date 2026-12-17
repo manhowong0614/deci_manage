@@ -156,7 +156,9 @@ class Player:
                     keys.append(str(index))
                 data["keys"] = keys if correct else list(reversed(keys))
             else:
-                data["choice_id"] = "a" if correct else "b"
+                data["choice_id"] = q["answer"] if correct else next(
+                    option["id"] for option in q["options"] if option["id"] != q["answer"]
+                )
             r = self.action(r, "answers", data)
         return r
 
@@ -315,11 +317,12 @@ def test_refund_day_twelve_once_and_streak_ignores_cancelled_date(contest):
             assert (result["streak"], result["shields"], result["shield_used"]) == (3, 0, True)
         if i < 13:
             assert result["rewards"]["refund"] == 0
-    assert (result["completed_days"], result["rewards"]["refund"], result["balance"]) == (12, 500, 1460 + 12 * 3)
+    assert (result["completed_days"], result["rewards"]["refund"], result["balance"]) == (12, 500, 1460 + 12 * 3 + 5 + 12)
     with app.app_context():
         ledger = store.records("ledger", owner="learner:1")
         assert sum(r["reason"] == "daily:refund:2026-12" for r in ledger) == 1
-        assert [r["amount"] for r in ledger if r["reason"].startswith("checkin/")] == [3] * 12
+        assert [r["amount"] for r in ledger if r["reason"].startswith("checkin/") and r["reason"].count("/") == 1] == [3] * 12
+        assert sorted(r["amount"] for r in ledger if r["reason"].startswith("checkin/streak/")) == [5, 12]
 
 
 def test_finalists_snapshot_separate_scores_forfeiture_and_champion(contest):

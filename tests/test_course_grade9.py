@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Thread
+import json
 import os
 import sqlite3
 import subprocess
@@ -14,7 +15,7 @@ from werkzeug.serving import make_server
 from deci import store as s
 from deci.course_pep_grade9 import EDITION_ID, import_grade9
 from deci.course_route import RECORD
-from test_course_route import API as PRIMARY, BOOK_DB, Device, answer, route_app
+from test_course_route import API as PRIMARY, BOOK_DB, Device, answer, route_app, seed_legacy_round
 
 BASE=f'/deci/v1/course-route/{EDITION_ID}'
 CATALOG='/deci/v1/course-route-books'
@@ -75,6 +76,8 @@ def test_route_uses_edition_policies_and_switches_without_touching_other_progres
     assert all(b['edition'] and b['volume'] for b in books['items'])
     assert a.call(CATALOG+'/selection',{'book_id':'unknown'},status=404)['code']=='NOT_FOUND'
     first_primary=a.call(PRIMARY)
+    assert a.call(PRIMARY+'/rounds',{'lesson_id':first_primary['next']['id']},status=409)['code']=='MISSION_REQUIRED'
+    seed_legacy_round(a)
     prim=a.call(PRIMARY+'/rounds',{'lesson_id':first_primary['next']['id']})['round']
     assert (prim['total'],prim['needed'])==(6,5)
     assert a.call(CATALOG+'/selection',{'book_id':EDITION_ID})['selected']==EDITION_ID
@@ -83,6 +86,7 @@ def test_route_uses_edition_policies_and_switches_without_touching_other_progres
     first=a.call(BASE)
     assert first['book']['title']=='人教版英语九年级上册' and first['book']['label']=='关'
     assert first['rules']['variable'] and first['rules']['total']==8
+    seed_legacy_round(Device(app,book=EDITION_ID))
     grade9=a.call(BASE+'/rounds',{'lesson_id':first['next']['id']})['round']
     assert grade9['id']!=prim['id']
     assert a.call(PRIMARY)['round']['id']==prim['id']
@@ -103,6 +107,7 @@ def test_guest_can_browse_both_maps_without_reading_or_creating_account_rounds(c
     app=route_app(tmp_path,path)
     device=Device(app)
     account=device.call(BASE)
+    seed_legacy_round(Device(app,book=EDITION_ID))
     active=device.call(BASE+'/rounds',{'lesson_id':account['next']['id']})['round']
     with app.test_client() as guest:
         preview=guest.get('/deci/v1/course-preview/course-map')
@@ -121,11 +126,12 @@ def test_guest_can_browse_both_maps_without_reading_or_creating_account_rounds(c
 
 def test_all_grade9_checkpoints_and_calculated_thresholds(catalog_db,tmp_path):
     path,stats=catalog_db
-    p=Device(route_app(tmp_path,path))
+    p=Device(route_app(tmp_path,path),book=EDITION_ID)
     plan=p.call(BASE)
     assert [u['number'] for u in plan['units']]==list(range(1,9))
     formats=set();advance=[]
     for _ in range(stats['checkpoints']):
+        seed_legacy_round(p)
         start=p.call(BASE+'/rounds',{'lesson_id':plan['next']['id']})['round']
         assert 6<=start['total']<=8 and start['needed']==(80*start['total']+99)//100
         formats.add(start['total'])
@@ -145,14 +151,20 @@ def test_all_grade9_checkpoints_and_calculated_thresholds(catalog_db,tmp_path):
 
 def test_miniprogram_book_switching_on_real_api(catalog_db,tmp_path):
     path,_=catalog_db
-    app=route_app(tmp_path,path)
+    check_book_switching(route_app(tmp_path,path), {EDITION_ID:38})
+
+
+def check_book_switching(app, editions):
+    device=Device(app)
     backend=make_server('127.0.0.1',0,app,threaded=True)
     worker=Thread(target=backend.serve_forever,daemon=True);worker.start()
-    env={**os.environ,'DECI_TEST_BASE':f'http://127.0.0.1:{backend.server_port}/deci/v1','DECI_ROUTE_TEST_TOKEN':Device(app).token}
+    env={**os.environ,'DECI_TEST_BASE':f'http://127.0.0.1:{backend.server_port}/deci/v1',
+         'DECI_ROUTE_TEST_TOKEN':device.token,'DECI_SWITCH_TEST_CASE':json.dumps({**editions,device.book:28})}
     try:
-        result=subprocess.run(['node','--test','tests/course-grade9.cjs'],cwd=APP_DIR,env=env,text=True,
+        result=subprocess.run(['node','--test','--test-reporter=tap','--test-name-pattern=切换教材同步地图',
+                               'tests/course-acceptance.cjs'],cwd=APP_DIR,env=env,text=True,
                               encoding='utf-8',capture_output=True,timeout=35)
         assert result.returncode==0,result.stdout+result.stderr
-        assert 'pass 1' in result.stdout
+        assert '# pass 1' in result.stdout
     finally:
         backend.shutdown();worker.join(3);backend.server_close()

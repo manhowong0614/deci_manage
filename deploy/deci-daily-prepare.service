@@ -1,0 +1,17 @@
+[Unit]
+Description=Prepare today's Deci daily contest for grades 1-9
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=deci
+Group=deci
+WorkingDirectory=/opt/deci
+EnvironmentFile=/opt/deci/.env
+ExecStart=/opt/deci/.venv/bin/python -m flask --app app:create_app deci-daily-prepare
+Restart=on-failure
+RestartSec=60s
+TimeoutStartSec=180s
+PrivateTmp=true
+NoNewPrivileges=true

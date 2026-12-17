@@ -4,28 +4,30 @@ import secrets
 from pathlib import Path
 
 from flask import Flask, g, jsonify, redirect, request, session, url_for
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from config import Config, database_url
+from config import Config, application_database_url, database_url, service_settings
 from ext import db
 
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True, static_folder=None)
     app.config.from_object(Config)
+    app.config.update(service_settings())
     if config:
         app.config.update(config)
+    if app.testing and "DECI_REDIS_URL" not in (config or {}):
+        app.config["DECI_REDIS_URL"] = ""
     if not app.config.get("SQLALCHEMY_DATABASE_URI"):
         app.config["SQLALCHEMY_DATABASE_URI"] = database_url()
     secret = app.config.get("SECRET_KEY", "")
     if not secret or len(secret) < 32 or secret.startswith("replace-with"):
-        raise RuntimeError("请先运行 python tools/setup_local.py 生成 DECI_SECRET_KEY。")
+        raise RuntimeError("请配置 [MAIN] secret_key 或 DECI_SECRET_KEY，至少需要 32 个字符。")
     if app.config.get("SQLALCHEMY_BINDS"):
         raise RuntimeError("得词不允许额外数据库绑定。")
     Path(app.instance_path).mkdir(exist_ok=True)
-    sql_url = make_url(app.config["SQLALCHEMY_DATABASE_URI"])
+    sql_url = application_database_url(app.config["SQLALCHEMY_DATABASE_URI"])
     if sql_url.get_backend_name() == "sqlite":
         app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {}
     db.init_app(app)
@@ -35,6 +37,8 @@ def create_app(config=None):
     if hops:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops)
 
+    from deci.teaching_release import install_gate
+    install_gate(app)
     register_features(app)
     register_request_handlers(app)
     register_system_routes(app)
@@ -53,7 +57,7 @@ def register_features(app):
         cancel as daily_cancel,
         finalize_command as daily_finalize,
     )
-    from deci.daily_content import release_daily
+    from deci.daily_content import prepare_daily, release_daily
     from deci.identity import create_operator
     from deci.challenge_release import form_availability, publish_unit
     from deci.challenge_mastery_content import extend_command as extend_mastery
@@ -89,6 +93,7 @@ def register_features(app):
     from deci.course_lab import (import_command as import_course_lab, import_mysql_command as import_course_mysql,
                                  preview as course_lab_preview)
     from deci.course_mysql import init_mysql_command as init_course_mysql
+    from deci.phonics_store import command as course_phonics
     from deci.writing_games import writing
     from deci import textbook_games  # noqa: F401 - registers textbook practice routes
     from deci.course_book import import_book_command
@@ -101,6 +106,8 @@ def register_features(app):
     from deci import course_sorting  # noqa: F401 - registers the local word sorting game
     from deci import course_route, course_missions  # noqa: F401 - registers account-owned textbook checkpoints
     from deci import course_content  # noqa: F401 - registers the textbook reader
+    from deci import phonics_catalog  # noqa: F401 - free textbook training and private progress
+    from deci import family, family_orders, teaching, member_benefits  # noqa: F401 - family services
     from deci import course_review  # noqa: F401 - optional review separated from route settlement
     from deci import companion_growth  # noqa: F401 - permanent learning milestones
     from deci.admin import admin, views as admin_views  # noqa: F401 - admin route registration
@@ -158,12 +165,14 @@ def register_features(app):
         review_answer,
         daily_publish,
         release_daily,
+        prepare_daily,
         daily_cancel,
         daily_finalize,
         support_inbox,
         send_reminders,
         import_course_lab,
         init_course_mysql,
+        course_phonics,
         import_course_mysql,
         import_mysql_textbook,
         import_beijing,

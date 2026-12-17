@@ -7,31 +7,27 @@ from . import welfare
 from .api import endpoint
 from .course_route_books import book_policy
 from .course_reports import save_report
+from .course_progress import observe, recommendations
+from .course_review import reopen_misses
+from .read_cache import public_course
 from .learning_activity import attendance_progress, stamp_event
 from .shop_goods import spelling_stock, spend_spelling_card, spend_tool
 from .spaced_cards import note_practice
 from .writing_games import clean
 
-ATTEMPTS = 4
-DIRECT = 3
-PRACTICE = 2
+ROUNDS_PER_GAME = 4
 PLUS_EXTRA = 2
-REPAIRS = 2
 MAX_CORRECTIONS = 1
 
 
-def clock(mission, skill, today):
-    daily = mission.get('attempts', {}).get(skill, {})
-    return daily if daily.get('day') == today else dict(day=today, used=0, repaired=False, repairs=0)
-
-
 def limits(profile):
-    extra = PLUS_EXTRA if profile['member_until'] > s.now() else 0
-    return dict(direct=DIRECT + extra, formal=ATTEMPTS + extra, practice=PRACTICE + extra)
+    count = ROUNDS_PER_GAME + (PLUS_EXTRA if profile['member_until'] > s.now() else 0)
+    # Legacy clients still read the three names. All consume the same per-game counter.
+    return dict(direct=count, formal=count, practice=count)
 
 
 def practice_used(mission, game, today):
-    row = mission['practice'].get(game)
+    row = mission.get('practice', {}).get(game)
     if isinstance(row, dict):
         return row['used'] if row['day'] == today else 0
     return int(row == today)
@@ -55,8 +51,8 @@ def pair_results(q):
 
 def item_points(q):
     if not q.get('pair_weight'):
-        return (q['weight'] if q['first'] is True else 0,
-                q['weight'] if not q['done'] and q['first'] is not False else 0)
+        return (q['weight'] if q['first'] is True or q.get('corrected') else 0,
+                q['weight'] if not q['done'] and (q['first'] is not False or q.get('retry')) else 0)
     pairs = pair_results(q)
     earned = sum(cleared and not missed for _, cleared, missed in pairs)
     remaining = sum(not cleared and not missed for _, cleared, missed in pairs) if not q['done'] else 0
@@ -98,7 +94,9 @@ def public_run(run):
     if not run:
         return None
     exposed = {key: run[key] for key in ('id', 'lesson', 'game', 'skill', 'mode', 'status', 'revision', 'charged', 'last', 'result')}
-    exposed.update(score(run), **run['target'], now=s.now(), item=None)
+    exposed.update(score(run), **run['target'], now=s.now(), item=None,
+                   advances=run['mode']=='formal', extension=run.get('extension',False),
+                   book_practice=run.get('book_practice',False))
     q = active_item(run)
     if q and run['status'] == 'active':
         exposed['item'] = dict(q['face'], id=q['id'], deadline=q['deadline'], difficulty=q['difficulty'],
@@ -113,63 +111,73 @@ def public_run(run):
     return exposed
 
 
-def lesson_material(book, salt=None, allow_completed=False, lesson_id=None):
-    progress = route.state(book)
-    with route.material() as conn:
-        policy, lessons = book_policy(conn, book), route.catalog(conn, book)
-        current = route.unlocked_lesson(lessons,progress,lesson_id) if lesson_id else route.next_lesson(lessons, progress)
-        if not current and allow_completed:
-            current = lessons[-1]
-        if not current:
-            return progress, policy, None, {}
-        pool = material.candidates(conn, policy, current, salt=salt or current['id'])
-    return progress, policy, current, pool
+def menu_pool(conn, policy, lesson, modes):
+    """The picker needs availability, not prompts, private audio or answer keys."""
+    identity = (policy['id'], lesson['id'] if lesson else None, tuple(modes))
+
+    def load():
+        pool = material.candidates(conn, policy, lesson, salt=identity[1] or policy['id'], modes=modes)
+        return {game: [dict(extension=bool(items[0].get('extension')),
+                            references=[dict(id=ref['id']) for q in items for ref in q['references']] if lesson else [])]
+                for game, items in pool.items() if items}
+
+    return public_course('mission-menu-v3', identity, load)
 
 
-def mission_state(progress, lesson, policy, pool):
+def lesson_context(conn, book, progress, allow_completed, lesson_id=None):
+    policy = book_policy(conn, book)
+    lessons = route.catalog(conn, book, policy=policy)
+    current = (route.unlocked_lesson(lessons, progress, lesson_id) if lesson_id
+               else route.next_lesson(lessons, progress))
+    if not current and allow_completed:
+        current = lessons[-1]
+    return policy, current
+
+
+def active_runs(mission):
+    # Old clients could leave two timed games in progress. Do not restart their clocks.
+    return [run for run in (mission.get('run'), mission.get('other_run')) if run and run['status']=='active']
+
+
+def focus_run(mission, run):
+    other = next((old for old in active_runs(mission) if old['id'] != run['id']), None)
+    mission.update(run=run, other_run=other)
+
+
+def mission_state(progress, lesson):
     entry = progress.get('mission', {})
-    stage = difficulty.stage_key(policy['stage'])
     if entry.get('lesson_id') == lesson['id']:
-        available = {material.PUBLISHED_MODES[mode] for mode in pool if mode not in material.COMPARISONS}
-        retained = [skill for skill in entry['required'] if skill in available or skill in entry['passed']]
-        if len(retained) != len(entry['required']):
-            replacements = [skill for skill in material.PRIORITY[stage] if skill in available and skill not in retained]
-            return dict(entry, required=(retained + replacements)[:len(entry['required'])])
         return entry
-    return dict(lesson_id=lesson['id'], required=material.required_skills(stage, pool, lesson),
-                passed={}, attempts={}, misses={}, practice={}, run=None)
+    previous = next((r for r in active_runs(entry) if r['charged'] and r['mode'] in ('practice', 'trial')), None)
+    return dict(lesson_id=lesson['id'], passed={}, practice={}, run=previous)
 
 
-def public_view(book, policy, lesson, pool, mission, book_pool=None):
+def public_view(book, policy, lesson, pool, mission, book_pool=None, *, completed=False):
     book_pool = book_pool or {}
-    available_pool = {**book_pool, **pool}
     profile = s.profile()
-    quota = limits(profile)
-    today = day()
+    quota, today = limits(profile), day()
     groups = []
     for skill, (label, games) in material.SKILLS.items():
-        available = [game for game in games if game in available_pool]
-        if not available:
-            continue
-        attempt = clock(mission, skill, today)
-        required = skill in mission['required']
-        passed = skill in mission['passed']
-        left = max(0, quota['formal'] - attempt['used'])
-        direct_left = left if attempt['repaired'] else max(0, quota['direct'] - attempt['used'])
-        repair = required and not passed and left > 0 and attempt['used'] >= quota['direct'] and not attempt['repaired']
-        missed = set(mission['misses'].get(skill, {}).get('refs', ()))
-        groups.append(dict(id=skill, label=label, required=required, passed=passed,
-                           remaining=left, direct_remaining=direct_left, needs_repair=repair,
-                           repair_remaining=max(0, REPAIRS-attempt['repairs']),
-                           games=[dict(id=game, comparison=game in material.COMPARISONS,
-                                       practice_left=max(0, quota['practice'] - practice_used(mission, game, today)),
-                                       book_practice=game in book_pool,
-                                       repair_available=game in pool and (not missed or any(
-                                           ref['id'] in missed for item in pool[game] for ref in item['references'])))
-                                  for game in available]))
+        options = []
+        for game in games:
+            if game not in pool and game not in book_pool:
+                continue
+            comparison = game in material.COMPARISONS
+            left = max(0, quota['practice'] - practice_used(mission, game, today))
+            options.append(dict(id=game, comparison=comparison, remaining=left, practice_left=left,
+                                advances=not completed and not comparison and game in pool,
+                                book_practice=game in book_pool,
+                                extension=bool(book_pool.get(game) and book_pool[game][0].get('extension'))))
+        if options:
+            left = max(g['remaining'] for g in options)
+            groups.append(dict(id=skill, label=label, games=options, remaining=left, direct_remaining=left,
+                               required=any(g['advances'] for g in options), passed=False, needs_repair=False))
     stage = difficulty.stage_key(policy['stage'])
+    other = mission.get('other_run')
     return dict(book=book, stage=stage, pass_percent=difficulty.threshold(stage, policy['pass_percent']),
-                title=policy['title'], lesson=lesson, groups=groups, ready=len(mission['required']) >= 2,
+                title=policy['title'], lesson=lesson, groups=groups, completed=completed,
+                ready=any(group['required'] for group in groups), games_needed=0 if completed else 1,
+                other_run={key: other[key] for key in ('id','game','lesson','mode','status','charged')} if other else None,
                 run=public_run(mission['run']), balance=profile['balance'], trial_count=welfare.trials(),
                 limits=quota, plus=profile['member_until'] > s.now())
 
@@ -179,127 +187,133 @@ def view_mission(book):
     context = request.args.get('context')
     if context == 'unit-match':
         return dict(run=public_run(route.state(book).get('unit_match')))
+    run_id = request.args.get('run_id')
+    if run_id:
+        saved = route.state(book).get('mission', {})
+        run = next((saved[k] for k in ('run', 'other_run')
+                    if saved.get(k) and saved[k]['id'] == run_id), None)
+        return dict(run=public_run(run))
+    return mission_menu(book, context)
+
+
+def mission_menu(book, context):
     catalogue = context == 'catalogue'
     lesson_id=request.args.get('lesson_id') if context=='pk' else None
-    progress, policy, lesson, pool = lesson_material(book, allow_completed=context in ('pk', 'trial', 'catalogue'),
-                                                     lesson_id=lesson_id)
-    latest = public_run(progress.get('mission', {}).get('run'))
-    if not lesson:
-        return dict(book=book, title=policy['title'], lesson=None, groups=[], ready=False, run=latest)
-    missing = [game for game in material.PUBLISHED_MODES if game not in pool] if catalogue else []
-    book_pool = {}
-    if missing:
-        with route.material() as conn:
-            book_pool = material.candidates(conn, policy, None, salt=book, modes=missing)
-    view = public_view(book, policy, lesson, pool, mission_state(progress, lesson, policy, pool), book_pool)
+    progress = route.state(book)
+    latest = progress.get('mission', {}).get('run')
+    with route.material() as conn:
+        policy, lesson = lesson_context(conn, book, progress, context in ('pk', 'trial', 'catalogue'), lesson_id)
+        if not lesson:
+            return dict(book=book, title=policy['title'], lesson=None, groups=[], ready=False, run=public_run(latest))
+        pool = menu_pool(conn, policy, lesson, material.PUBLISHED_MODES)
+        missing = [game for game in material.PUBLISHED_MODES if game not in pool] if catalogue else []
+        book_pool = menu_pool(conn, policy, None, missing) if missing else {}
+    view = public_view(book, policy, lesson, pool, mission_state(progress, lesson), book_pool,
+                       completed=lesson['id'] in progress['passed'])
+    view['recommendations'] = recommendations(progress, day(), s.get('course_review',book,{}))
     if context == 'pk':
         view['pk_scope'] = material.question_scope(policy, lesson, False)
-    if catalogue or context == 'pk':
-        view['completed'] = lesson['id'] in progress['passed']
     if catalogue:
         legacy = progress['run']
+        view['can_review'] = bool(progress['passed'])
         view['legacy_active'] = bool(legacy and legacy['status']=='active')
     if not view['run'] and latest and latest['status'] != 'active':
-        view['run'] = latest
+        view['run'] = public_run(latest)
     return view
 
 
-def fresh_questions(items, stage, mode, previous, missed, game, old_game):
-    overlap = set(missed.get('refs', ()))
+def fresh_questions(items, stage, previous, game):
     keys = set(previous or ())
-    contenders = list(items)
-    if mode == 'repair':
-        variants = [q for q in items if overlap & {r['id'] for r in q['references']}]
-        # A different renderer can test exactly the missed material. Where no
-        # alternative question exists, include a fresh item alongside a repair.
-        contenders = sorted(variants, key=lambda q: q['key'] in keys)
-        if game == old_game:
-            contenders += [q for q in items if q not in variants and q['key'] not in keys]
-        return contenders[:3]
     if game == 'match':
-        return contenders
+        return list(items)
     selected = difficulty.balanced([q for q in items if q['key'] not in keys], stage, s.uid())
     if len(selected) < min(3, len(items)):
         # Small lessons often have no second pool. Keep the curriculum scope;
-        # remix the presentation and retain the same ability's daily budget.
+        # remix the presentation without changing the evidence threshold.
         selected = difficulty.balanced(items, stage, s.uid())
     return selected
 
 
-def retain_misses(mission, run):
-    if run['mode'] != 'formal':
-        return
-    skill = run['skill']
-    misses = mission['misses'].get(skill, {})
-    refs = set()
-    for item in run['items']:
-        if item.get('pair_weight'):
-            refs.update(ref['id'] for ref, cleared, missed in pair_results(item)
-                        if missed or item.get('timed_out') and not cleared)
-        elif item['first'] is False:
-            refs.update(ref['id'] for ref in item['references'])
-    if refs:
-        refs.update(misses.get('refs', ()))
-    mission['misses'][skill] = dict(game=run['game'], refs=sorted(refs)[:36],
-                                    keys=[item['key'] for item in run['items']])
-
-
 @endpoint('POST', '/course-route/{book}/mission/rounds')
 def start_mission(body, book):
-    game, mode = body['game'], body.get('mode', 'formal')
-    if mode == 'unit-match':
+    game, requested = body['game'], body.get('mode', 'learn')
+    restarting = 'restart_id' in body or 'restart_revision' in body
+    if requested == 'unit-match':
+        s.check(not restarting, 'INVALID_ACTION', 409)
         return start_unit_match(book, body)
-    progress, policy, lesson, pool = lesson_material(book, s.uid(), allow_completed=mode in ('trial', 'practice'))
+    s.check(game in material.PUBLISHED_MODES, 'MISSION_NO_MATERIAL', 409)
+    progress = route.state(book)
+    with route.material() as conn:
+        policy, lesson = lesson_context(conn, book, progress, True)
+        return start_lesson_game(conn, book, body, progress, policy, lesson, restarting)
+
+
+def start_lesson_game(conn, book, body, progress, policy, lesson, restarting):
+    game, trial = body['game'], body.get('mode') == 'trial'
+    compact = request.args.get('compact') == '1'
     s.check(lesson and lesson['id'] == body['lesson_id'], 'CHAPTER_LOCKED', 409)
     s.check(not progress['run'] or progress['run']['status'] != 'active', 'MISSION_LEGACY_ACTIVE', 409)
-    mission = mission_state(progress, lesson, policy, pool)
-    run = mission['run']
-    if run and run['status'] == 'active' and run['game'] == game and run['mode'] == mode:
-        return public_view(book, policy, lesson, pool, mission)
-    s.check(game in material.PUBLISHED_MODES, 'MISSION_NO_MATERIAL', 409)
+    mission = mission_state(progress, lesson)
+    completed = lesson['id'] in progress['passed']
+    active = active_runs(mission)
+    resume = next((r for r in active if r['game']==game and (r['mode']=='trial')==trial), None)
+
+    def response(pool, book_pool=None):
+        if compact:
+            return dict(title=policy['title'], plus=s.profile()['member_until'] > s.now(), run=public_run(mission['run']))
+        return public_view(book, policy, lesson, pool, mission, book_pool, completed=completed)
+
+    if restarting:
+        # Only a confirmed restart of this exact active revision may discard progress.
+        s.check(resume and resume['id'] == body.get('restart_id') and
+                resume['revision'] == body.get('restart_revision'), 'STALE_REVISION', 409)
+        active.remove(resume)
+    elif resume:
+        focus_run(mission, resume)
+        progress['mission'] = mission
+        s.put(route.RECORD, book, progress)
+        # The existing timed round already contains the questions and their deadlines.
+        return response({} if compact else material.candidates(conn, policy, lesson, salt=s.uid()))
+    s.check(restarting or not active or body.get('replace'), 'MISSION_SWITCH', 409)
+    # Keep source rows within this call only. A different seed must shuffle a fresh copy.
+    sources = {}
+    pool = material.candidates(conn, policy, lesson, salt=s.uid(), sources=sources,
+                               modes=(game,) if compact else material.PUBLISHED_MODES)
     book_pool = {}
-    if game not in pool and mode == 'practice':
-        with route.material() as conn:
-            book_pool = material.candidates(conn, policy, None, salt=s.uid(), modes=(game,))
+    if game not in pool:
+        # Reproduce the original menu's deterministic presentation before changing scope.
+        pool = material.candidates(conn, policy, lesson, salt=lesson['id'], sources=sources)
+        if game not in pool and not trial:
+            book_pool = material.candidates(conn, policy, None, salt=s.uid(), modes=(game,), sources=sources)
+            if not book_pool:
+                book_pool = material.candidates(conn, policy, None, salt=book, modes=(game,), sources=sources)
     available = pool.get(game) or book_pool.get(game)
     s.check(available, 'MISSION_NO_MATERIAL', 409)
     skill, stage = material.PUBLISHED_MODES[game], difficulty.stage_key(policy['stage'])
-    if run and run['status'] == 'active':
-        s.check(body.get('replace'), 'MISSION_SWITCH', 409)
-        retain_misses(mission, run)
-    today = day()
-    quota = limits(s.profile())
-    attempt = clock(mission, skill, today)
-    required = skill in mission['required']
-    passed = skill in mission['passed']
-    if mode == 'trial':
+    # Eligibility is server-derived. Old formal/practice links are aliases.
+    if trial:
         s.check(welfare.trials() > 0, 'WELFARE_NO_TRIAL', 409)
-    elif mode == 'practice':
-        s.check(not required or passed or game in material.COMPARISONS or game in book_pool
-                or lesson['id'] in progress['passed'], 'MISSION_MANDATORY', 409)
-        s.check(practice_used(mission, game, today) < quota['practice'], 'MISSION_PRACTICE_DONE', 409)
+        mode = 'trial'
     else:
-        s.check(required and not passed and game not in material.COMPARISONS, 'MISSION_MANDATORY', 409)
-        s.check(len(mission['required']) >= 2, 'MISSION_NO_MATERIAL', 409)
-        s.check(attempt['used'] < quota['formal'], 'MISSION_DAILY_LIMIT', 409)
-        repair = attempt['used'] >= quota['direct'] and not attempt['repaired']
-        s.check(repair == (mode == 'repair'), 'MISSION_REPAIR_REQUIRED', 409)
-        if repair:
-            s.check(attempt['repairs'] < REPAIRS, 'MISSION_DAILY_LIMIT', 409)
-    missed = mission['misses'].get(skill, {})
-    picked = fresh_questions(available, stage, mode, missed.get('keys'), missed, game, missed.get('game'))
-    if mode == 'repair' and not picked:
-        s.check(not missed.get('refs'), 'MISSION_REPAIR_MATERIAL', 409)
-        picked = available[:2]
+        mode = 'practice' if completed or book_pool or game in material.COMPARISONS else 'formal'
+        s.check(practice_used(mission, game, day()) < limits(s.profile())['practice'], 'MISSION_PRACTICE_DONE', 409)
+    if restarting:
+        mission.update(run=None, other_run=active[0] if active else None)
+    elif active:
+        mission.update(run=None, other_run=active[1] if len(active)>1 else None)
+    previous = mission.get('last_keys', {}).get(game)
+    picked = fresh_questions(available, stage, previous, game)
+    if game == 'match' and book_pool:
+        picked = picked[:2]
     target = difficulty.assessment(stage, picked, policy['pass_percent']) if game not in material.COMPARISONS else dict(
         points_total=0, points_needed=0, hard_needed=0)
     run = dict(id=s.uid(), lesson=lesson, game=game, skill=skill, mode=mode, status='active', revision=0,
-               items=start_items(picked),
+               items=start_items(picked), book_practice=game in book_pool, extension=bool(picked[0].get('extension')),
                target=target, charged=False, last=None, result=None)
-    mission['run'] = run
+    focus_run(mission, run)
     progress['mission'] = mission
     s.put(route.RECORD, book, progress)
-    return public_view(book, policy, lesson, pool, mission, book_pool)
+    return response(pool, book_pool)
 
 
 def start_unit_match(book, body):
@@ -331,23 +345,10 @@ def charge(mission, run):
     quota = limits(s.profile())
     if run['mode'] == 'trial':
         welfare.consume_trial()
-    elif run['mode'] == 'practice':
+    elif run['mode'] not in ('unit-match', 'repair'):
         used = practice_used(mission, run['game'], today)
         s.check(used < quota['practice'], 'MISSION_PRACTICE_DONE', 409)
-        mission['practice'][run['game']] = dict(day=today, used=used + 1)
-    elif run['mode'] != 'unit-match':
-        skill = run['skill']
-        daily = clock(mission, skill, today)
-        if run['mode'] == 'formal':
-            s.check(daily['used'] < quota['formal'], 'MISSION_DAILY_LIMIT', 409)
-            s.check(daily['used'] < quota['direct'] or daily['repaired'], 'MISSION_REPAIR_REQUIRED', 409)
-            daily['used'] += 1
-        else:
-            s.check(daily['used'] >= quota['direct'] and daily['used'] < quota['formal'] and not daily['repaired'],
-                    'MISSION_REPAIR_REQUIRED', 409)
-            s.check(daily['repairs'] < REPAIRS, 'MISSION_DAILY_LIMIT', 409)
-            daily['repairs'] += 1
-        mission.setdefault('attempts', {})[skill] = daily
+        mission.setdefault('practice', {})[run['game']] = dict(day=today, used=used + 1)
     run['charged'] = True
     run['attempt_day'] = today
 
@@ -392,53 +393,72 @@ def adjudicate(q, body, comparison):
     return marks == answer, True
 
 
+def attempted_answers(run):
+    """Early settlement must not count unseen questions as mistakes or send them to recall."""
+    answers = {}
+    correct_count = total_count = 0
+    for item in run['items']:
+        if item.get('pair_weight'):
+            outcomes = [(ref, cleared and not missed) for ref, cleared, missed in pair_results(item)
+                        if cleared or missed or item.get('timed_out')]
+            total_count += len(outcomes)
+            correct_count += sum(correct for _, correct in outcomes)
+        elif item['first'] is not None:
+            correct = item['first'] is True
+            outcomes = [(ref, correct) for ref in item['references']]
+            total_count += 1
+            correct_count += correct
+        else:
+            continue
+        for ref, correct in outcomes:
+            previous = answers.get(ref['id'])
+            answers[ref['id']] = dict(line=ref['line'], meaning=ref['clue'],
+                                      correct=correct and (previous is None or previous['correct']))
+    return dict(answers_correct=correct_count, answers_total=total_count, words=list(answers.values()))
+
+
 def finish(book, progress, mission, run):
     tally = score(run)
     comparison = run['game'] in material.COMPARISONS
     passed = tally['done'] == tally['total'] and (tally['correct'] == tally['total'] if comparison else (
         tally['points'] >= run['target']['points_needed'] and tally['hard_points'] >= run['target']['hard_needed']))
-    result = dict(tally, **run['target'], passed=passed, coins=0, xp=0, lesson_passed=False, next=None)
-    answers = {}
-    for item in run['items']:
-        outcomes = ([(ref, cleared and not missed) for ref, cleared, missed in pair_results(item)]
-                    if item.get('pair_weight') else [(ref, item['first'] is True) for ref in item['references']])
-        for ref, correct in outcomes:
-            answers[ref['id']] = dict(line=ref['line'], meaning=ref['clue'], correct=correct)
-    correct_count, total_count = tally['correct'], tally['total']
-    if run['game'] == 'match' and all(item.get('pair_weight') for item in run['items']):
-        correct_count = sum(cleared and not missed for item in run['items'] for _, cleared, missed in pair_results(item))
-        total_count = sum(len(item['answer']) for item in run['items'])
-    result.update(answers_correct=correct_count, answers_total=total_count, words=list(answers.values()))
+    result = dict(tally, **run['target'], passed=passed, coins=0, xp=0, lesson_passed=False, next=None,
+                  **attempted_answers(run))
     with route.material() as conn:
         policy, lessons = book_policy(conn, book), route.catalog(conn, book)
     skill = run['skill']
-    if run['mode'] == 'repair' and passed:
-        if run['attempt_day'] == day():
-            mission['attempts'][skill]['repaired'] = True
-    elif run['mode'] == 'formal':
-        observed = sum(len(q['answer']) if q.get('pair_weight') and q['done'] else
-                       len([p for p in pair_results(q) if p[1] or p[2]]) if q.get('pair_weight')
-                       else q['first'] is not None for q in run['items'])
-        stamp_event(s.profile(), 'textbook', run['id'], s.now(), correct=correct_count, total=observed,
-                    observed=observed, book_id=book, auto_attendance=False)
-        retain_misses(mission, run)
-        if passed:
-            mission['passed'][skill] = result.copy()
-            if all(skill in mission['passed'] for skill in mission['required']):
-                results = [mission['passed'][key] for key in mission['required']]
-                record = {key: sum(entry[key] for entry in results) for key in ('total','done','correct')}
-                record['needed'] = sum((entry['total'] * entry['points_needed'] + entry['points_total'] - 1) //
-                                       entry['points_total'] for entry in results)
-                record['skills'] = mission['passed']
-                route.settle_checkpoint(policy, lessons, progress, run['lesson'], record, result)
-                result['lesson_passed'] = True
+    if run['mode'] in ('practice', 'unit-match', 'repair', 'formal'):
+        # Reading aloud is observable practice but self-comparison cannot prove accuracy.
+        n = 0 if comparison else result['answers_total']
+        stamp_event(s.profile(), 'textbook', run['id'], s.now(),
+                    correct=0 if comparison else result['answers_correct'], total=n,
+                    observed=tally['done'] if comparison else n, book_id=book, auto_attendance=False)
+    if run['mode'] in ('formal', 'practice') and mission['lesson_id']==run['lesson']['id']:
+        mission.setdefault('last_keys', {})[run['game']] = [item['key'] for item in run['items']]
+    if run['mode']=='formal' and passed and not comparison and not run.get('extension') and not run.get('book_practice'):
+        record = {key: tally[key] for key in ('total','done','correct')}
+        record['needed'] = (tally['total'] * result['points_needed'] + result['points_total'] - 1) // result['points_total']
+        record['skills'] = {**mission.get('passed', {}), skill: result.copy()}
+        route.settle_checkpoint(policy, lessons, progress, run['lesson'], record, result)
+        result['lesson_passed'] = True
     unit = [row for row in lessons if row['unit_id'] == run['lesson']['unit_id']]
     date = day()
+    if not comparison:
+        observe(progress, run, result, date)
+        if run['mode'] in ('formal', 'practice', 'unit-match') and skill in ('listen', 'spell', 'recognize'):
+            from .member_benefits import keep_examples
+            keep_examples(run['game'], result['words'])
+        if run['mode'] != 'trial' and skill in ('listen','recognize','spell'):
+            reopen_misses(book, result['words'], date)
     result.update(completed_on=date, balance=s.profile()['balance'],
+                  corrected=sum(bool(item.get('corrected')) for item in run['items']),
+                  extension=run.get('extension', False),
+                  unit_label=policy['unit_labels'].get(str(run['lesson']['unit_no'])) or f"Unit {run['lesson']['unit_no']}",
+                  lesson_label=policy['label'], book_practice=run.get('book_practice', False),
                   streak=attendance_progress(date, bool(s.get('attendance', date)))['streak'],
                   unit_progress=dict(done=sum(row['id'] in progress['passed'] for row in unit), total=len(unit)),
                   unit_stars=2 if route.complete_unit(policy, lessons, unit, progress['passed']) else 0)
-    if run['mode'] == 'formal' and passed:
+    if result['lesson_passed']:
         result['report_id'] = save_report(policy, run, result)
     run.update(status='passed' if passed else 'failed', result=result)
 
@@ -449,7 +469,11 @@ def act_mission(body, book, identifier):
     mission = progress.get('mission', {})
     run = mission.get('run')
     unit_match = progress.get('unit_match')
-    if unit_match and unit_match['id'] == identifier:
+    other = mission.get('other_run')
+    if other and other['id'] == identifier:
+        run = other
+        focus_run(mission, run)
+    elif unit_match and unit_match['id'] == identifier:
         run = unit_match
     s.check(run and run['id'] == identifier, 'NOT_FOUND', 404)
     s.check(run['status'] == 'active' and run['revision'] == body['revision'], 'STALE_REVISION', 409)
@@ -503,6 +527,8 @@ def act_mission(body, book, identifier):
                 record_item(book, run, dict(references=[ref]), correct, now)
         if correct and complete:
             q['done'] = True
+            if q.get('retry'):
+                q['corrected'] = True
             if q['first'] is None:
                 q['first'] = True
                 if not comparison and run['mode']=='formal' and not q.get('pair_weight'):
@@ -515,13 +541,17 @@ def act_mission(body, book, identifier):
                     record_item(book, run, q, False, now)
             corrections = max(MAX_CORRECTIONS, len(q['answer'])//4) if q.get('pair_weight') else MAX_CORRECTIONS
             q['done'] = timed_out or q['errors'] > corrections and run['mode'] != 'unit-match'
+            if (not q['done'] and run['mode'] == 'formal' and not q.get('pair_weight')
+                    and 3 <= len(run['items']) <= 5 and not any(x.get('retry') for x in run['items'])):
+                q['retry'] = True
         tally, target = score(run), run['target']
         unreachable = not comparison and (tally['points']+tally['remaining'] < target['points_needed'] or
                                            tally['hard_points']+tally['hard_remaining'] < target['hard_needed'])
         run['last'] = dict(verdict='timeout' if timed_out else 'correct' if correct and complete else 'placed' if correct else 'incorrect',
+                           retry=bool(q.get('retry') and not q['done']),
                            reference=q['references'][0]['line'] if q['done'] and not comparison else '',
                            meaning=q['references'][0]['clue'] if q['done'] and not comparison else '')
-        if not active_item(run) or unreachable and run['mode'] != 'unit-match':
+        if not active_item(run) or unreachable and run['mode'] in ('formal', 'repair'):
             finish(book, progress, mission, run)
     run['revision'] += 1
     s.put(route.RECORD, book, progress)

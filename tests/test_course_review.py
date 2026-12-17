@@ -5,7 +5,7 @@ from flask import g
 from deci import store as s
 from deci.course_lab import EDITION
 from deci.course_review import RECORD
-from test_course_route import API, Device, answer, app, finish, move_path  # noqa: F401
+from test_course_route import API, Device, seed_legacy_round, answer, app, finish, move_path  # noqa: F401
 
 PATH=API+'/review'
 ZONE=timezone(timedelta(hours=8))
@@ -24,6 +24,7 @@ def counts(p):
 
 def first_pass(p,with_error=False):
     lesson=p.call()['next']
+    seed_legacy_round(p)
     p.call(API+'/rounds',{'lesson_id':lesson['id']})
     if not with_error:
         return finish(p)
@@ -83,6 +84,7 @@ def test_optional_queues_only_include_passed_lessons_and_never_touch_route_walle
     assert counts(b)==dict(wrong=0,unseen=0,due=0)
     assert a.call()['next']['lesson_no']==2
     # Start the next formal lesson even though uncleared reviews remain.
+    seed_legacy_round(a)
     next_formal=a.call(API+'/rounds',{'lesson_id':a.call()['next']['id']})
     wallet=a.call('/deci/v1/wallet')
     review=a.call(PATH+'/rounds',{'mode':'wrong'})
@@ -120,10 +122,53 @@ def test_china_midnight_then_three_and_seven_days_with_no_early_review(app,monke
         assert opened['total']==6
         done=complete(p,'due')
         assert all(r['correct'] and r['next_date']==upcoming for r in done['results'])
+        evidence=p.call('/deci/v1/family')['study']
+        assert evidence['recall_total']==evidence['recall_correct']>0
+        assert evidence['examples'][0]['gap']=={'2026-12-12':1,'2026-12-15':3,'2026-12-22':7}[date]
+        assert evidence['days'][-1]['total']==6
+        assert bool(evidence['confirmed']) == (not upcoming)
+        study=p.call()['study']
+        assert study['familiar'] > 0 and study['familiar'] >= study['mastered']
+        if upcoming:
+            assert study['mastered']==0
+        else:
+            assert study['mastered']==study['new']>0
         assert counts(p)['due']==0 and p.call(PATH)['next_date']==upcoming
         assert p.call(PATH+'/rounds',{'mode':'due'},status=409)['code']=='COURSE_REVIEW_EMPTY'
     assert all(r['cycle_done'] for r in done['results'])
     assert p.call()['done']==1 and len(p.ledger())==1
+    with app.app_context():
+        from deci.course_review import reopen_misses, reviewed
+        from ext import db
+        g.owner=p.owner
+        book=API.split('/')[-1]
+        record=next(r for memory in reviewed(book)['memory'].values() for r in memory.values() if r.get('confirmed'))
+        reopen_misses(book,[dict(line=record['word'],correct=False)],'2026-12-22')
+        db.session.commit()
+    assert counts(p)['wrong']>=1
+    assert p.call()['study']['mastered']==study['mastered']-1
+
+
+def test_overlapping_whole_book_and_lesson_review_only_grade_first_response(app,monkeypatch):
+    clock=date_clock(monkeypatch,'2026-12-11T10:00:00')
+    p=Device(app)
+    lesson=p.call()['next']['id']
+    first_pass(p)
+    clock[0]+=timedelta(days=1)
+    p.call(PATH+'/rounds',dict(mode='due'))
+    whole=get_run(p,'due')
+    scoped=p.call(PATH+'/rounds',dict(mode='due',lesson_id=lesson))
+    with p.app.app_context():
+        g.owner=p.owner
+        runs=s.get(RECORD,EDITION)['rounds']
+        other=next(row for row in runs.values() if row['id']==scoped['id'])
+    assert whole['cards'][0]['key']==other['cards'][0]['key']
+    first=p.call(path(whole),choices(whole))['feedback']
+    stale=p.call(path(other),choices(other,wrong=True))['feedback']
+    assert not first['previously_reviewed'] and stale['previously_reviewed']
+    assert first['next_date']==stale['next_date']=='2026-12-15'
+    assert p.call('/deci/v1/family')['study']['recall_total']==int(whole['cards'][0]['kind'] in ('match','spell'))
+    assert counts(p)['wrong']==0
 
 
 def test_missed_delayed_recall_restarts_interval_only_after_error_practice(app,monkeypatch):

@@ -9,6 +9,14 @@
 </section>
 <section class="surface">
   <h2>超级会员</h2>
+  <form action="{{ url_for('.issue_member_code', identifier=learner.id) }}" method="post" class="field-row">
+    {{ csrf_field() }}
+    <label>授权来源<select name="channel">{% for key,label in channels.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>会员时长<select name="days">{% for n in [7,30,90,365] %}<option value="{{ n }}">{{ n }} 天</option>{% endfor %}</select></label>
+    <button class="button primary" type="submit">生成会员邀请码</button>
+  </form>
+  <p class="muted">仅此学员可以使用。生成新码将使未使用的旧码失效。</p>
+  {% if invite %}<p>最近发码 · {{ channels[invite.channel] }} · {{ invite.days }} 天 · {% if invite.used_at %}已于 {{ fmt(invite.used_at) }} 领取{% elif invite.expires <= now %}已过期{% else %}待领取，有效至 {{ fmt(invite.expires) }}{% endif %}</p>{% endif %}
   <form action="{{ url_for('.learner_membership', identifier=learner.id) }}" method="post" class="field-row">
     {{ csrf_field() }}
     <label>有效至（含当天，北京时间）<input type="date" name="valid_through" min="{{ [member_date, stamp]|max }}" required></label>

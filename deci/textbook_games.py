@@ -17,7 +17,7 @@ from itsdangerous import BadData, URLSafeTimedSerializer
 from .course_lab import match_sounds, media_url
 from .course_game_material import (course_material, course_words as match_course_words, practice_books,
                                    practice_database as match_course_database, round_level, round_question_count)
-from .writing_games import WORD, catalogue, clean, full_sentence, mask, writing, writing_error
+from .writing_games import BASIC_WORDS, WORD, catalogue, clean, full_sentence, mask, writing, writing_error
 from . import store as s
 from .accounts import day
 from .api import endpoint
@@ -35,6 +35,10 @@ AUDIO_GAMES = {'courier', 'fireworks', 'sound-scout', 'sound-spell', 'radio', 'r
 POS = {'n':'名词', 'v':'动词', 'vt':'动词', 'vi':'动词', 'adj':'形容词', 'adv':'副词',
        'pron':'代词', 'prep':'介词', 'conj':'连词', 'num':'数词', 'int':'感叹词', 'interj':'感叹词'}
 WORD_GROUPS = {
+    '家人': 'brother sister mother father family mum dad grandma grandpa uncle aunt',
+    '家具': 'desk chair bed sofa table',
+    '玩具': 'kite doll toy ball',
+    '水果': 'apple banana orange grape pear peach watermelon',
     '动物': 'bear bird cat dog duck elephant fish monkey panda pig tiger rabbit bee lion horse',
     '学习用品': 'book crayon eraser pen pencil ruler notebook chalk dictionary',
     '食物饮料': 'bread cake egg juice milk rice water tea coffee soup noodles chicken meat fruit candy',
@@ -47,6 +51,43 @@ WORD_GROUPS = {
     '星期': 'monday tuesday wednesday thursday friday saturday sunday',
 }
 SEMANTIC_LABEL = {word: label for label, words in WORD_GROUPS.items() for word in words.split()}
+HOMOPHONES = {word: group for group in (
+    'to too two', 'right write', 'see sea', 'here hear', 'buy by bye', 'no know', 'there their',
+    'meet meat', 'red read reed reid', 'one won', 'son sun', 'be bee', 'blue blew', 'eight ate', 'our hour',
+    'four for', 'pair pear', 'week weak', 'dear deer', 'eye i', 'where wear', 'new knew', 'tail tale',
+    'flower flour', 'piece peace', 'weather whether', 'which witch', 'not knot', 'night knight',
+    'colour color', 'favourite favorite', 'centre center', 'grey gray', 'theatre theater',
+    # Also group words that have identical audio in the teaching library. Some
+    # contrasts depend on the regional accent, so the recording alone is unsafe.
+    "your you're", "who's whose", "its it's", 'gym jim', 'cite sight site', 'root route',
+    'do dew', 'bare bear', 'ant aunt', 'vary very', 'hall haul', 'pi pie', 'ad add',
+    'hi high', 'few phew', 'cheap cheep', 'madam madame', 'mail male', 'straight strait',
+    'way weigh', 'tailor taylor', 'stair stare', 'seoul soul', 'profit prophet', 'some sum',
+    'cell sell', 'rap wrap', 'oh owe', 'boarder border', 'pray prey', 'plain plane',
+    'hostel hostile', 'disc disk', 'heal heel', 'barbecue bbq', 'centimetre cm', 'vol volume',
+    'yoghurt yogurt', 'organisation organization', 'behavior behaviour', 'criticise criticize',
+    'apologise apologize', 'fiber fibre', 'gram gramme', 'licence license',
+    'fulfillment fulfilment', 'colorful colourful',
+) for word in group.split()}
+
+
+def sound_key(line):
+    word = ' '.join(re.sub(r'[.?!…()]+', ' ', line.casefold().replace('’', "'")).split())
+    return HOMOPHONES.get(word, word)
+
+
+def distinct_audio(row, peer):
+    return (sound_key(peer['line']) != sound_key(row['line'])
+            and (not row.get('audio') or peer.get('audio') != row['audio']))
+
+
+def category(row):
+    head = row['headword'].casefold()
+    if head == 'orange' and '色' in row['clue']:
+        return '颜色'
+    if head == 'chicken' and '肉' not in row['clue']:
+        return '动物'
+    return SEMANTIC_LABEL.get(head)
 PREPOSITIONS = ('in', 'on', 'at', 'to', 'with', 'for', 'from', 'of', 'by', 'about', 'after', 'before')
 REPORT_CUES = {'老师':'🧑‍🏫','学校':'🏫','教室':'🏫','同学':'👫','学生':'🎒','早上':'🌅','晚上':'🌙',
                '妈妈':'👩','爸爸':'👨','孩子':'🧒','朋友':'👫','书':'📚','家':'🏡','车':'🚗','走':'🚶',
@@ -56,6 +97,7 @@ REPORT_CUES = {'老师':'🧑‍🏫','学校':'🏫','教室':'🏫','同学':'
 ENGLISH = re.compile(r"[A-Za-z]+(?:[-'][A-Za-z]+)*")
 MATCH_MIN_PAIRS = 3
 MATCH_MAX_PAIRS = 12
+MATCH_SINGLE_BOARD_PAIRS = 15
 GAME_POOL = WORD_GAMES | PHRASE_GAMES | SENTENCE_GAMES
 LIMITED_GAMES = {'listen-order', 'question-order', 'sentence-translate', 'double-context'}
 DAILY_GAME_LIMIT = 2
@@ -161,7 +203,7 @@ def word_item(game, row, pool, rng, size=3, max_letters=16):
     if game == 'match':
         return match_item(row, pool, rng)
     if game == 'sound-scout':
-        peers = [p for p in pool if p['audio'] and p['line'].casefold() != en.casefold() and p['audio'] != row['audio']]
+        peers = [p for p in pool if p['audio'] and distinct_audio(row, p)]
         ipa = clean(row.get('phonetic_us'))
         if ipa:
             peers = [p for p in peers if clean(p.get('phonetic_us')) != ipa]
@@ -178,9 +220,9 @@ def word_item(game, row, pool, rng, size=3, max_letters=16):
         return None
     if game in ('maze', 'sorting', 'courier', 'fireworks'):
         if game == 'sorting':
-            semantic = [SEMANTIC_LABEL[peer['headword']] for peer in pool if peer['headword'] in SEMANTIC_LABEL]
+            semantic = [label for peer in pool if (label := category(peer))]
             if len(semantic)>=5 and len(set(semantic))>=2:
-                correct, values = SEMANTIC_LABEL.get(row['headword']), semantic
+                correct, values = category(row), semantic
                 clue, prompt = '选择这张卡所属的类别', en+' · '+zh
             else:
                 correct = pos_label(row)
@@ -189,10 +231,10 @@ def word_item(game, row, pool, rng, size=3, max_letters=16):
             if not correct:
                 return None
         elif game == 'fireworks':
-            correct, values = en, [peer['line'] for peer in pool]
+            correct, values = en, [peer['line'] for peer in pool if distinct_audio(row, peer)]
             clue, prompt = '听清单词，再选拼写', ''
         else:
-            correct, values = zh, [peer['clue'] for peer in pool]
+            correct, values = zh, [peer['clue'] for peer in pool if game != 'courier' or distinct_audio(row, peer)]
             clue, prompt = ('听单词，送到对应的释义' if game == 'courier' else '选择通往正确释义的路'), ('' if game == 'courier' else en)
         size = min(size,len(set(values))) if game=='sorting' else size
         if size<2:
@@ -218,7 +260,9 @@ def word_item(game, row, pool, rng, size=3, max_letters=16):
         cue = f'/{pronunciation.strip("/")}/' if pronunciation else ''
         return question('typed', zh, cue, f'首字母 {en[0].upper()}'), en, [row]
     if game == 'sound-spell':
-        return (question('typed', '听录音，默写完整单词', clips=[row['audio']]), en, [row]) if row['audio'] else None
+        cue = zh if en.casefold() in HOMOPHONES or any(
+            p['line'] != en and not distinct_audio(row, p) for p in pool) else ''
+        return (question('typed', '听录音，默写完整单词', hint=cue, clips=[row['audio']]), en, [row]) if row['audio'] else None
     chunks = re.findall(r'ch|sh|th|ph|ck|ng|qu|ee|oo|ea|ai|[a-z]', en.casefold())
     if len(chunks) < 2 or len(set(chunks)) < 2:
         return None
@@ -248,6 +292,8 @@ def phrase_item(game, row, pool, rng, size=3):
 def spotlight(row, phrases):
     tokens = row['line'].split()
     for phrase in phrases:
+        if phrase.get('source_sentence') and phrase['source_sentence'] != row['id']:
+            continue
         target = [word.casefold() for word in WORD.findall(phrase['line'])]
         if len(target) < 2:
             continue
@@ -256,8 +302,29 @@ def spotlight(row, phrases):
         if len(spans) == 1:
             start = spans[0]
             marks = [dict(id=str(i),label=word) for i,word in enumerate(tokens)]
-            return question('mark', phrase['clue'], hint='从搭配的第一个词点到最后一个词', chips=marks), [str(start),str(start+len(target)-1)], [row]
+            return question('mark', phrase['clue'], hint='从搭配的第一个词点到最后一个词', chips=marks), [str(start),str(start+len(target)-1)], [row, phrase]
     return None
+
+
+def context_pool(pool):
+    """Only for whole-book practice. Prefer glossary words, then shared words in the printed examples."""
+    result = []
+    for row in pool:
+        extra = (word for word in WORD.findall(row['line'])
+                 if 4 <= len(word) <= 24 and word.isalpha() and word.islower() and word not in BASIC_WORDS)
+        targets = tuple(dict.fromkeys((*row['headwords'], *extra)))
+        # A basic word is useful when the two printed structures contrast noun and verb.
+        # Restrict the additional pair to one unambiguous blank in each sentence.
+        frame = None
+        if 'look' not in targets and mask(row['line'], {'look'}):
+            if re.search(r'\b[Tt]ake a look at\b', row['line']):
+                frame = 'noun'
+            elif re.search(r'\blook around\b', row['line']):
+                frame = 'verb'
+        if frame:
+            targets += ('look',)
+        result.append(dict(row, headwords=targets, look_frame=frame))
+    return result
 
 
 def sentence_item(game, row, pool, phrases, rng, size=3):
@@ -291,6 +358,9 @@ def sentence_item(game, row, pool, phrases, rng, size=3):
             if not (blank := mask(en, {target})):
                 continue
             for peer in pool:
+                if target == 'look' and (row.get('look_frame') or peer.get('look_frame')):
+                    if {row.get('look_frame'),peer.get('look_frame')} != {'noun','verb'}:
+                        continue
                 if peer['id'] != row['id'] and target in peer['headwords'] and (other := mask(peer['line'], {target})):
                     return question('typed', '两个句子缺的是同一个词', blank[0]+'\n'+other[0], zh+' / '+peer['clue']), target, [row,peer]
         return None
@@ -406,6 +476,12 @@ def learned_match_keys(words):
 
 
 def match_round_sizes(pair_count):
+    if MATCH_MIN_PAIRS <= pair_count <= MATCH_SINGLE_BOARD_PAIRS:
+        return [pair_count]
+    return progressive_match_round_sizes(pair_count)
+
+
+def progressive_match_round_sizes(pair_count):
     if pair_count < MATCH_MIN_PAIRS:
         return []
     sizes = []
@@ -430,6 +506,11 @@ def match_round_sizes(pair_count):
     return sorted([*sizes, pair_count])
 
 
+def match_board_revision(sizes, pool):
+    return sha256(json.dumps([3, sizes, [(row['line'], row['meaning']) for row in pool]],
+                             ensure_ascii=False).encode()).hexdigest()
+
+
 @writing.get('/match-books')
 def match_books():
     items = []
@@ -452,15 +533,17 @@ def open_match_board(book, previous=None, action=None):
         pool = list(eligible_match_pairs(match_course_words(conn, book)))
         sounds = match_sounds(conn)
     sizes = match_round_sizes(len(pool))
-    total_rounds = len(sizes)
-    if not total_rounds:
+    if not sizes:
         return writing_error('GAME_POOL','这册教材的可用词对不足 3 对。',404)
-    revision = sha256(json.dumps([3, sizes, [(row['line'], row['meaning']) for row in pool]],
-                                 ensure_ascii=False).encode()).hexdigest()
+    revision = match_board_revision(sizes, pool)
     number = 1
     if previous:
         if previous['revision'] != revision:
-            return writing_error('GAME_EXPIRED','教材词汇已更新，请重新开始。',410)
+            previous_sizes = progressive_match_round_sizes(len(pool))
+            if previous['revision'] != match_board_revision(previous_sizes, pool):
+                return writing_error('GAME_EXPIRED','教材词汇已更新，请重新开始。',410)
+            if action != 'restart_book':
+                sizes, revision = previous_sizes, previous['revision']
         number = previous['number']
         if not action:
             active = {row['line']:row for row in pool}
@@ -471,15 +554,15 @@ def open_match_board(book, previous=None, action=None):
                     pair.update(match_pronunciation(row))
             return jsonify(match_board_payload(previous, sounds))
         if action == 'next':
-            if not previous['finished'] or number >= total_rounds:
+            if not previous['finished'] or number >= len(sizes):
                 return writing_error('GAME_STATE','请完成当前局再继续。',409)
             number += 1
         elif action == 'restart_book':
-            if not previous['finished'] or number != total_rounds:
+            if not previous['finished'] or number != previous['total_rounds']:
                 return writing_error('GAME_STATE','请完成整册练习后再从头开始。',409)
             number = 1
     start = sum(sizes[:number - 1])
-    board = build_match_board(selected, pool[start:start + sizes[number - 1]], revision, number, total_rounds)
+    board = build_match_board(selected, pool[start:start + sizes[number - 1]], revision, number, len(sizes))
     return jsonify(match_board_payload(board, sounds))
 
 
@@ -629,6 +712,8 @@ def build_game_round(game, book, level, *, owner=None):
     size = 3 if level <= 2 else 4
     kind = 'word' if game in WORD_GAMES else 'phrase' if game in PHRASE_GAMES else 'sentence'
     pool = source_pool(kind,book)
+    if game == 'double-context':
+        pool = context_pool(pool)
     rng = SystemRandom()
     rng.shuffle(pool)
     if kind=='sentence':

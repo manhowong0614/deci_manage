@@ -167,6 +167,19 @@ def finish(p,fail=False,hold_final=False):
             return public
 
 
+def test_unit_rollover_keeps_continue_action_and_resets_only_unit_count():
+    lessons = [dict(id='one',unit_id='a',unit_no=1),dict(id='two',unit_id='b',unit_no=2)]
+    book = dict(unit_labels={'1':'Welcome Unit', '2':'Unit 1'})
+    state = dict(passed={})
+    assert formal.unit_progress(book,lessons,state) == dict(label='Welcome Unit',done=0,total=1,started=False)
+    state['mission'] = dict(passed={'recognize': True})
+    assert formal.unit_progress(book,lessons,state)['started']
+    state = dict(passed={'one':{}})
+    assert formal.unit_progress(book,lessons,state) == dict(label='Unit 1',done=0,total=1,started=True)
+    state['passed']['two'] = {}
+    assert formal.unit_progress(book,lessons,state) == dict(label='Unit 1',done=1,total=1,started=True)
+
+
 def test_route_closed_with_no_course_and_requires_account(tmp_path):
     app=route_app(tmp_path)
     p=Device(app)
@@ -337,7 +350,7 @@ def test_miniprogram_real_route(request,monkeypatch):
     env={**os.environ,'DECI_TEST_BASE':f'http://127.0.0.1:{backend.server_port}/deci/v1',
          'DECI_ROUTE_TEST_TOKEN':device.token,'DECI_ROUTE_TEST_CASE':json.dumps(case)}
     try:
-        result=subprocess.run(['node','--test','--test-name-pattern=正式关卡页面连真实服务','tests/course-route.cjs'],cwd=ui,env=env,text=True,
+        result=subprocess.run(['node','--test','--test-reporter=tap','--test-name-pattern=正式关卡页面连真实服务','tests/course-acceptance.cjs'],cwd=ui,env=env,text=True,
                               encoding='utf-8',capture_output=True,timeout=50)
         assert result.returncode==0,result.stdout+result.stderr
         assert '# pass 1' in result.stdout

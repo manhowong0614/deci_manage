@@ -84,7 +84,7 @@ def run_journey(host, monkeypatch):
     lesson=host.call()['next']['id']
     shelf='/deci/v1/course-route-books?progress=1'
     start=host.call(shelf)
-    assert start['selected']==host.book and start['progress']=={'label':'Unit 1','done':0,'total':4}
+    assert start['selected']==host.book and start['progress']=={'label':'Unit 1','done':0,'total':4,'started':False}
     mission=host.api+'/mission'
     trial=host.call(mission+'/rounds',dict(lesson_id=lesson,game='maze',mode='trial'))['run']
     assert host.call('/deci/v1/lottery')['trial_count']==1
@@ -93,14 +93,14 @@ def run_journey(host, monkeypatch):
     assert host.call()['done']==0
     assert host.call(mission+'/rounds',dict(lesson_id=lesson,game='maze',mode='trial'),status=409)['code']=='WELFARE_NO_TRIAL'
 
-    chosen=friend.call(mission+'/rounds',dict(lesson_id=lesson,game='word-vault',mode='practice'),status=409)
-    assert chosen['code']=='MISSION_MANDATORY'
+    chosen=friend.call(mission+'/rounds',dict(lesson_id=lesson,game='word-vault',mode='practice'))['run']
+    assert chosen['mode']=='formal' and not chosen['charged'] and friend.call()['done']==0
     with friend.app.app_context():
         g.owner=friend.owner
         from deci.welfare import grant_trial
         grant_trial()
         db.session.commit()
-    trial=friend.call(mission+'/rounds',dict(lesson_id=lesson,game='word-vault',mode='trial'))['run']
+    trial=friend.call(mission+'/rounds',dict(lesson_id=lesson,game='word-vault',mode='trial',replace=True))['run']
     action_path=mission+'/rounds/'+trial['id']+'/actions'
     trial=friend.call(action_path,dict(action='ready',revision=trial['revision']))['round']
     assert trial['item']['hint_stock']==1
@@ -109,13 +109,11 @@ def run_journey(host, monkeypatch):
 
     picks=host.call(mission)['groups']
     seed_count=next(row['seeds'] for row in host.call('/deci/v1/garden/orchard')['goods'] if row['id']=='apple')
-    for group in picks:
-        if group['required']:
-            game='match' if group['id']=='recognize' else 'word-vault'
-            run=finish_mission(host,host.call(mission+'/rounds',dict(lesson_id=lesson,game=game))['run'])
-            assert run['status']=='passed'
+    assert any(game['id']=='match' and game['advances'] for group in picks for game in group['games'])
+    run=finish_mission(host,host.call(mission+'/rounds',dict(lesson_id=lesson,game='match'))['run'])
+    assert run['status']=='passed'
     assert host.call()['done']==1 and run['result']['lesson_passed']
-    assert host.call(shelf)['progress']=={'label':'Unit 1','done':1,'total':4}
+    assert host.call(shelf)['progress']=={'label':'Unit 1','done':1,'total':4,'started':True}
     stamp=[s.now()*1000]
     monkeypatch.setattr(desk_pk,'now_ms',lambda:stamp[0])
     room=host.call(PK,dict(book=host.book,lesson_id=lesson,game='maze'))
@@ -127,9 +125,15 @@ def run_journey(host, monkeypatch):
     locked=host.call()['units'][0]['lessons'][2]['id']
     assert host.call(mission+'?context=pk&lesson_id='+locked,status=409)['code']=='CHAPTER_LOCKED'
     assert outsider.call(url,status=404)['code']=='NOT_FOUND'
+    entry=friend.call(url+'?view=entry')
+    assert set(entry)=={'invitation'} and entry['invitation']==friend.call(url+'/invitation')
+    assert not {'owner','items','round','seats','my_points','friend_points'} & entry['invitation'].keys()
     assert friend.call(url+'/join',{},status=409)['code']=='PK_NO_SHARED_LESSONS'
     grant_passed_lessons(friend, lesson)
     joined=friend.call(url+'/join',{})['duel']
+    assert friend.call(url+'?view=entry')['duel']['joined']
+    assert outsider.call(url+'?view=entry')=={'full':True}
+    assert outsider.call(url,status=404)['code']=='NOT_FOUND'
     assert joined['scope_label']=='Unit 1 · 已学范围 · 第 1 课'
     assert outsider.call(url+'/join',{},status=409)['code']=='DUEL_FULL'
     with host.app.app_context():
@@ -207,7 +211,7 @@ def test_live_mini_program_social_pages(mysql_route_device):
         env = {**os.environ, 'DECI_TEST_BASE':f'http://127.0.0.1:{backend.server_port}/deci/v1',
                'DECI_SOCIAL_TOKEN':host.token, 'DECI_SOCIAL_BOOK':host.book, 'DECI_SOCIAL_FRIEND':friend.token,
                'DECI_SOCIAL_REPORT':report_id}
-        result = subprocess.run(['node','--test','tests/social-journey.cjs'], cwd=ROOT.parent/'deci_app',
+        result = subprocess.run(['node','--test','--test-reporter=tap','tests/social-journey.cjs'], cwd=ROOT.parent/'deci_app',
                                 env=env, text=True, capture_output=True, timeout=75)
         assert result.returncode==0, result.stdout+result.stderr
         assert '# pass 1' in result.stdout

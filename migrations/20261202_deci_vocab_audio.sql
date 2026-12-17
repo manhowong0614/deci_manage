@@ -1,5 +1,5 @@
 -- MySQL 8.0: object keys are relative to the configured OSS bucket.
-USE `deyan`;
+USE `deci`;
 
 ALTER TABLE deci_vocab_word
   ADD COLUMN audio_oss_key VARCHAR(1024) NULL COMMENT '朗读文件的 OSS 对象键',

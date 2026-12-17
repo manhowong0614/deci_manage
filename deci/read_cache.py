@@ -4,7 +4,7 @@ import hashlib
 import json
 from time import monotonic
 
-from flask import current_app
+from flask import current_app, has_request_context, request
 
 
 def init_cache(app, database_url):
@@ -32,7 +32,7 @@ class SourceCache:
         self.prefix = prefix
         self.retry_at = 0.0
 
-    def load(self, family, identity, ttl, loader):
+    def load(self, family, identity, ttl, loader, *, binary=False):
         from redis.exceptions import RedisError
 
         if ttl <= 0 or monotonic() < self.retry_at:
@@ -45,8 +45,11 @@ class SourceCache:
             self.retry_at = monotonic() + 5
             return loader()
         if encoded is not None:
+            if binary and hashlib.sha256(encoded).hexdigest() == identity:
+                return encoded
             try:
-                return json.loads(encoded)
+                if not binary:
+                    return json.loads(encoded)
             except (ValueError, UnicodeError):
                 pass
 
@@ -54,7 +57,7 @@ class SourceCache:
         value = loader()
         if value is not None:
             try:
-                payload = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+                payload = value if binary else json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
                 if len(payload) <= 1024 * 1024:
                     # An overlapping miss may already have populated a valid response.
                     self.client.set(key, payload, ex=ttl, nx=encoded is None)
@@ -68,3 +71,22 @@ class SourceCache:
 def cached(family, identity, loader, *, ttl="DECI_CACHE_CATALOG_TTL"):
     cache = current_app.extensions.get("deci_read_cache")
     return cache.load(family, identity, current_app.config[ttl], loader) if cache else loader()
+
+
+def verified_media(sha256, size, loader):
+    """Only cache validated immutable bytes after checking the current asset record."""
+    cache = current_app.extensions.get("deci_read_cache")
+    if not cache or size > 1024 * 1024:
+        return loader()
+    return cache.load("course-media", sha256, current_app.config["DECI_CACHE_MEDIA_TTL"], loader, binary=True)
+
+
+def public_course(family, identity, loader):
+    """Only public course structure on read requests. Mutations re-read the source."""
+    if not has_request_context() or request.method != "GET":
+        return loader()
+    local = request.environ.setdefault("deci.course_reads", {})
+    key = family, identity
+    if key not in local:
+        local[key] = cached(family, identity, loader, ttl="DECI_CACHE_COURSE_TTL")
+    return local[key]

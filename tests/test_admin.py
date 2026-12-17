@@ -53,6 +53,38 @@ def post(browser, url, **data):
     return browser.post(ROOT + url, data=dict(data, csrf=csrf))
 
 
+def test_member_code_bound_to_one_learner_single_use_and_extension(browser, app, monkeypatch):
+    assert login(browser).status_code == 303
+    url = '/learners/1/member-code'
+    player = Player(app)
+    assert send(player, '/me')['learner_id'] == 1
+    assert browser.post(ROOT+url, data={'days':30,'channel':'teacher'}).status_code == 403
+    assert post(browser, url, days=60, channel='teacher').status_code == 422
+
+    def issue():
+        response = post(browser, url, days=30, channel='teacher')
+        assert response.status_code == 200 and response.cache_control.no_store
+        return re.search(r'<code>([A-Z2-9]{12})</code>',response.get_data(as_text=True))[1]
+
+    old, code = issue(), issue()
+    redeem = '/me/member-code'
+    send(player, redeem, dict(code=old), status=422)
+    send(Player(app, 2), redeem, dict(code=code), status=422)
+    trial = send(player, '/me/trial', {})
+    result = send(player, redeem, dict(code=code.lower()))
+    assert result['member_until'] == trial['member_until'] + 30*86400
+    send(player, redeem, dict(code=code), status=422)
+    assert send(player, '/me')['member_until'] == result['member_until']
+    assert '已于' in browser.get(ROOT + '/learners/1').get_data(as_text=True)
+    with app.app_context():
+        assert code not in str(s.records('admin_audit',owner='admin:audit'))
+        assert code not in str(s.get('member_invite','current',owner='learner:1'))
+    expired = issue()
+    now = s.now()
+    monkeypatch.setattr(s, 'now', lambda: now+7*86400)
+    send(player, redeem, dict(code=expired), status=422)
+
+
 def test_admin_can_open_and_renew_membership(browser, app):
     assert login(browser).status_code == 303
     valid_through = date.fromisoformat(day()) + timedelta(days=15)

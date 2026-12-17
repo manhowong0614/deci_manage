@@ -1,9 +1,13 @@
 """Course editions and declarative checkpoint policies, independent of school stage."""
 
 import json
+from flask import has_request_context, request
 
 from . import store as s
+from .course_approval import BOOK_STATES, decision_filter
 from .course_lab import EDITION
+from .course_mysql import MySQLCourseConnection
+from .read_cache import public_course
 from .course_route_selection import DEFAULT_COUNTS, SKILLS
 
 SELECTION='course_route_book'
@@ -28,12 +32,28 @@ def beijing_route(volume='三年级上册'):
 
 
 def bookshelf(conn):
-    rows=conn.execute('''SELECT e.id,e.title,e.manifest_json FROM deci_course_edition e WHERE EXISTS (
+    return public_course("route-editions", None, lambda: load_bookshelf(conn))
+
+
+def load_bookshelf(conn, edition=None):
+    params = (edition,) if edition is not None else ()
+    if isinstance(conn, MySQLCourseConnection):
+        scope = ' AND r.edition_id=?' if params else ''
+        released = {row[0] for row in conn.execute(f"""SELECT DISTINCT edition_id
+            FROM deci_course_review_item r WHERE kind='target' AND state='approved'{scope} AND {decision_filter('r')}""", params)}
+    else:
+        released = None
+    scope = 'e.id=? AND ' if params else ''
+    rows=conn.execute(f'''SELECT e.id,e.title,e.manifest_json FROM deci_course_edition e WHERE {scope}EXISTS (
                          SELECT 1 FROM deci_course_unit u JOIN deci_course_lesson l ON l.unit_id=u.id
-                         WHERE u.edition_id=e.id) ORDER BY e.id''')
+                         WHERE u.edition_id=e.id) ORDER BY e.id''', params)
     result=[]
     for row in rows:
+        if released is not None and row['id'] not in released:
+            continue
         manifest=json.loads(row['manifest_json'])
+        if 'source_review' in manifest and manifest['source_review'] not in BOOK_STATES:
+            continue
         raw=manifest.get('route')
         if row['id']==EDITION and raw is None:
             raw=beijing_route()
@@ -56,7 +76,9 @@ def bookshelf(conn):
 
 
 def book_policy(conn,id_):
-    book=next((book for book in bookshelf(conn) if book['id']==id_),None)
+    # Writes must see the live approval state. Only inspect the requested edition.
+    books = load_bookshelf(conn, id_) if has_request_context() and request.method != 'GET' else bookshelf(conn)
+    book=next((book for book in books if book['id']==id_),None)
     s.check(book is not None,'NOT_FOUND',404)
     return book
 

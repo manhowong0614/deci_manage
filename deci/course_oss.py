@@ -2,16 +2,16 @@
 
 import configparser
 from hashlib import sha256
-import os
 from pathlib import Path
 import re
 
 from flask import current_app
+from config import oss_config_path
 
 
 def oss_transport():
     if 'course_oss' not in current_app.extensions:
-        config = current_app.config.get('DECI_COURSE_OSS_CONFIG') or os.getenv('DECI_COURSE_OSS_CONFIG')
+        config = current_app.config.get('DECI_COURSE_OSS_CONFIG')
         current_app.extensions['course_oss'] = CourseOSS(config)
     return current_app.extensions['course_oss']
 
@@ -21,11 +21,11 @@ def digest(data):
 
 
 class CourseOSS:
-    def __init__(self, config_path):
+    def __init__(self, config_path=None):
         import alibabacloud_oss_v2 as oss
 
         settings = configparser.ConfigParser(interpolation=None)
-        if not settings.read(Path(config_path), encoding="utf-8-sig"):
+        if not settings.read(Path(config_path) if config_path else oss_config_path(), encoding="utf-8-sig"):
             raise ValueError("OSS configuration unavailable")
         section = settings["OSS"]
         endpoint = section["endpoint"].strip().removeprefix("https://").rstrip("/")

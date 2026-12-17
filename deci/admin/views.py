@@ -12,6 +12,7 @@ from flask import Response, abort, current_app, flash, g, redirect, render_templ
 from ext import db
 from .. import catalog, challenge, daily_content, daily_rules, daily_settlement, shop_goods, station, store as s, textbook_map
 from ..accounts import day
+from .. import membership
 from ..api import SPEC, validate
 from ..challenge_bank import GAMES
 from ..challenge_release import CATALOG, mastery_inventory, publish_manifest, selected_level_inventory, set_form_availability
@@ -57,6 +58,8 @@ ACTIONS = {
     "daily_cancel": "取消每日赛场次",
     "shop_offer": "更新商城商品",
     "membership_grant": "开通或续期超级会员",
+    "membership_issue": "生成会员邀请码",
+    "family_refund": "复核验收订单退款",
     "inbox_notice": "发布站内公告",
     "task_status": "更新驿站任务状态",
     "support_status": "处理工单",
@@ -65,6 +68,7 @@ ACTIONS = {
 TITLES = {
     "dashboard": "运营总览",
     "learners": "学员档案",
+    "family_page": "家庭与转化",
     "content": "教材与题库",
     "daily": "每日挑战赛",
     "shop_page": "商城商品",
@@ -134,7 +138,7 @@ def audit_rows():
     return stmt.order_by(by_number("at").desc(), RECORD.digest.desc())
 
 
-def mutate(action, change, endpoint, **query):
+def mutate(action, change, endpoint, *, on_success=None, **query):
     """Commit the business change and audit record together."""
     try:
         target = change()
@@ -158,6 +162,8 @@ def mutate(action, change, endpoint, **query):
         else:
             message, status = "数据格式不正确，请核对字段和值。", 422
         return view("operation_error", endpoint, message=message, return_url=url_for("." + endpoint, **query)), status
+    if on_success:
+        return on_success()
     flash(ACTIONS[action] + "成功。", "success")
     return redirect(url_for("." + endpoint, **query), code=303)
 
@@ -246,6 +252,9 @@ def learner(identifier):
         "learners",
         learner=row,
         profile=profile,
+        channels=membership.CHANNELS,
+        invite=s.get('member_invite','current',owner=owner),
+        now=s.now(),
         member_date=datetime.fromtimestamp(profile['member_until'] - 1, timezone(timedelta(hours=8))).date().isoformat() if profile['member_until'] else '',
         mastered=progress,
         draw=draw,
@@ -257,6 +266,72 @@ def learner(identifier):
         pagination=pagination,
         filters={"identifier": identifier},
     )
+
+
+@admin.get('/families')
+@operator_required
+def family_page():
+    from collections import Counter
+    from .. import family_orders as orders, teaching
+    from ..family import BUDGET
+
+    excluded = orders.test_owners()
+    members = db.select(RECORD.owner).where(
+        teaching.learner_records(), RECORD.kind == 'family_link', by_text('state') == 'approved',
+        RECORD.owner == ('learner:' + db.cast(by_number('parent'), db.String)),
+        ~('learner:' + db.cast(by_number('child'), db.String)).in_(excluded),
+        ~RECORD.owner.in_(excluded))
+    parents = set(db.session.scalars(members))
+    answers = db.session.execute(value_query('family_interest').where(
+        RECORD.owner.in_(parents), ~('learner:' + db.cast(by_number('child'), db.String)).in_(excluded))).all()
+    budgets = Counter(r.value['budget'] for r in answers)
+    interest = len({r.owner for r in answers if r.value['budget'] != 'free'})
+    rows = [(owner, item) for owner, item in teaching.accepted_rows()
+            if owner not in excluded and item['teacher'] not in excluded]
+    teachers = count_records('teacher_created', teaching.learner_records(), ~RECORD.owner.in_(excluded))
+    invited = len({item['teacher'] for _, item in rows})
+    orders_page, pagination = page(value_query(orders.KIND).where(teaching.learner_records()).order_by(
+        by_number('updated').desc(), RECORD.digest))
+    return view('families', 'family_page', parents=len(parents), interest=interest, teachers=teachers,
+                budgets={label: budgets[key] for key, label in BUDGET.items()},
+                invited=invited, accepted=len(rows), activated=len(teaching.engagement(rows)),
+                retention=[teaching.retention(offset, excluded) for offset in (1, 7)],
+                receipts=[orders.receipt(row.value) for row in orders_page], pagination=pagination)
+
+
+@admin.post('/families/<int:parent>/<identifier>/refund')
+@operator_required
+def family_refund(parent, identifier):
+    from ..family_orders import review_refund
+
+    def change():
+        decision = form('decision', 10)
+        review_refund(parent, identifier, decision, form('note', 100))
+        return f'模拟订单 {identifier} · {decision}'
+
+    return mutate('family_refund', change, 'family_page')
+
+
+@admin.post('/learners/<int:identifier>/member-code')
+@operator_required
+def issue_member_code(identifier):
+    receipt = {}
+
+    def change():
+        owner = f'learner:{identifier}'
+        s.lock(owner)
+        if not db.session.get(Learner, identifier):
+            abort(404)
+        channel = form('channel', 12)
+        days = int(form('days', 3))
+        code, grant = membership.issue(owner, days, channel)
+        receipt.update(code=code, grant=grant, identifier=identifier)
+        return f'学员 {identifier} · {membership.CHANNELS[channel]} · {days} 天'
+
+    def show_once():
+        return Response(view('member_code', 'learners', **receipt), headers={'Cache-Control': 'no-store'})
+
+    return mutate('membership_issue', change, 'learners', on_success=show_once, q=identifier)
 
 
 @admin.post('/learners/<int:identifier>/membership')

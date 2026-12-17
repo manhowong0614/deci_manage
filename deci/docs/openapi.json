@@ -1,6 +1,23 @@
 {
   "components": {
     "schemas": {
+      "BookPhonicsProgress": {"type":"object","additionalProperties":false,"required":["learner_id","words"],"properties":{"learner_id":{"type":"integer","minimum":1,"maximum":9007199254740991},"words":{"type":"array","maxItems":2048,"items":{"type":"string","pattern":"^[a-f0-9]{40}$","maxLength":40}}}},
+      "PhonicsProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["learner_id", "words"],
+        "properties": {
+          "learner_id": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+          "words": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "enum": ["cat", "bag", "hat", "pen", "bed", "red", "pig", "sit", "big", "hot", "pot", "mom", "sun", "bus", "cup"]
+            }
+          }
+        }
+      },
       "AnimalGame": {
         "additionalProperties": true,
         "properties": {
@@ -1841,6 +1858,14 @@
       },
       "SourceDetail": {
         "properties": {
+          "sense_id": {
+            "description": "词库收藏和词卡共用的词义标识",
+            "type": "string"
+          },
+          "saved": {
+            "description": "当前学员是否已收藏",
+            "type": "boolean"
+          },
           "audio_format": {
             "nullable": true,
             "type": "string"
@@ -3221,10 +3246,909 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/me/privileges": {
+      "get": {
+        "operationId": "get_member_privileges",
+        "summary": "查看本人或已绑定学员的超级会员特权及可用学习工具",
+        "tags": ["家庭与教学"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "child",
+            "description": "家长查看已确认绑定的学员时传入学员编号",
+            "schema": {"type": "string", "minLength": 1, "maxLength": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "普通学员仅返回账户状态与权益规则。有效会员另含四周统计和最多五张陪练卡。",
+            "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}
+          },
+          "403": {"description": "家长和学员未确认绑定"}
+        }
+      }
+    },
+    "/family": {
+      "get": {
+        "operationId": "get_family",
+        "summary": "我的家庭关系和个人学习证据",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      }
+    },
+    "/family/code": {
+      "post": {
+        "operationId": "post_family_code",
+        "summary": "生成一次性家庭码",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      }
+    },
+    "/family/join": {
+      "post": {
+        "operationId": "post_family_join",
+        "summary": "家长申请绑定",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "child",
+                  "code"
+                ],
+                "properties": {
+                  "child": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/link": {
+      "post": {
+        "operationId": "post_family_link",
+        "summary": "确认、拒绝或解除关联",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "peer",
+                  "link",
+                  "action"
+                ],
+                "properties": {
+                  "peer": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "link": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "remove"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/report": {
+      "get": {
+        "operationId": "get_family_report",
+        "summary": "查看已授权的孩子的学习证据",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "child",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      }
+    },
+    "/family/goal": {
+      "post": {
+        "operationId": "post_family_goal",
+        "summary": "设置七天练习目标",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "child",
+                  "days"
+                ],
+                "properties": {
+                  "child": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/interest": {
+      "post": {
+        "operationId": "post_family_interest",
+        "summary": "登记或撤回家长开通意向",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "child",
+                  "budget"
+                ],
+                "properties": {
+                  "child": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "budget": {
+                    "type": "string",
+                    "enum": ["free", "low", "mid", "high", "more", "withdraw"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/orders": {
+      "get": {
+        "operationId": "get_family_orders",
+        "summary": "我的家庭验收订单",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_family_orders",
+        "summary": "确认模拟订单",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "child",
+                  "plan",
+                  "amount"
+                ],
+                "properties": {
+                  "child": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "month",
+                      "quarter",
+                      "year"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/orders/action": {
+      "post": {
+        "operationId": "post_family_orders_action",
+        "summary": "处理本人验收订单",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "order",
+                  "action"
+                ],
+                "properties": {
+                  "order": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "simulate",
+                      "cancel",
+                      "refund"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/teaching": {
+      "get": {
+        "operationId": "get_teaching",
+        "summary": "教师推荐与匿名参与概览",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      }
+    },
+    "/teaching/share": {
+      "post": {
+        "operationId": "post_teaching_share",
+        "summary": "创建或停用教师推荐链接",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "enabled"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/teaching/accept": {
+      "post": {
+        "operationId": "post_teaching_accept",
+        "summary": "主动接受教师推荐",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/teaching/leave": {
+      "post": {
+        "operationId": "post_teaching_leave",
+        "summary": "撤回推荐统计授权",
+        "tags": [
+          "家庭与教学"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        }
+      }
+    },
     "/course-route-books": {
       "get": {
         "summary": "List imported textbook editions available for the formal route",
-        "parameters": [{"in": "query", "name": "progress", "schema": {"type": "string", "enum": ["1"]}}],
+        "parameters": [{"in": "query", "name": "progress", "schema": {"type": "string", "enum": ["1"]}}, {"in":"query","name":"current","schema":{"type":"string","enum":["1"]}}, {"in":"query","name":"catalogue","schema":{"type":"string","enum":["1"]}}, {"in":"query","name":"book","schema":{"type":"string","maxLength":128}}],
         "responses": {"200": {"description": "Book shelf and active choice, with the selected unit progress when requested"}}
       }
     },
@@ -3307,12 +4231,12 @@
     "/course-reports/{id}": {"get":{"summary":"按分享编号读取正式闯关战报","parameters":[{"name":"id","required":true,"in":"path","schema":{"type":"string","maxLength":32}}],"responses":{"200":{"description":"成功"}}}},
     "/desk-pk/options": {"get":{"summary":"同桌 PK 的单元、题源和可用玩法","parameters":[{"name":"book","in":"query","schema":{"type":"string","maxLength":128}},{"name":"unit_id","in":"query","schema":{"type":"string","maxLength":128}},{"name":"lesson_id","in":"query","schema":{"type":"string","maxLength":128}},{"name":"scope","in":"query","schema":{"type":"string","enum":["learned","unit"]}}],"responses":{"200":{"description":"成功"}}}},
     "/desk-pk": {"get":{"summary":"同桌 PK 记录","responses":{"200":{"description":"成功"}}},"post":{"summary":"创建同桌邀请，应战后按双方教材进度出题","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"book":{"type":"string","maxLength":128},"lesson_id":{"type":"string","maxLength":128},"game":{"type":"string","maxLength":40},"difficulty":{"type":"string","enum":["easy","normal","hard"]},"duration_minutes":{"type":"integer","enum":[10,30,60]},"scope":{"type":"string","enum":["learned","unit"],"default":"learned"},"report_id":{"type":"string","maxLength":32}},"required":["book","lesson_id","game"]}}}}}},
-    "/desk-pk/{id}": {"get":{"summary":"查看同桌 PK","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}]}},
+    "/desk-pk/{id}": {"get":{"summary":"查看同桌 PK","responses":{"200":{"description":"参赛者获得对局详情。使用 entry 进入的非参赛者只获得邀请摘要或满员状态。"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"},{"name":"view","in":"query","schema":{"type":"string","enum":["entry"]}}]}},
     "/desk-pk/{id}/invitation": {"get":{"summary":"查看邀请的教材和题源","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}]}},
     "/desk-pk/{id}/join": {"post":{"summary":"校验双方进度并生成共用题目","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{},"required":[]}}}}}},
     "/desk-pk/{id}/actions": {"post":{"summary":"开始或提交 PK 当前题","responses":{"200":{"description":"成功"}},"parameters":[{"name":"id","required":true,"schema":{"type":"string","maxLength":32},"in":"path"}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["ready","answer","expire"]},"revision":{"type":"integer","minimum":0,"maximum":500},"selection":{"type":"string","maxLength":64},"text":{"type":"string","maxLength":180},"parts":{"type":"array","maxItems":2,"items":{"type":"string","maxLength":64}}},"required":["action","revision"]}}}}}},
-    "/course-route/{book}/mission": {"get":{"summary":"当前正式课次、必练能力与可用玩法","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"context","in":"query","schema":{"type":"string","enum":["pk","trial","catalogue","unit-match"]}},{"name":"lesson_id","in":"query","description":"PK 选题使用的已通关或当前可闯关课次","schema":{"type":"string","maxLength":128}}],"responses":{"200":{"description":"成功"}}}},
-    "/course-route/{book}/mission/rounds": {"post":{"summary":"开启、续玩或切换教材玩法","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"}],"responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"lesson_id":{"type":"string","maxLength":128},"game":{"type":"string","maxLength":40},"mode":{"type":"string","enum":["formal","repair","practice","trial","unit-match"]},"replace":{"type":"boolean"},"unit_id":{"type":"string","maxLength":128}},"required":["lesson_id","game"]}}}}}},
+    "/course-route/{book}/mission": {"get":{"summary":"当前教材关卡和玩法，任选一款 advances 为真的游戏达标通关","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"context","in":"query","schema":{"type":"string","enum":["pk","trial","catalogue","unit-match"]}},{"name":"lesson_id","in":"query","description":"PK 选题使用的已通关或当前可闯关课次","schema":{"type":"string","maxLength":128}}],"responses":{"200":{"description":"成功"}}}},
+    "/course-route/{book}/mission/rounds": {"post":{"summary":"开启、续玩或切换教材玩法","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"compact","in":"query","schema":{"type":"string","enum":["1"]}}],"responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"lesson_id":{"type":"string","maxLength":128},"game":{"type":"string","maxLength":40},"mode":{"type":"string","enum":["learn","formal","repair","practice","trial","unit-match"]},"replace":{"type":"boolean"},"restart_id":{"type":"string","maxLength":128},"restart_revision":{"type":"integer","minimum":0,"maximum":500},"unit_id":{"type":"string","maxLength":128}},"required":["lesson_id","game"]}}}}}},
     "/course-route/{book}/mission/rounds/{identifier}/actions": {"post":{"summary":"开始计时、验证题目操作或处理超时","parameters":[{"name":"book","required":true,"schema":{"type":"string","maxLength":128},"in":"path"},{"name":"identifier","required":true,"schema":{"type":"string","maxLength":128},"in":"path"}],"responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["ready","answer","expire","hint","compass","replay"]},"revision":{"type":"integer","minimum":0,"maximum":500},"selection":{"type":"string","maxLength":64},"text":{"type":"string","maxLength":180},"parts":{"type":"array","maxItems":2,"items":{"type":"string","maxLength":64}}},"required":["action","revision"]}}}}}},
     "/garden/orchard": {"get":{"summary":"小得农场和个人集市","responses":{"200":{"description":"成功"}}}},
     "/garden/orchard/plots": {"post":{"summary":"播种、浇水、施肥、除草或收获","responses":{"200":{"description":"成功"}},"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"action":{"type":"string","enum":["plant","water","fertilize","weed","harvest"]},"plot":{"type":"integer","minimum":1,"maximum":4},"crop":{"type":"string","enum":["apple","orange","pear","strawberry","corn","carrot"]},"plant_id":{"type":"string","maxLength":32}},"required":["action","plot"]}}}}}},
@@ -5465,6 +6389,12 @@
         "parameters": [
           {
             "in": "query",
+            "name": "include_total",
+            "description": "传 0 仅按游标读取一页，省略总条数。默认返回匹配总数。",
+            "schema": {"type": "string", "enum": ["0", "1"], "default": "1"}
+          },
+          {
+            "in": "query",
             "name": "book_slug",
             "schema": {
               "type": "string"
@@ -5751,6 +6681,7 @@
                     "growth": {
                       "$ref": "#/components/schemas/Growth"
                     },
+                    "learner_id": {"type": "integer"},
                     "member_until": {
                       "type": "integer"
                     },
@@ -5963,6 +6894,36 @@
         "tags": [
           "账号与教材"
         ]
+      }
+    },
+    "/me/phonics/{book}": {"get":{"operationId":"get_me_book_phonics","parameters":[{"in":"path","name":"book","required":true,"schema":{"type":"string","maxLength":120}}],"responses":{"200":{"description":"本册已练习的拼读方案编号","content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookPhonicsProgress"}}}}}},"put":{"operationId":"put_me_book_phonics","parameters":[{"in":"path","name":"book","required":true,"schema":{"type":"string","maxLength":120}},{"in":"header","name":"Idempotency-Key","required":true,"schema":{"type":"string","minLength":8,"maxLength":128}},{"in":"header","name":"X-CSRF-Token","required":false,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookPhonicsProgress"}}}},"responses":{"200":{"description":"本册已练习的拼读方案编号","content":{"application/json":{"schema":{"$ref":"#/components/schemas/BookPhonicsProgress"}}}}}}},
+    "/me/phonics": {
+      "get": {
+        "operationId": "get_me_phonics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "自然拼读已练习的例词",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PhonicsProgress"}}}
+          }
+        }
+      },
+      "put": {
+        "operationId": "put_me_phonics",
+        "parameters": [
+          {"in": "header", "name": "Idempotency-Key", "required": true, "schema": {"type": "string", "minLength": 8, "maxLength": 128}},
+          {"in": "header", "name": "X-CSRF-Token", "required": false, "schema": {"type": "string"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PhonicsProgress"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "合并本账号的自然拼读练习记录",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PhonicsProgress"}}}
+          }
+        }
       }
     },
     "/me/preferences": {
@@ -6276,6 +7237,90 @@
         "tags": [
           "账号与教材"
         ]
+      }
+    },
+    "/me/member-code": {
+      "post": {
+        "operationId": "post_me_member_code",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          {
+            "description": "网页会话写入或首次绑定网页账号时必传。",
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "member_until": {
+                      "type": "integer"
+                    },
+                    "days": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "member_until",
+                    "days"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功；重复写入返回首次成功响应"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "见文档错误码表"
+          }
+        },
+        "summary": "领取指定学员的一次性会员授权",
+        "tags": [
+          "账号与教材"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/trial": {

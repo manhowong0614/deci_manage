@@ -9,6 +9,7 @@ import re
 
 import click
 from flask.cli import with_appcontext
+from config import oss_config_path
 
 from .challenge_bank import validate_form
 from .challenge_progress import board_pool
@@ -150,11 +151,13 @@ def source_binding(conn, checksum, volume):
 
 
 def store_book(raw, book, checksum, assets, volume):
+    from .phonics_store import sync_edition
     from .course_route import build_round, catalog
     from .store import Failure
 
     source, source_meta, prior = source_binding(raw, checksum, volume)
     if prior:
+        sync_edition(raw, volume.id)
         return book_counts(raw, volume)
     source_key, links, extra_text = assets
     conn = CaptureWrites(raw)
@@ -273,6 +276,7 @@ def store_book(raw, book, checksum, assets, volume):
             build_round(conn, lesson, policy=route)
         except Failure as error:
             raise ValueError(f"Lesson {lesson['lesson_no']} does not have a playable checkpoint.") from error
+    sync_edition(conn, edition)
     return book_counts(conn, volume)
 
 
@@ -334,7 +338,7 @@ def book_counts(conn, volume):
 @click.option('--capture', type=click.File('rb'), required=True)
 @click.option('--pdf', type=click.Path(exists=True, dir_okay=False, path_type=Path), required=True)
 @click.option('--oss-config', type=click.Path(exists=True, dir_okay=False, path_type=Path),
-              required=True, envvar='DECI_COURSE_OSS_CONFIG')
+              default=oss_config_path, envvar='DECI_COURSE_OSS_CONFIG')
 @with_appcontext
 def import_beijing(capture, pdf, oss_config):
     """Import the complete verified Beijing Grade 3A course and its OSS assets."""

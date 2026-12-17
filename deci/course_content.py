@@ -13,6 +13,8 @@ SECTION_LABELS = {
     'glossary': '分课词表', 'word_index': '字母索引', 'credits': '后记',
     'listening_scripts': '听力原文', 'grammar': '语法附录', 'alphabetical_index': '字母索引',
     'pronunciation': '语音附录', 'vocabulary': '词表', 'appendix': '附录',
+    'unit_glossary': '单元词汇表', 'workbook': '练习册', 'notes': '课文注释',
+    'irregular_verbs': '不规则动词表', 'back_matter': '后记及版权资料',
 }
 
 
@@ -51,15 +53,26 @@ def lesson_list(conn, unit):
 
 
 def lesson_material(conn, lesson_id):
-    words = [dict(row) for row in conn.execute('''SELECT lt.id,t.display_text AS en,s.meaning_zh AS zh,lt.role
+    from .course_approval import approved
+    index = approved(conn, lesson_id.split('/')[0])
+    words = [dict(row) for row in conn.execute('''SELECT lt.id,t.id AS target_id,t.display_text AS en,s.meaning_zh AS zh,lt.role
         FROM deci_lesson_target lt JOIN deci_learning_target t ON t.id=lt.target_id
         JOIN deci_target_sense s ON s.id=lt.sense_id
         WHERE lt.lesson_id=? AND t.kind IN ('vocabulary','phrase') AND lt.role IN ('core','review')
         ORDER BY lt.order_no,lt.id''', (lesson_id,))]
+    visible = []
+    for row in words:
+        key = row.pop('target_id')
+        if index is not None:
+            item = index.get(key)
+            if not item or item.get('display')!=row['en'] or item['zh']!=row['zh']:
+                continue
+            row.update(senses=item['senses'],source_page=item['page'])
+        visible.append(row)
     expressions = [dict(row) for row in conn.execute('''SELECT x.id,x.text_en AS en,x.text_zh AS zh
         FROM deci_expression x JOIN deci_lesson_target lt ON lt.id=x.lesson_target_id
         WHERE lt.lesson_id=? ORDER BY lt.order_no, x.id''', (lesson_id,))]
-    return dict(words=words, expressions=expressions)
+    return dict(words=visible, expressions=expressions)
 
 
 def textbook_content(conn, book, unit_no=None, lesson_no=None, section=None):

@@ -16,11 +16,15 @@ from . import store as s
 from .accounts import money
 from .api import endpoint
 from .catalog import growth
+from .course_progress import summary as study_summary
+from .read_cache import public_course
 from . import companion_growth as companion
 from .course_lab import PilotError, database, preview, require
 from .course_practice import normal
 from . import course_route_selection as selection
 from . import course_route_books as editions
+from .course_mysql import MySQLCourseConnection
+from .course_approval import filter_active
 
 RECORD='course_formal_route'
 COINS, XP=5,8
@@ -38,8 +42,13 @@ def material():
         raise s.Failure('COURSE_ROUTE_NOT_READY', 404) from e
 
 
-def catalog(conn,book):
-    editions.book_policy(conn,book)
+def catalog(conn,book, *, policy=None):
+    if not policy or policy['id'] != book:
+        editions.book_policy(conn,book)
+    return public_course("route-lessons", book, lambda: load_catalog(conn,book))
+
+
+def load_catalog(conn,book):
     rows=conn.execute('''SELECT l.id,l.lesson_no,l.title,u.id AS unit_id,u.unit_no,u.title AS unit_title
                          FROM deci_course_lesson l JOIN deci_course_unit u ON u.id=l.unit_id
                          WHERE u.edition_id=? ORDER BY u.unit_no,l.lesson_no,l.id''',(book,)).fetchall()
@@ -48,7 +57,10 @@ def catalog(conn,book):
 
 
 def state(book, *, owner=None):
-    return s.get(RECORD,book,dict(passed={},run=None),owner=owner)
+    progress = s.get(RECORD,book,dict(passed={},run=None),owner=owner)
+    mission = progress.get('mission',{})
+    filter_active(book,[(progress,'run'),(progress,'unit_match'),(mission,'run'),(mission,'other_run')])
+    return progress
 
 
 def next_lesson(lessons,progress):
@@ -133,7 +145,52 @@ def pdf_text_questions(conn, lesson):
     return pools
 
 
+def reviewed_pools(conn, lesson):
+    """Build formal rounds from the same reviewed materials as the games."""
+    from .course_game_material import course_words, course_material
+    edition = lesson['unit_id'].split('/')[0]
+    cache = vars(conn).setdefault('_approved_round_material', {})
+    if edition not in cache:
+        words = course_words(conn, edition, include_phrases=True, include_review=True)
+        texts = {kind:course_material(conn, kind, edition, vocabulary=words) for kind in ('phrase','sentence')}
+        cache[edition] = words, texts
+    words, texts = cache[edition]
+    cards = [r for r in words if r['lesson_id']==lesson['id']]
+    matches = [dict(kind='match',line=r['line'],clue=r['clue']) for r in cards]
+    approved = {(normal(r['line']),r['clue']) for r in cards}
+    spells = []
+    for face,answer in conn.execute("""SELECT face_json,answer_json FROM deci_course_activity
+            WHERE lesson_id=? AND state='local_preview' AND mode='spell' ORDER BY ordinal,id""",(lesson['id'],)):
+        clue = json.loads(face).get('clue')
+        accepted = json.loads(answer).get('accepted',[])
+        if len(accepted)==1:
+            word = normal(accepted[0])
+            if (word,clue) in approved and re.fullmatch('[a-z]{2,24}',word):
+                spells.append(dict(kind='spell', clue=clue, answer=word, slots=len(word)))
+    def released(row):
+        return (row['unit_id']==lesson['unit_id'] and isinstance(row['lesson_no'],int)
+                and row['lesson_no']<=lesson['lesson_no'])
+    choices = {r['line']:r['clue'] for r in words if r['unit_id']==lesson['unit_id']}
+    choices.update({r['line']:r['clue'] for r in texts['phrase'] if r['unit_id']==lesson['unit_id']})
+    phrases, sentences = [], []
+    for row in [*texts['phrase'],*cards]:
+        line,clue = row['line'],row['clue']
+        if ' ' not in line or (row not in cards and not released(row)):
+            continue
+        alternatives = [other for other,meaning in choices.items()
+                        if normal(line)!=normal(other) and normal(meaning)!=normal(clue)]
+        if alternatives:
+            phrases.append(dict(kind='phrase',line=line,clue=clue,labels=[line,*alternatives[:3]]))
+    for row in texts['sentence']:
+        tokens = row['line'].split()
+        if released(row) and len(set(tokens))>=2:
+            sentences.append(dict(kind='sentence',line=row['line'],clue=row['clue'],labels=tokens,answer=tokens))
+    return dict(match=matches,spell=spells,phrase=phrases,sentence=sentences)
+
+
 def question_pools(conn,lesson):
+    if isinstance(conn, MySQLCourseConnection):
+        return reviewed_pools(conn,lesson)
     matches=[dict(kind='match',line=en,clue=zh) for en,zh in summary_cards(conn,lesson)]
     modes={'spell':[], 'phrase':[], 'sentence':[]}
     for row in conn.execute('''SELECT mode,face_json,answer_json FROM deci_course_activity WHERE lesson_id=? AND
@@ -268,6 +325,7 @@ def plan(book,lessons,progress,balance=None):
     profile=s.profile() if balance is None else None
     coins=COINS * (2 if profile and profile['member_until'] > s.now() else 1)
     return dict(book=editions.public(book),units=list(units.values()),next=upcoming,
+                study=study_summary(progress, len(lessons), s.get('course_review',book['id'],{})) if balance is None else None,
                 done=sum(row['id'] in progress['passed'] for row in lessons),total=len(lessons),coverage=coverage,reward=dict(coins=coins,xp=XP),
                 rules=dict(total=total,needed=(total*book['pass_percent']+99)//100,pass_percent=book['pass_percent'],variable=bool(book['optional'])),
                 round=public_round(progress['run']),balance=profile['balance'] if balance is None else balance)
@@ -330,7 +388,11 @@ def unit_progress(book, lessons, progress):
     unit = [lesson for lesson in lessons if lesson['unit_id'] == current['unit_id']]
     done = sum(lesson['id'] in progress['passed'] for lesson in unit)
     number = current['unit_no']
-    return dict(label=book['unit_labels'].get(str(number)) or f'Unit {number}', done=done, total=len(unit))
+    # Unit counts reset on promotion. The home action follows the whole book.
+    mission = progress.get('mission') or {}
+    started = bool(progress['passed'] or progress.get('run') or mission.get('passed') or mission.get('attempts') or mission.get('practice'))
+    return dict(label=book['unit_labels'].get(str(number)) or f'Unit {number}',
+                done=done, total=len(unit), started=started)
 
 
 @endpoint('GET','/course-route-books')
@@ -338,10 +400,16 @@ def course_route_books():
     with material() as conn:
         books=editions.bookshelf(conn)
         selected=editions.book_choice(books)
-        result=dict(items=[editions.public(book) for book in books],selected=selected)
+        current = request.args.get('current') == '1'
+        result=dict(items=[editions.public(book) for book in books if not current or book['id']==selected],selected=selected)
         if request.args.get('progress')=='1':
             book=next((book for book in books if book['id']==selected),None)
             result['progress']=unit_progress(book,catalog(conn,selected),state(selected)) if book else None
+    if selected and request.args.get('catalogue') == '1':
+        from .course_missions import mission_menu
+        requested = request.args.get('book')
+        target = requested if any(row['id']==requested for row in books) else selected
+        result['catalogue'] = mission_menu(target, 'catalogue')
     return result
 
 

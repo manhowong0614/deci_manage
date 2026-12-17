@@ -38,12 +38,14 @@ def verified_image(url):
 
 
 @lru_cache(maxsize=4)
-def read_manifest(path, signature):
+def read_manifest(path, signature, cdn=""):
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("version") != 1 or not isinstance(images := data.get("images", {}).get("backend"), dict):
         raise ValueError("Invalid OSS image manifest")
     if not all(image_key(key) and key.startswith(PREFIX) and verified_image(value) for key, value in images.items()):
         raise ValueError("Unsafe entry in OSS image manifest")
+    if cdn and re.fullmatch(r"https://[a-zA-Z0-9.-]+", cdn):
+        return {key: cdn + urlsplit(url).path for key, url in images.items()}
     return images
 
 
@@ -52,7 +54,8 @@ def published_images():
     path = Path(configured) if configured else DEFAULT_MANIFEST
     try:
         state = path.stat()
-        return read_manifest(path, (state.st_mtime_ns, state.st_size))
+        cdn = current_app.config.get("DECI_CDN_ORIGIN", "") if has_app_context() else ""
+        return read_manifest(path, (state.st_mtime_ns, state.st_size), cdn)
     except FileNotFoundError:
         if not configured:
             return {}

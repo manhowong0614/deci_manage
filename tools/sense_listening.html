@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:">
+<title>得词 · 逐义听审</title>
+<style>
+:root{--forest:#184735;--leaf:#277356;--line:#d6e4cf;--soft:#eef6df;--paper:#fffef8;--sun:#ffdc79}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8ec;color:var(--forest);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:32px;letter-spacing:-.02em}
+small,aside p,article p{color:#51705b}small{font-size:13px}
+button,input,select{color:inherit;font:inherit;border:1px solid var(--line);border-radius:13px;background:var(--paper);min-height:42px;padding:8px 14px;max-width:100%}
+button{cursor:pointer;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:disabled{cursor:default;opacity:.46}
+button:hover:enabled{border-color:var(--leaf)}
+button:focus-visible,input:focus,select:focus{outline:3px solid #d29529;outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:22px}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:18px}.start{justify-content:flex-start}.hot{background:var(--sun);border-color:#deaa41;box-shadow:0 3px #d1993b}
+.primary,.selected,.pass[aria-pressed=true]{color:white;background:var(--leaf);border-color:var(--leaf)}
+.flag[aria-pressed=true]{background:#fae2d5;color:#933712;border-color:#d27e5b}
+main{display:grid;grid-template-columns:246px minmax(0,1fr);gap:20px;align-items:start}
+aside,.panel,article{border-radius:20px;border:1px solid var(--line);background:var(--paper);padding:18px;box-shadow:0 3px #e6edd9}
+aside{position:sticky;top:12px;display:grid;gap:10px}nav{max-height:calc(100dvh - 310px);overflow:auto;display:grid;gap:6px;padding:3px}
+nav button{justify-content:space-between}nav span{font-size:13px;font-weight:500}progress{width:100%;height:12px;accent-color:var(--leaf)}
+#cards{display:grid;gap:12px;margin-top:14px;grid-template-columns:minmax(0,1fr)}.sound,.meaning,nav button{overflow-wrap:anywhere}.panel{background:#e5f2d3}
+#notice{font-size:13px;margin-top:12px}
+.meaning{font-size:19px;margin:10px 0;font-weight:700}
+.sound{font:18px Georgia,serif}.note{width:100%;margin-top:10px;min-height:38px;font-size:14px}
+.badge{font-size:13px;padding:4px 10px;background:var(--soft);border-radius:10px}
+.busy{background:#ffeaa9}#meter{font-weight:700}
+@media(max-width:720px){.wrap{padding:14px}main{grid-template-columns:100%;gap:14px}aside{position:static;padding:12px}nav{display:flex;overflow-x:auto}nav button{flex-shrink:0}article,.panel{padding:14px}.row{gap:8px}.actions button{flex:1;font-size:14px;padding:9px 7px}header{gap:14px}h2{font-size:27px}#query{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="row start">
+<svg viewBox="0 0 52 52" width="50" height="50" aria-hidden="true"><rect x="2" y="2" width="48" height="48" rx="16" fill="#ffdc79"/><path d="M12 28V24a14 14 0 0 1 28 0v4" fill="none" stroke="#184735" stroke-width="4"/><g fill="#277356"><rect x="8" y="24" width="10" height="16" rx="5"/><rect x="34" y="24" width="10" height="16" rx="5"/></g><path d="M22 27v5m4-9v13m4-9v5" stroke="#184735" stroke-width="2" stroke-linecap="round"/></svg>
+<div><h1>得词 · 逐义听审</h1><small>仅供内部复核，结果不会发布到训练</small></div></div>
+<div class="row"><input id="who" placeholder="复核人（可选）" aria-label="复核人" size="13"><button id="save" class="primary">导出听审记录 ↓</button></div>
+</header>
+<main>
+<aside>
+<div class="row"><strong>全部读音关联</strong><span id="meter"></span></div>
+<progress value="0" id="progress"></progress>
+<input type="search" id="query" placeholder="查单词、释义、教材" aria-label="搜索">
+<select id="kind" aria-label="录音类型"><option value="">全部录音</option><option value="compare">原音与重录对照</option><option value="original">原有录音</option><option value="draft">逐义美音草稿</option></select>
+<select id="filter" aria-label="筛选听审状态"><option value="">全部状态</option><option value="pending">待听审</option><option value="redo">需重录</option><option value="ok">听感相符</option></select>
+<nav aria-label="单词"></nav>
+</aside>
+<section>
+<div class="panel">
+<div class="row"><h2 id="head"></h2><button class="hot" id="next">下一条待审 →</button></div>
+<div id="sounds" class="row start"></div>
+<div id="notice" role="status">先对比各读音，再逐条播放下方录音。请听完后判断重音、音素与词义是否相符。</div>
+</div>
+<div id="cards"></div>
+</section>
+</main>
+</div>
+<script>
+'use strict';
+const data=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const labels={n:'名词',v:'动词',adj:'形容词',topic:'内容',satisfaction:'满意',original:'原有录音',interj:'感叹词'};
+const extensions=data.rows[0]?.reading==='extension';
+const group=r=>extensions?r.anchor:r.en;
+const words=[...new Set(data.rows.map(group))].sort();
+if(extensions){
+ document.title=$('h1').textContent='得词 · 原创拓展复核';
+ $('#kind').replaceChildren(new Option('全部拓展',''),new Option('目标词不可用','blocked'),new Option('重点复核','focus'),new Option('词组','phrase'),new Option('例句','sentence'));
+ $('#notice').textContent='按教材逐条核对英文、译文与录音。拓展内容不能标作教材原句。';
+ $('#query').placeholder='查词头、英文、中文或教材';
+ $('#filter option[value=redo]').textContent='有疑问';
+ $('#filter option[value=ok]').textContent='文音相符';
+}
+const key=r=>[r.id,r.fingerprint,r.sense,r.reading,r.sha256,...(r.choices||[]).map(
+ x=>[x.anchor_id,x.anchor_fingerprint,x.anchor_sense].join(':'))].join('|');
+const chosenSense=r=>r.choices?.[notes[key(r)]?.choice];
+const memo=extensions?'deci.extension.check.v1':'deci.voice.drafts.v1';
+let notes={},chosen=words[0],playing;
+const heard=new Set();
+try{notes=JSON.parse(localStorage.getItem(memo)||'{}')||{};$('#who').value=notes.who||''}catch{}
+function status(r){
+ const s=notes[key(r)]?.status;
+ return s==='redo'||(s==='ok'&&!r.comparison_only&&(!extensions||chosenSense(r)))?s:'pending';
+}
+function keep(){
+ notes.who=$('#who').value.trim();
+ try{localStorage.setItem(memo,JSON.stringify(notes))}catch{$('#notice').textContent='本机无法暂存，请在关闭前导出记录。'}
+}
+function el(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ node.textContent=text;
+ if(cls)node.className=cls;
+ parent.append(node);
+ return node;
+}
+function halt(){
+ if(playing){playing.clip.pause();playing.btn.classList.remove('busy');playing=null}
+}
+function sound(box,r,finish){
+ const btn=el(box,'button','▶ '+(extensions?(finish?'播放录音':r.en):(r.focus||labels[r.reading]))+(r.ipa?'  /'+r.ipa+'/':''),'sound');
+ btn.onclick=()=>{
+  halt();
+  const clip=new Audio('data:audio/wav;base64,'+data.audio[r.sha256]);
+  const current=playing={clip,btn};
+  btn.classList.add('busy');
+  clip.onended=()=>{
+   if(current!==playing)return;
+   halt();if(finish)finish();
+  };
+  clip.play().catch(()=>{if(current===playing){halt();$('#notice').textContent='播放失败，保留待审。'}});
+ };
+}
+function card(r){
+ const id=key(r);
+ const box=el($('#cards'),'article','');
+ const top=el(box,'div','','row');
+ el(top,'p',extensions?r.title+' · 得词原创'+(r.kind==='phrase'?'词组':'例句'):r.title+' · PDF 第 '+r.page+' 页'+(r.reading==='original'?(r.kind==='phrase'?' · 词组原有录音':' · 词条原有录音'):' · 待审美音'));
+ const state=el(top,'span','','badge');
+ if(extensions){
+  el(box,'div',r.en,'meaning');
+  el(box,'div',r.zh);
+  if(r.focus)el(box,'p',r.focus);
+  if(r.choices?.length){
+   const pick=el(box,'select');
+   pick.setAttribute('aria-label','选择教材原义');
+   pick.add(new Option('选择与本条一致的教材义项',''));
+   r.choices.forEach((x,i)=>pick.add(new Option('PDF 第 '+x.page+' 页 · '+x.anchor_id.split('/').pop()+
+    ' · 义项 '+x.anchor_sense+' '+x.anchor_meaning.pos+' '+x.anchor_meaning.zh,String(i))));
+   pick.value=notes[id]?.choice??'';
+   pick.onchange=()=>{notes[id]={...notes[id],choice:pick.value,status:'pending'};keep();refresh();menu()};
+  }
+ }else el(box,'div','义项 '+r.sense+'　'+(r.meaning.pos||'词性待核')+'  '+r.meaning.zh,'meaning');
+ if(r.comparison_only)el(box,'p',extensions?'目标义项不满足条件，仅供核查。':'该原音已隔离，仅供对照。请在重录候选中判断新录音。');
+ const controls=el(box,'div','','row');
+ sound(controls,r,()=>{heard.add(id);refresh()});
+ const actionsBox=el(controls,'div','','row actions');
+ const actions=[['ok',extensions?'文音相符':'听感相符','pass'],['redo',extensions?'有疑问':'需重录','flag'],['pending','待审','']].map(([s,caption,cls])=>{
+  const b=el(actionsBox,'button',caption,cls);
+  b.onclick=()=>{
+   if(b.disabled)return;
+   notes[id]={...notes[id],status:s};keep();
+   if($('#filter').value)draw();else{refresh();menu()}
+  };
+  return {s,b,caption};
+ });
+ function refresh(){
+  state.textContent='';
+  for(const {s,b,caption} of actions){
+   b.disabled=(s==='ok'&&(r.comparison_only||(extensions&&!chosenSense(r))))||(s!=='pending'&&!heard.has(id));
+   b.setAttribute('aria-pressed',String(status(r)===s));
+   if(status(r)===s)state.textContent=caption;
+  }
+ }
+ refresh();
+ const input=el(box,'input','','note');input.placeholder='记录重音、音素或其他疑点（可选）';
+ input.setAttribute('aria-label','听审备注');input.value=notes[id]?.note||'';
+ input.oninput=()=>{notes[id]={...notes[id],note:input.value};keep()};
+ return box;
+}
+function inScope(r){
+ const kind=$('#kind').value;
+ if(extensions)return !kind||r.kind===kind||(kind==='blocked'&&r.comparison_only)||(kind==='focus'&&!!r.focus);
+ if(kind==='compare')return !!r.focus;
+ return !kind||kind===(r.reading==='original'?'original':'draft');
+}
+const filtered=()=>data.rows.filter(r=>inScope(r)&&(!$('#filter').value||$('#filter').value===status(r))&&
+ [r.en,r.title,r.meaning?.zh,r.ipa,r.anchor,r.zh].join(' ').toLowerCase().includes($('#query').value.trim().toLowerCase()));
+function menu(){
+ const nav=$('nav');nav.replaceChildren();
+ const done=data.rows.filter(r=>status(r)!=='pending').length;
+ $('#progress').max=data.rows.length;$('#progress').value=done;
+ $('#meter').textContent=done+' / '+data.rows.length;
+ const items=filtered();
+ for(const w of words){
+  const rows=items.filter(r=>group(r)===w);
+  if(!rows.length)continue;
+  const b=el(nav,'button',w,w===chosen?'selected':'');
+  el(b,'span',rows.filter(r=>status(r)!=='pending').length+' / '+rows.length);
+  b.onclick=()=>{chosen=w;draw();$('.panel').scrollIntoView({block:'nearest'})};
+ }
+}
+function draw(){
+ halt();const found=filtered();
+ if(!found.some(r=>group(r)===chosen))chosen=words.find(w=>found.some(r=>group(r)===w));
+ menu();$('#head').textContent=chosen||'没有匹配的结果';
+ $('#cards').replaceChildren();$('#sounds').replaceChildren();
+ const clips=new Set();
+ for(const r of data.rows.filter(r=>group(r)===chosen)){
+  if(!clips.has(r.sha256)){sound($('#sounds'),r);clips.add(r.sha256)}
+ }
+ for(const r of found.filter(r=>group(r)===chosen))card(r);
+}
+$('#next').onclick=()=>{
+ const sorted=words.flatMap(w=>data.rows.filter(r=>group(r)===w&&inScope(r)));
+ const start=Math.max(0,sorted.findIndex(r=>group(r)===chosen));
+ const r=sorted.slice(start).concat(sorted.slice(0,start)).find(r=>status(r)==='pending');
+ if(!r){$('#notice').textContent='此录音类型下已没有待审项，请检查其他类型。';return}
+ $('#filter').value='pending';$('#query').value='';chosen=group(r);draw();
+ $('article').scrollIntoView({block:'center'});
+};
+$('#who').oninput=keep;$('#query').oninput=draw;$('#filter').onchange=draw;$('#kind').onchange=draw;
+$('#save').onclick=()=>{
+ const records=data.rows.map(r=>({...r,selected:chosenSense(r),decision:status(r),note:notes[key(r)]?.note||''}));
+ const blob=new Blob([JSON.stringify({schema:extensions?'deci.extension.draft.v1':'deci.listening.draft.v1',reviewer:$('#who').value.trim(),records},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=extensions?'deci-extension-draft.json':'deci-listening-draft.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+draw();
+</script>
+</body>
+</html>

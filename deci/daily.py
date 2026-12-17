@@ -78,6 +78,7 @@ def contest_calendar(date):
     first, cutoff, last = rules.cycle(date)
     return dict(
         day=stamp(date),
+        issue=date.strftime("%Y%m%d"),
         month=rules.season(date),
         phase=rules.phase(date),
         first_day=stamp(first),
@@ -90,7 +91,8 @@ def contest_calendar(date):
 
 @endpoint("GET", "/daily")
 def daily_home():
-    date = today()
+    now = rules.now_ms()
+    date = rules.day_at(now)
     player = membership(date)
     grade = rules.grade_on(player, date) if player else None
     entered = pointer(date)
@@ -130,6 +132,7 @@ def daily_home():
     )
     return dict(
         **contest_calendar(date),
+        server_now_ms=now,
         grade=grade,
         enrolled=player is not None,
         state=status,

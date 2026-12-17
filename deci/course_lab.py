@@ -172,6 +172,8 @@ def import_lesson(path, bundle):
             if version == 1:
                 move_media_to_oss(conn, assets)
             _seed(conn, sample, phonetics, assets, fingerprints, lesson_key)
+        from .phonics_store import sync_edition
+        sync_edition(conn, EDITION)
         conn.commit()
         if version == 1:
             conn.execute("VACUUM")
@@ -268,6 +270,8 @@ def import_mysql_command(bundle):
                 _seed(conn, sample, phonetics, assets, fingerprints, lesson_key)
             elif prior[0] != fingerprints:
                 raise ValueError("This edition already has a different package. No data was replaced.")
+            from .phonics_store import sync_edition
+            sync_edition(conn, EDITION)
             counts = lesson_import_counts(conn)
     except CourseSchemaMissing as error:
         raise click.ClickException("Install the MySQL course schema first.") from error
@@ -406,22 +410,27 @@ def lesson_detail():
 @preview.get("/media/<asset>")
 @preview.get("/media/<edition>/<asset>")
 def media(asset, edition=EDITION):
+    from .read_cache import verified_media
     require(re.fullmatch(r"[a-z0-9-]{1,120}", edition) and re.fullmatch(r"[a-z0-9-]{1,64}", asset), status=404)
     with database() as conn:
         row = conn.execute("SELECT oss_key,byte_length,mime,sha256 FROM deci_content_asset WHERE id=? AND edition_id=?",
                            (f"{edition}/{asset}", edition)).fetchone()
         require(row is not None, "NOT_FOUND", "素材不存在。", 404)
-    provider = current_app.config.get("DECI_COURSE_OSS_READER") if current_app.testing else None
-    try:
-        if provider is None:
-            provider = oss_transport().read
-        data = provider(row["oss_key"], row["byte_length"])
+    def fetch():
+        provider = current_app.config.get("DECI_COURSE_OSS_READER") if current_app.testing else None
+        data = (provider or oss_transport().read)(row["oss_key"], row["byte_length"])
         if len(data) != row["byte_length"] or digest(data) != row["sha256"]:
             raise ValueError("OSS object failed integrity validation")
+        return data
+
+    try:
+        data = verified_media(row["sha256"], row["byte_length"], fetch)
     except Exception as exc:
         current_app.logger.warning("Course OSS read failed (%s)", type(exc).__name__)
         raise PilotError("COURSE_MEDIA_UNAVAILABLE", "课程素材暂时无法播放。", 503) from None
-    return send_file(BytesIO(data), mimetype=row["mime"], etag=row["sha256"], conditional=True)
+    response = send_file(BytesIO(data), mimetype=row["mime"], etag=row["sha256"], conditional=True)
+    response.cache_control.private = True
+    return response
 
 
 def view(row, state):

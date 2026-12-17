@@ -1,0 +1,6 @@
+# Additional dependencies for the primary textbook intake, OCR and OSS tools.
+PyMuPDF>=1.25
+pypdfium2>=4.30
+Pillow>=10
+rapidocr_onnxruntime>=1.4.4,<2
+alibabacloud-oss-v2>=1.4,<2

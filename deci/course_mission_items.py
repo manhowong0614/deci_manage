@@ -6,7 +6,7 @@ from . import course_difficulty as grading, store as s, textbook_games as games,
 from .course_game_material import course_material, course_words
 
 SKILLS = {
-    'recognize': ('认词', ('match', 'maze', 'sorting', 'meaning-switch')),
+    'recognize': ('识词', ('match', 'maze', 'sorting', 'meaning-switch')),
     'listen': ('听力', ('courier', 'fireworks', 'sound-scout', 'sound-spell', 'listen-order')),
     'spell': ('拼写', ('mine', 'detective', 'word-vault', 'word-rebuild')),
     'speak': ('口语', ('radio', 'relay', 'picture-reporter')),
@@ -18,13 +18,9 @@ MODES = {mode: skill for skill, (_, modes) in SKILLS.items() for mode in modes}
 RETIRED_MODES = {'question-order', 'picture-reporter', 'word-label'}
 PUBLISHED_MODES = {mode: skill for mode, skill in MODES.items() if mode not in RETIRED_MODES}
 COMPARISONS = {*SKILLS['speak'][1], 'postcard'}
-PRIORITY = {
-    'primary': ('recognize', 'spell', 'listen', 'phrase', 'sentence', 'write'),
-    'junior': ('recognize', 'sentence', 'listen', 'spell', 'phrase', 'write'),
-    'senior': ('sentence', 'write', 'listen', 'phrase', 'recognize', 'spell'),
-    'university': ('write', 'sentence', 'listen', 'phrase', 'recognize', 'spell'),
-}
 MIN_ITEMS = 3
+MATCH_SPLIT_PAIRS = 8
+MATCH_SECONDS_PER_PAIR = 6
 
 
 def clean_pool(rows, kind, maximum):
@@ -55,13 +51,15 @@ def item(face, answer, references, stage):
                 **grading.rate(face, answer, source, stage))
 
 
-def boards(words, rng, stage, *, limit=None, screen_size=8):
+def boards(words, rng, stage, *, limit=None, screen_size=None):
     distinct = list(games.eligible_match_pairs(words))
     distinct = distinct[:limit]
     if len(distinct) < 4:
         return []
+    single_board = screen_size is None and len(distinct) <= games.MATCH_SINGLE_BOARD_PAIRS
+    pairs_per_screen = len(distinct) if single_board else (screen_size or MATCH_SPLIT_PAIRS)
     # Balance the screens so a single leftover pair never plays by itself.
-    screens = (len(distinct) + screen_size - 1) // screen_size
+    screens = (len(distinct) + pairs_per_screen - 1) // pairs_per_screen
     size, extra = divmod(len(distinct), screens)
     items = []
     start = 0
@@ -77,6 +75,8 @@ def boards(words, rng, stage, *, limit=None, screen_size=8):
         rng.shuffle(cards)
         face = games.question('pair', '消除意思相同的一组词卡', cards=cards)
         question = item(face, pairs, rows, stage)
+        if single_board and len(pairs) > MATCH_SPLIT_PAIRS:
+            question['seconds'] = max(question['seconds'], len(pairs) * MATCH_SECONDS_PER_PAIR)
         question['pair_weight'] = question['weight']
         question['weight'] *= len(pairs)
         items.append(question)
@@ -111,17 +111,46 @@ def question_scope(book, lesson, full_book):
     return f'{unit} · 第 1–{end} {label}'
 
 
-def candidates(db, book, lesson, *, salt, modes=PUBLISHED_MODES, lesson_scope=None, match_size=8):
+def source_kind(mode):
+    if mode == 'match':
+        return 'word'
+    return writing.SOURCES.get(mode) or (
+        'word' if mode in games.WORD_GAMES else 'phrase' if mode in games.PHRASE_GAMES else 'sentence')
+
+
+def candidates(db, book, lesson, *, salt, modes=PUBLISHED_MODES, lesson_scope=None, match_size=None,
+               extension=False, sources=None):
+    if extension and (lesson is not None or lesson_scope is not None):
+        raise ValueError('原创拓展仅用于全册巩固')
     stage = grading.stage_key(book['stage'])
     maximum = {'primary': 11, 'junior': 15, 'senior': 20, 'university': 24}[stage]
-    all_words = course_words(db, book['id'])
+    # Short lessons include explicitly assigned review words. Keep the whole-book list core-only.
+    if sources is None:
+        sources = {}
+    include_review = lesson is not None or lesson_scope is not None
+    word_key = ('vocabulary', book['id'], include_review)
+    if word_key not in sources:
+        sources[word_key] = course_words(db, book['id'], include_review=include_review)
+    all_words = sources[word_key]
     earlier = set()
     if lesson and is_review_lesson(lesson):
         earlier = {row['id'] for row in db.execute('SELECT id FROM deci_course_unit WHERE edition_id=? AND unit_no<?',
                                                   (book['id'], lesson['unit_no']))}
-    pools = {kind: clean_pool(course_material(db, kind, book['id'], lesson=lesson, vocabulary=all_words,
-                                             earlier_units=earlier, lesson_scope=lesson_scope), kind, maximum)
-             for kind in ('word', 'phrase', 'sentence')}
+    # Sentence builders also use phrase distractors. Word-only rounds need neither text query.
+    kinds = {source_kind(mode) for mode in modes}
+    if 'sentence' in kinds:
+        kinds.add('phrase')
+    pools = {}
+    for kind in ('word', 'phrase', 'sentence'):
+        if kind not in kinds:
+            continue
+        key = (kind, book['id'], lesson and (lesson.get('id'), lesson['unit_id'], lesson['lesson_no']), extension,
+               None if lesson_scope is None else frozenset(lesson_scope))
+        if key not in sources:
+            rows = course_material(db, kind, book['id'], lesson=lesson, vocabulary=all_words,
+                                   earlier_units=earlier, lesson_scope=lesson_scope, extension=extension)
+            sources[key] = clean_pool(rows, kind, maximum)
+        pools[kind] = list(sources[key])
     rng = Random(salt)
     for rows in pools.values():
         rng.shuffle(rows)
@@ -143,9 +172,10 @@ def candidates(db, book, lesson, *, salt, modes=PUBLISHED_MODES, lesson_scope=No
             limit = min(20, base + 2*(lesson['lesson_no']-1)) if lesson else None
             items = boards(pools['word'], rng, stage, limit=limit, screen_size=match_size)
         else:
-            kind = writing.SOURCES.get(mode) or (
-                'word' if mode in games.WORD_GAMES else 'phrase' if mode in games.PHRASE_GAMES else 'sentence')
+            kind = source_kind(mode)
             pool = pools[kind]
+            if mode == 'double-context' and lesson is None and lesson_scope is None:
+                pool = games.context_pool(pool)
             items, seen = [], set()
             for row in pool:
                 if mode in writing.SOURCES:
@@ -172,14 +202,18 @@ def candidates(db, book, lesson, *, salt, modes=PUBLISHED_MODES, lesson_scope=No
         minimum = 1 if mode in COMPARISONS or mode == 'match' else MIN_ITEMS
         if len(items) >= minimum:
             result[mode] = items
+    if lesson is None and lesson_scope is None and not extension:
+        missing = [m for m in modes if m not in result and m not in games.WORD_GAMES]
+        if missing:
+            extra = candidates(db, book, None, salt=salt, modes=missing, extension=True, sources=sources)
+            for mode, items in extra.items():
+                for q in items:
+                    q['extension'] = True
+                result[mode] = items
     return result
 
 
-def required_skills(stage, available, lesson):
-    eligible = {PUBLISHED_MODES[mode] for mode in available if mode in PUBLISHED_MODES and mode not in COMPARISONS}
-    order = [skill for skill in PRIORITY[stage] if skill in eligible]
-    if len(order) <= 2:
-        return order
-    anchor = order.pop((lesson['unit_no'] - 1) % min(3, len(order)))
-    companion = order[(lesson['unit_no'] + lesson['lesson_no'] - 2) % len(order)]
-    return [anchor, companion]
+def graded_skills(pool):
+    """Inventory of available graded skills, not a list of prerequisites."""
+    return {PUBLISHED_MODES[game] for game, items in pool.items()
+            if items and game in PUBLISHED_MODES and game not in COMPARISONS}

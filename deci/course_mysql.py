@@ -102,4 +102,6 @@ def init_mysql_command():
         for statement in sql.split(";"):
             if statement.strip():
                 connection.exec_driver_sql(statement.strip())
+        from .phonics_store import install
+        install(MySQLCourseConnection(connection))
     click.echo("MySQL course schema ready.")

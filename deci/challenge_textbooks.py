@@ -355,6 +355,24 @@ def make_word(row, references, source_examples, head_count, material=None, unit_
 
 def source_rows():
     books = {b["id"]: b for stage in ("junior", "senior") for b in textbooks.books(stage)}
+    if db.engine.dialect.name == "mysql":
+        units = defaultdict(list)
+        with textbooks.practice_database() as conn:
+            for book in books:
+                seen = set()
+                for row in textbooks.course_words(conn, book, include_phrases=True):
+                    if row["id"] in seen:
+                        continue
+                    seen.add(row["id"])
+                    head = row["line"]
+                    units[book, row["unit_id"]].append(dict(
+                        entry_id=row["id"], book_id=book, unit_id=row["unit_id"],
+                        headword=head, gloss_zh=row["clue"], pos=row["part"],
+                        allow_spelling=bool(ENGLISH.fullmatch(head)), accepted_spellings=[],
+                        card={}, record_status="glossary_only"))
+        official = {(book, u["id"]) for book, meta in books.items() for u in meta["units"]}
+        require(official == units.keys() and bool(official), "PDF 教材源为空或存在不完整目录")
+        return books, dict(units)
     query = text("""
         SELECT e.entry_id,e.book_id,e.unit_id,e.headword,e.gloss_zh,e.pos,
                e.allow_spelling,e.accepted_spellings,e.card,e.record_status

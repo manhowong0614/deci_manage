@@ -4,7 +4,7 @@ import json
 
 from flask import g, request
 from ext import db
-from .dictionary import source_book
+from .dictionary import flash_word, source_book, source_detail
 from . import textbooks
 from . import store as s
 from .api import endpoint
@@ -44,10 +44,28 @@ def me():
     source = source_book(p.get('dictionary_slug'))
     book_id = None if source else p['books'].get(p['stage'] or 'primary')
     equipped = looks(p)
-    return dict(source_book=source,unit_id=p.get('units', {}).get(book_id),server_time=s.now(),stage=p['stage'],growth=growth(p['xp']),trial_used=bool(p['member_until']),
+    return dict(learner_id=learner.id,source_book=source,unit_id=p.get('units', {}).get(book_id),server_time=s.now(),stage=p['stage'],growth=growth(p['xp']),trial_used=bool(p['member_until']),
                 member_until=p['member_until'],preferences=PROFILE_PREFERENCES | p['preferences'],balance=p['balance'],
                 nickname=learner.nickname,avatar=p.get('avatar', 'kingfisher'),shop_looks=equipped, **avatar_view(equipped.get('frame')),
                 book_id=book_id)
+
+
+@endpoint('GET', '/me/phonics')
+def phonics_progress():
+    return dict(learner_id=int(g.owner.split(':')[1]),
+                words=s.get('phonics', 'short_vowels', []))
+
+
+@endpoint('PUT', '/me/phonics')
+def practice_phonics(body):
+    # The endpoint holds the authenticated owner lock. Merge concurrent devices
+    # without changing course progress, rewards, mastery or daily quotas.
+    state = phonics_progress()
+    s.check(body['learner_id'] == state['learner_id'], 'SESSION_EXPIRED', 401)
+    words = sorted(set(state['words']).union(body['words']))
+    if words != state['words']:
+        s.put('phonics', 'short_vowels', words)
+    return dict(learner_id=state['learner_id'], words=words)
 
 
 @endpoint('PUT','/me/preferences')
@@ -86,6 +104,12 @@ def trial(body):
     p['member_until'] = s.now()+7*DAY
     s.save_profile(p)
     return dict(member_until=p['member_until'])
+
+
+@endpoint('POST','/me/member-code')
+def redeem_member_code(body):
+    from .membership import redeem
+    return redeem(body['code'])
 
 
 def member():
@@ -158,7 +182,12 @@ def words():
 def bookmark(body,sense_id):
     row = s.get('word',sense_id)
     if not row:
-        w = textbooks.find_word(sense_id) or WORDS.get(sense_id)
+        if sense_id.startswith('dictionary.'):
+            # Create the same record as a dictionary flashcard, even before first practice.
+            w = flash_word(source_detail(sense_id.split('.', 1)[1]))
+            s.check(w['sense_id'] == sense_id, 'NOT_FOUND', 404)
+        else:
+            w = textbooks.find_word(sense_id) or WORDS.get(sense_id)
         s.check(w,'NOT_FOUND',404)
         row = word_state(w)
     if body['saved'] and not row['saved']:

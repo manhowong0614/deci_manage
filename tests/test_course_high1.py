@@ -2,15 +2,12 @@
 import os
 from pathlib import Path
 import sqlite3
-import subprocess
-from threading import Thread
 
 import pytest
-from werkzeug.serving import make_server
 
 from deci.course_pep_high1 import EDITION_ID, import_high1
-from test_course_grade9 import CAPTURE as JUNIOR_CAPTURE, import_grade9, private
-from test_course_route import BOOK_DB, Device, answer, route_app
+from test_course_grade9 import CAPTURE as JUNIOR_CAPTURE, EDITION_ID as JUNIOR, check_book_switching, import_grade9, private
+from test_course_route import BOOK_DB, Device, answer, route_app, seed_legacy_round
 
 
 APP_DIR=Path(__file__).resolve().parents[2]/'deci_app'
@@ -57,11 +54,12 @@ def test_capture_stores_exact_unit_counts_and_preserves_course_tables(high_catal
 
 def test_all_high_checkpoints_unlock_in_printed_order(high_catalog,tmp_path):
     path,stats=high_catalog
-    device=Device(route_app(tmp_path,path))
+    device=Device(route_app(tmp_path,path),book=EDITION_ID)
     plan=device.call(BASE)
     assert list(plan['book']['unit_labels'].values())==['Welcome Unit',*(f'Unit {n}' for n in range(1,6))]
     sizes=set(); transitions=[]; formats=set()
     for _ in range(stats['checkpoints']):
+        seed_legacy_round(device)
         start=device.call(BASE+'/rounds',{'lesson_id':plan['next']['id']})['round']
         sizes.add(start['total'])
         assert 6<=start['total']<=8 and start['needed']==(80*start['total']+99)//100
@@ -89,13 +87,4 @@ def test_mini_program_switches_among_three_real_books(high_catalog,tmp_path):
     assert guest.status_code==200
     assert {b['stage'] for b in guest.json['books']} >= {'小学','初中','高中'}
     assert guest.json['course']['total']==26 and guest.json['course']['round'] is None
-    backend=make_server('127.0.0.1',0,app,threaded=True)
-    worker=Thread(target=backend.serve_forever,daemon=True);worker.start()
-    try:
-        env={**os.environ,'DECI_TEST_BASE':f'http://127.0.0.1:{backend.server_port}/deci/v1',
-             'DECI_ROUTE_TEST_TOKEN':Device(app).token}
-        result=subprocess.run(['node','--test','tests/course-high1.cjs'],cwd=APP_DIR,env=env,text=True,
-                              encoding='utf-8',capture_output=True,timeout=35)
-        assert result.returncode==0 and 'pass 1' in result.stdout,result.stdout+result.stderr
-    finally:
-        backend.shutdown();worker.join(3);backend.server_close()
+    check_book_switching(app, {JUNIOR:38, EDITION_ID:26})

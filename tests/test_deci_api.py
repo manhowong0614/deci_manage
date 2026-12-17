@@ -322,38 +322,33 @@ def test_existing_textbook_words_and_rounds(app):
 
 
 def test_dictionary_modules_limit_scope_and_unlock_on_mastery(app, monkeypatch):
-    from sqlalchemy import text
-    from deci.dictionary import MODULES
+    from deci import dictionary
 
     slug = 'WaiYanSheChuZhong_5'
-    modules = [
-        dict(id='module-1', title='Module 1', words=['w1', 'w3', 'w5', 'w7', 'w9']),
-        dict(id='module-2', title='Module 2', words=['w2', 'w4', 'w6', 'w8', 'w10']),
-    ]
-    monkeypatch.setitem(MODULES, slug, modules)
-    with app.app_context():
-        db.session.execute(text('CREATE TABLE deci_vocab_book (book_slug TEXT, title_zh TEXT)'))
-        db.session.execute(text("INSERT INTO deci_vocab_book VALUES (:slug, '九年级上册'), ('other', '另一本')"), {'slug': slug})
-        db.session.execute(text('CREATE TABLE deci_vocab_word (word_id INTEGER PRIMARY KEY, book_slug TEXT, word_slug TEXT, headword TEXT, audio_oss_key TEXT)'))
-        db.session.execute(text('CREATE TABLE deci_vocab_translation (translation_id INTEGER PRIMARY KEY, word_slug TEXT, gloss_zh TEXT)'))
-        for i in range(1, 38):
-            db.session.execute(text('INSERT INTO deci_vocab_word (word_id,book_slug,word_slug,headword) VALUES (:i,:book,:w,:w)'),
-                               dict(i=i, book='other' if i == 37 else slug, w=f'w{i}'))
-            db.session.execute(text('INSERT INTO deci_vocab_translation VALUES (:i,:w,:w)'), dict(i=i,w=f'w{i}'))
-        db.session.commit()
+    # The dictionary now uses imported course units, including non-contiguous source rows.
+    units = [[1,3,5,7,9], [2,4,6,8,10], list(range(11,35)), [35,36]]
+    def words(conn, book, include_phrases):
+        for unit, group in enumerate(units if book == slug else [[37]], 1):
+            for i in group:
+                yield dict(id=f'{book}/{i}', line=f'w{i}', clue=f'词{i}', unit_no=unit,
+                           phonetic_us='', audio=None)
+    monkeypatch.setattr(dictionary, 'practice_books', lambda conn: [
+        dict(id=book, title='九年级上册', level='junior', edition='外研版', cover_url='')
+        for book in (slug, 'other')])
+    monkeypatch.setattr(dictionary, 'course_words', words)
     client = Client(app)
     client.call('/me/book', dict(book_id=None, dictionary_slug=slug), method='PUT')
     path = f'/dictionary/books/{slug}/modules'
     roster = client.call(path)
     assert roster['total'] == 36
     assert [(n['kind'], n['total'], n['unlocked']) for n in roster['modules']] == [
-        ('module',5,True), ('module',5,False), ('group',24,False), ('group',2,False)]
-    payload = dict(source='dictionary', dictionary_slug=slug, mode='flash', module_id='module-2')
+        ('module',5,True), ('module',5,False), ('module',24,False), ('module',2,False)]
+    payload = dict(source='dictionary', dictionary_slug=slug, mode='flash', module_id='unit-2')
     assert client.call('/rounds', payload, status=403)['code'] == 'CHAPTER_LOCKED'
     assert client.call('/rounds', dict(payload,dictionary_slug='other'), status=403)['code'] == 'BOOK_REQUIRED'
-    r = client.call('/rounds', dict(payload,module_id='module-1'))
+    r = client.call('/rounds', dict(payload,module_id='unit-1'))
     url = '/rounds/' + r['id']
-    assert {w['en'] for w in client.call(url+'/preview')['words']} == set(modules[0]['words'])
+    assert {w['en'] for w in client.call(url+'/preview')['words']} == {f'w{i}' for i in units[0]}
     for count in range(5):
         r = client.call(url+'/answers', dict(revision=r['revision'],item_id=r['current']['id'],
                                               self_known=count < 4))['round']
@@ -363,6 +358,6 @@ def test_dictionary_modules_limit_scope_and_unlock_on_mastery(app, monkeypatch):
     for mode in ('clear','pair','spell','flash'):
         r = client.call('/rounds',dict(payload,mode=mode))
         url = '/rounds/' + r['id']
-        assert {w['en'] for w in client.call(url+'/preview')['words']} == set(modules[1]['words'])
+        assert {w['en'] for w in client.call(url+'/preview')['words']} == {f'w{i}' for i in units[1]}
         client.call(url+'/abandon', dict(revision=r['revision']))
     assert Client(app, id=2).call(path)['mastered'] == 0

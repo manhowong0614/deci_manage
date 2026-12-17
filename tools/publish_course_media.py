@@ -12,6 +12,7 @@ import sys
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from config import application_database_url
 from deci.course_oss import CourseOSS, digest
 
 RATE = 22050
@@ -114,7 +115,7 @@ def publish_clap(config):
     from deci.course_lab import EDITION, encoded
     from deci.course_mysql import mysql_course_database
 
-    engine = create_engine(os.environ['DECI_DATABASE_URL'])
+    engine = create_engine(application_database_url(os.environ['DECI_DATABASE_URL']))
     try:
         if engine.dialect.name != 'mysql':
             raise ValueError('Game audio publication requires MySQL.')

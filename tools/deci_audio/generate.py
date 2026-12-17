@@ -83,7 +83,7 @@ def connect(cfg):
         port=m.getint("port", 3306),
         user=m["user"],
         password=m["password"],
-        database=m.get("database", "deci"),
+        database=m["database"],
         charset="utf8mb4",
         connect_timeout=15,
         read_timeout=120,
@@ -304,7 +304,7 @@ def run(cfg, synth_workers, net_workers):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path.home() / "hd_justice_manage/instance/config.ini")
+    parser.add_argument("--config", type=Path, default=ROOT / "instance" / "deci.ini")
     parser.add_argument("--synth-workers", type=int, default=8)
     parser.add_argument("--net-workers", type=int, default=20)
     args = parser.parse_args()

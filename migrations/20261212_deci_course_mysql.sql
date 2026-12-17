@@ -305,3 +305,68 @@ CREATE TABLE IF NOT EXISTS `deci_course_practice_text` (
   FOREIGN KEY (`evidence_id`) REFERENCES `deci_content_evidence` (`id`),
   FOREIGN KEY (`asset_id`) REFERENCES `deci_content_asset` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `deci_course_review_item` (
+  `id` VARCHAR(240) PRIMARY KEY,
+  `edition_id` VARCHAR(240) NOT NULL,
+  `unit_id` VARCHAR(240),
+  `kind` VARCHAR(16) NOT NULL CHECK (`kind` IN ('target','phrase','sentence','excerpt')),
+  `file_page` INT NOT NULL CHECK (`file_page` > 0),
+  `payload_json` LONGTEXT NOT NULL,
+  `fingerprint` CHAR(64) NOT NULL,
+  `state` VARCHAR(16) NOT NULL CHECK (`state` IN ('pending','approved','rejected')),
+  `reason` VARCHAR(240) NOT NULL,
+  `reviewer` VARCHAR(120) NOT NULL,
+  `reviewed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `ix_course_review_queue` (`edition_id`,`state`,`kind`),
+  FOREIGN KEY (`edition_id`) REFERENCES `deci_course_edition` (`id`),
+  FOREIGN KEY (`unit_id`) REFERENCES `deci_course_unit` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `deci_course_translation_draft` (
+  `item_id` VARCHAR(240) PRIMARY KEY,
+  `fingerprint` CHAR(64) NOT NULL,
+  `model` VARCHAR(100) NOT NULL,
+  `draft_zh` TEXT NOT NULL,
+  `page_check` VARCHAR(24) NOT NULL,
+  `flags_json` TEXT NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (`item_id`) REFERENCES `deci_course_review_item` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `deci_course_example_link` (
+  `target_id` VARCHAR(240) NOT NULL,
+  `sentence_id` VARCHAR(240) NOT NULL,
+  `matched_form` VARCHAR(240) NOT NULL,
+  `sense_no` INT,
+  `fingerprint` CHAR(64) NOT NULL,
+  `state` VARCHAR(16) NOT NULL CHECK (`state` IN ('pending','approved','rejected')),
+  `reason` VARCHAR(240) NOT NULL,
+  `reviewer` VARCHAR(120) NOT NULL,
+  `reviewed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`target_id`,`sentence_id`),
+  FOREIGN KEY (`target_id`) REFERENCES `deci_learning_target` (`id`),
+  FOREIGN KEY (`target_id`) REFERENCES `deci_course_review_item` (`id`),
+  FOREIGN KEY (`sentence_id`) REFERENCES `deci_course_review_item` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `deci_course_original_example` (
+  `fingerprint` CHAR(64) NOT NULL PRIMARY KEY,
+  `target_id` VARCHAR(240) NOT NULL,
+  `sense_no` INT NOT NULL,
+  `text_en` VARCHAR(320) NOT NULL,
+  `text_zh` VARCHAR(320) NOT NULL,
+  `author` VARCHAR(120) NOT NULL,
+  `state` VARCHAR(16) NOT NULL DEFAULT 'pending',
+  `reviewer` VARCHAR(120),
+  `reason` VARCHAR(240),
+  `asset_id` VARCHAR(240),
+  `decision_hash` CHAR(64),
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY `deci_original_target` (`target_id`,`state`),
+  FOREIGN KEY (`target_id`) REFERENCES `deci_course_review_item` (`id`),
+  FOREIGN KEY (`asset_id`) REFERENCES `deci_content_asset` (`id`),
+  CHECK (`sense_no` > 0 AND `state` IN ('pending','approved','rejected')),
+  CHECK (`state` <> 'approved' OR (`reviewer` IS NOT NULL AND LOWER(TRIM(`reviewer`)) <> LOWER(TRIM(`author`))
+      AND `asset_id` IS NOT NULL AND `decision_hash` IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

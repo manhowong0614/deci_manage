@@ -29,6 +29,10 @@ def test_storage_rewrites_round_reads_and_idempotent_responses_without_touching_
         sample = {"picture": IMAGE, "note": "old note " + IMAGE}
         assert resolve_payload(sample) == {"picture": image, "note": sample["note"]}
         assert sample["picture"] == IMAGE
+        app.config['DECI_CDN_ORIGIN'] = 'https://cdn.example'
+        assert resolve_payload(sample)['picture'] == image.replace('deci-images.example','cdn.example')
+        app.config['DECI_CDN_ORIGIN'] = 'https://invalid.example/path'
+        assert resolve_payload(sample)['picture'] == image
 
 
 def test_admin_art_is_same_origin_css_with_exact_oss_image_origins(app, tmp_path):

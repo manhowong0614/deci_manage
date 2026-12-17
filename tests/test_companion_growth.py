@@ -66,7 +66,10 @@ def test_learning_unlocks_cheer_only_after_successful_due_review(app,monkeypatch
     assert a.call('/deci/v1/station')['learning_milestones']==a.call(GROWTH)
     assert not b.call(GROWTH)['cheer']
     wallet_after=a.call('/deci/v1/wallet')
-    assert a.call()==lesson_view and a.call('/deci/v1/me')['growth']==xp
+    # Delayed recall updates familiarity, but does not award a second lesson clear.
+    assert lesson_view['study']['familiar'] == 0
+    assert a.call() == dict(lesson_view, study=dict(lesson_view['study'], familiar=len(run['cards'])))
+    assert a.call('/deci/v1/me')['growth']==xp
     assert [wallet_after[k] for k in ('balance','entries')]==[wallet[k] for k in ('balance','entries')]
 
 

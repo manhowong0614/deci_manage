@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<section class="surface">
+  <h2>学员 #{{ identifier }} · 超级会员 {{ grant.days }} 天</h2>
+  <p>邀请码仅显示一次。请核对学员编号后交给家长。</p>
+  <h2><code>{{ code }}</code></h2>
+  <p>请在 {{ fmt(grant.expires) }} 前，在小程序「我的 → 超级会员 → 输入邀请码」领取。已有会员将顺延有效期。</p>
+  <a class="button" href="{{ url_for('.learner', identifier=identifier) }}">返回学员详情</a>
+</section>
+{% endblock %}
