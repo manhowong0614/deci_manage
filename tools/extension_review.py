@@ -8,13 +8,32 @@ from deci.course_approval import approved
 def usage_check(anchor, en, zh, meaning):
     """Restrict known false matches even when the same spelling is available."""
     text, pos = meaning['zh'], meaning['pos']
+    if (('brother' in en and '哥哥' in zh and 'older brother' not in en)
+            or ('sister' in en and '姐姐' in zh and 'older sister' not in en)):
+        return '英文未交代长幼，当前译文指定了长幼，须先核对修订稿。'
+    if anchor in ('yellow', 'white'):
+        colour = '黄色' if anchor=='yellow' else '白色'
+        if 'in '+anchor in en:
+            if pos not in ('','n.') or text not in (colour, colour+'(的)', colour+'（的）'):
+                return 'in 后指颜色，缺少可确认的颜色名词义。'
+        elif 'yellow duck' in en or 'white rabbit' in en:
+            if pos not in ('','adj.') or text==colour:
+                return '此处修饰名词，须核对形容词义。'
+    if anchor=='balance' and 'keep a balance' in en and '平衡' not in text:
+        return '工作与休息之间保持平衡，不能选“均匀”。'
+    if anchor=='harvest' and 'good harvest' in en and '季节' in text:
+        return '表示收成，不能选收获季节。'
+    if anchor=='theory' and 'in theory' in en and '理论' not in text:
+        return 'in theory 表示理论上，不能选某一具体学说。'
+    if anchor=='shadow' and 'cast a shadow' in en and '背光处' in text:
+        return '指树投下的影子，不能选背光处。'
     if anchor == 'water' and en in ('in the water', 'The ducks swim in the water.',
                                     'Please drink some warm water.'):
         if pos not in ('', 'n.') or not re.search(r'(?:^|[,，、；;])水(?:$|[,，、；;])', text):
             return '此处指水，不能关联动词“浇水”。'
     if anchor == 'fish' and en in ('for the fish', 'Here is some food for the fish.',
                                    'The little fish can swim fast.'):
-        if not re.search(r'鱼(?!肉)', text) or '钓鱼' == text:
+        if pos not in ('', 'n.') or not re.search(r'(?<![钓捕])鱼(?!肉)', text):
             return '此处为活鱼，不能关联鱼肉或钓鱼。'
     if anchor == 'decrease' and 'a sharp decrease' in en and pos != 'n.':
         return 'a sharp decrease 要核对名词义及重音。'
@@ -49,8 +68,6 @@ def annotate(rows, targets):
         if not choices:
             row['focus'] = issues[0] if issues else '本册目标词没有可用的已审记录，须先核对词条。'
             row['comparison_only'] = True
-        elif (('brother' in en and '哥哥' in zh) or ('sister' in en and '姐姐' in zh)):
-            row['focus'] = '原英文未说明长幼，复核亲属称谓与译文。'
         elif 'story book' in en:
             row['focus'] = '复核复合词写法及能否单独训练 book。'
         elif anchor == 'frame':

@@ -2,12 +2,13 @@
 import random
 import re
 
-from flask import g, send_file
+from flask import g
+from .audio_assets import PREFIX, audio_response
 from . import store as s
 from . import textbooks
 from .dictionary import book_flash_batch, module_deck, word_recordings
 from .accounts import DAY, active_id, day, member, money, record_word
-from .api import ROOT, api, endpoint, identify
+from .api import api, endpoint, identify
 from .catalog import CHAPTERS, CONTENT, STAGES, WORDS, GLOBAL, chapter_access, growth, preview, published_word, rules
 from .learning_activity import client_reward, stamp_event
 
@@ -250,7 +251,7 @@ def audio(round_id,item_id):
     s.check(r['status']=='active','WRONG_STATE',409)
     item = r['items'][r['done']]
     s.check(item['public']['id']==item_id and item['public']['kind']=='listen','NOT_FOUND',404)
-    return send_file(ROOT/'static'/item['word']['audio'],mimetype='audio/wav',download_name='question.wav')
+    return audio_response(PREFIX + item['word']['audio'])
 
 
 @endpoint('POST','/rounds/{round_id}/prediction')

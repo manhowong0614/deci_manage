@@ -25,25 +25,23 @@ $voices = @($voice.GetVoices('Language=409'))
 if ($voices.Count -lt 1) { throw 'No local English (US) SAPI voice installed.' }
 $voice.Voice = $voices[[Math]::Min($VoiceIndex, $voices.Count - 1)]
 $voice.Rate = $Rate
-$done = 0
-foreach ($job in $manifest.jobs) {
-    if ($job.id -notmatch '^[a-f0-9]{24}$' -or $job.text -notmatch $speechPattern) {
+$python = Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'
+if (-not (Test-Path -LiteralPath $python)) { $python = 'python' }
+$format = New-Object -ComObject SAPI.SpAudioFormat
+$format.Type = 22  # 22,050 Hz, 16-bit mono PCM
+$manifest.jobs | ForEach-Object {
+    $job = $_
+    if ($job.id -cnotmatch '^[a-f0-9]{24}$' -or $job.text -notmatch $speechPattern) {
         throw 'Unexpected speech job.'
     }
-    $target = Join-Path $clipsPath ($job.id + '.wav')
-    if ((Test-Path -LiteralPath $target) -and (Get-Item -LiteralPath $target).Length -gt 1024) { continue }
-    $partial = $target + '.partial'
-    $stream = New-Object -ComObject SAPI.SpFileStream
-    $stream.Open($partial, 3, $false)
+    $stream = New-Object -ComObject SAPI.SpMemoryStream
     try {
+        $stream.Format = $format
         $voice.AudioOutputStream = $stream
         [void]$voice.Speak([string]$job.text, 0)
+        $job.id + ' ' + [Convert]::ToBase64String($stream.GetData())
     } finally {
-        $stream.Close()
         [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($stream)
     }
-    Move-Item -LiteralPath $partial -Destination $target -Force
-    $done++
-    if ($done % 100 -eq 0) { Write-Output ("Rendered " + $done + " clips") }
-}
-Write-Output ("Rendered " + $done + " new clips")
+} | & $python -B (Join-Path $PSScriptRoot 'upload_voice_clips.py') $clipsPath $manifest.jobs.Count
+if ($LASTEXITCODE -ne 0) { throw 'OSS voice upload failed.' }

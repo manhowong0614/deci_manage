@@ -19,6 +19,7 @@ SAFE_AUDIO = """(JSON_EXTRACT(a.metadata_json,'$.review_state') IS NULL
 # Audio IDs vary by edition. Retain the bytes as evidence for listening,
 # but refuse identical recordings even when reused under a different ID.
 HELD_CLIPS = {
+    '30f2ab5b8713c549423fce4cf97f6674718e11a1006880f59c10717910e2ccf6': 'Apsaras',
     'f754ba85173ce7c549eac95ed91c23e76562f9edce06e0d85350043cbe3aa607': 'excuse',
     '9adf2cff799af746d6222cae303db6f400f72eabca0efe03219bd091a7040b2d': 'baa',
     '091eac8ee782a2212d876dd1f893e56f62616a3d6efb7a37e00367ddcc071fa0': 'shh',
@@ -59,7 +60,8 @@ def _verified_rows(conn, edition, identifiers):
     if edition is None and not identifiers:
         return
     scope = 'r.edition_id=?' if edition is not None else "r.kind='target'"
-    sql = f"""SELECT r.edition_id,r.id,r.kind,r.unit_id,r.file_page,r.payload_json,r.fingerprint
+    sql = f"""SELECT r.edition_id,r.id,r.kind,r.unit_id,r.file_page,r.payload_json,r.fingerprint,
+                     IF(INSTR(r.id,'/extension-')>0,e.locator_json,NULL)
         FROM deci_course_review_item r JOIN deci_course_edition b ON b.id=r.edition_id
         JOIN deci_content_evidence e ON e.id=JSON_UNQUOTE(JSON_EXTRACT(r.payload_json,'$.evidence'))
         JOIN deci_content_source src ON src.id=e.source_id AND src.edition_id=b.id
@@ -67,19 +69,11 @@ def _verified_rows(conn, edition, identifiers):
         WHERE {scope} AND r.state='approved' AND r.kind<>'excerpt'
         AND {SAFE_BOOK} AND {decision_filter('r')}
         AND (INSTR(r.id,'/extension-')=0 OR (
-            r.reviewer<>'source-check-v1' AND r.reason<>'source_verified'
+            r.reviewer<>'source-check-v1' AND r.reason NOT IN ('source_verified','independent_review_required')
             AND JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.source_type'))='extension'
             AND JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.item'))=r.fingerprint
             AND JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.heard'))=a.sha256
-            AND JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.reviewer'))=r.reviewer
-            AND EXISTS (SELECT 1 FROM deci_course_review_item w
-                JOIN deci_target_sense ts ON ts.target_id=w.id
-                WHERE w.edition_id=r.edition_id AND w.kind='target' AND w.state='approved'
-                AND {decision_filter('w')}
-                AND w.id=JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.target'))
-                AND w.fingerprint=JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.fingerprint'))
-                AND ts.order_no=JSON_EXTRACT(e.locator_json,'$.extension_review.sense')
-                AND LOWER(JSON_UNQUOTE(JSON_EXTRACT(w.payload_json,'$.en')))=JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.anchor')))))
+            AND JSON_UNQUOTE(JSON_EXTRACT(e.locator_json,'$.extension_review.reviewer'))=r.reviewer))
         AND a.edition_id=b.id AND a.kind='audio' AND {SAFE_AUDIO} AND e.file_page=r.file_page
         AND a.sha256 NOT IN {tuple(HELD_CLIPS)}
         AND (LOWER(JSON_UNQUOTE(JSON_EXTRACT(r.payload_json,'$.en'))) NOT IN ({','.join('?' for _ in RECHECK_HEADWORDS)})
@@ -105,9 +99,13 @@ def _verified_rows(conn, edition, identifiers):
         sql += ' AND r.id IN ('+','.join('?' for _ in identifiers)+')'
         params.extend(identifiers)
     rows = conn.execute(sql,params)
-    for book, key, kind, unit, page, data, fingerprint in rows:
+    for book, key, kind, unit, page, data, fingerprint, locator in rows:
         payload = json.loads(data)
+        if bool(payload.get('extension')) != ('/extension-' in key):
+            continue
         if fingerprint == digest(book, key, kind, unit, page, payload):
+            if payload.get('extension'):
+                payload['_extension_locator'] = json.loads(locator)
             yield book, key, dict(payload, kind=kind, unit=unit, page=page, fingerprint=fingerprint)
 
 
@@ -123,6 +121,17 @@ def approved_targets(conn, identifiers):
     return items
 
 
+def verified_anchor(locator, target):
+    # The legacy sense table may combine multiple meanings in one row.
+    # Use the reviewed split senses bound by the target's full fingerprint.
+    stamp = locator.get('extension_review') or {}
+    number = stamp.get('sense')
+    return bool(target and target['kind']=='target' and target['en'].casefold()==locator.get('anchor')
+                and target['fingerprint']==stamp.get('fingerprint')
+                and type(number) is int and 1<=number<=len(target['senses'])
+                and target['senses'][number-1]==stamp.get('meaning'))
+
+
 def approved(conn, edition, identifiers=None):
     # Import buffers and the isolated SQLite preview are not student-facing stores.
     if not isinstance(conn, MySQLCourseConnection):
@@ -132,6 +141,15 @@ def approved(conn, edition, identifiers=None):
         cache = {}
     if edition not in cache:
         items = {key: item for _, key, item in _verified_rows(conn, edition, identifiers)}
+        evidence = {key:item.pop('_extension_locator') for key,item in items.items() if item.get('extension')}
+        anchors = {key:loc['extension_review'].get('target') for key,loc in evidence.items()}
+        missing_targets = {k for k in anchors.values() if isinstance(k,str) and k not in items}
+        extra = ({k:v for ed,k,v in _verified_rows(conn,None,missing_targets) if ed==edition}
+                 if identifiers and missing_targets else {})
+        for key, target in anchors.items():
+            word = (items.get(target) or extra.get(target)) if isinstance(target,str) else None
+            if not verified_anchor(evidence[key], word):
+                del items[key]
         # An extracted phrase is valid only in its reviewed sentence and source version.
         missing = {item['source_sentence'] for item in items.values()
                    if item.get('source_sentence') and item['source_sentence'] not in items}

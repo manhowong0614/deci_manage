@@ -169,7 +169,7 @@ def test_scoring_discovery_wallet_and_recovery(app,monkeypatch):
 
 
 @pytest.mark.parametrize('mode',['clear','pair','listen','context','order','flash','article','gauntlet'])
-def test_game_modes(app,mode):
+def test_game_modes(app,mode,game_audio):
     a = Client(app)
     r = a.start(mode)
     path = '/rounds/'+r['id']

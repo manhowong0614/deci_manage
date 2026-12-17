@@ -74,7 +74,7 @@ def test_no_partial_issue_when_recording_is_broken(contest, monkeypatch):
         assert len(content.prepare_issue()["created"]) == 9
 
 
-def test_repeatable_rotation_varies_skill_and_hides_spelling():
+def test_repeatable_rotation_varies_skill_and_hides_spelling(game_audio):
     vocab = content.bundled_vocab()
     for grade in rules.GRADES:
         coverage = Counter()

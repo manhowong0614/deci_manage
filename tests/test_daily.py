@@ -72,7 +72,7 @@ def sample(day, grade=GRADE):
 
 
 @pytest.fixture
-def contest(tmp_path, monkeypatch):
+def contest(tmp_path, monkeypatch, game_audio):
     now = [rules.midnight(DEC) + 12_000]
     monkeypatch.setattr(rules, "now_ms", lambda: now[0])
     app = create_app(

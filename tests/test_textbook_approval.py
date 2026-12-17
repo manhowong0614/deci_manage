@@ -465,8 +465,23 @@ class ReviewedConnection(MySQLCourseConnection):
         if 'example_link' in sql:
             return [self.binding] if self.binding else []
         assert "r.state='approved'" in sql
-        return [(x['edition_id'],x['id'],x['kind'],x['unit_id'],x['file_page'],x['payload_json'],x['fingerprint'])
+        return [(x['edition_id'],x['id'],x['kind'],x['unit_id'],x['file_page'],x['payload_json'],
+                 x['fingerprint'],x.get('locator_json'))
                 for x in self.records if x['state']=='approved']
+
+
+def test_extension_disappears_if_anchor_or_its_meaning_changes():
+    import json
+    word = target()
+    row = make_item('book','pdf','book/extension-x/001','phrase',None,1,
+                    dict(en='a flood',zh='一场洪水',extension=True),None)
+    proof = dict(target='word',fingerprint=word['fingerprint'],sense=1,meaning=dict(pos='n.',zh='洪水'))
+    row.update(state='approved',locator_json=json.dumps(dict(anchor='flood',extension_review=proof)))
+    assert row['id'] in approved(ReviewedConnection([row,word]),'book')
+    assert not approved(ReviewedConnection([row]),'book')
+    for edit in [dict(sense=2),dict(fingerprint='obsolete'),dict(target='other')]:
+        row['locator_json']=json.dumps(dict(anchor='flood',extension_review={**proof,**edit}))
+        assert row['id'] not in approved(ReviewedConnection([row,word]),'book')
 
 
 def test_missing_pending_rejected_or_modified_material_cannot_be_used():

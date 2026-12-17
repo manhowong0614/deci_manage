@@ -11,6 +11,7 @@ from sqlalchemy import bindparam, inspect, text
 
 from ext import db
 from . import store as s, textbooks
+from .audio_assets import lookup as audio_entry
 from .challenge_extensions import authored_extensions, word_senses
 from .challenge_materials import collocations, derivations, sense_detection, text_record, writing
 from .challenge_bank import DIFFICULTIES, GAMES, independent_form, normalize, require
@@ -18,7 +19,6 @@ from .challenge_release import CATALOG, install_unit, require_coverage, verify
 from .training_levels import LEVEL_RULE, WORD_TIERS, word_levels
 
 GENERATOR = "textbook-source-4"
-VOICE = Path(__file__).parent / "static/assets/voice"
 GLOSS_SEPARATOR = re.compile(r"[；;，,、\n]+")
 CJK = re.compile(r"[\u3400-\u9fff]")
 WORD_FORM = re.compile(r"[a-z]+(?:[ '-][a-z]+)*\Z")
@@ -194,9 +194,9 @@ def easier_context(row, form, sentence):
 def listening_forms(row, glosses, spelling):
     """Only use bundled recordings whose names exactly match the reviewed headword."""
     head = normalize(row["headword"])
-    if not re.fullmatch(r"[a-z]+", head) or not (VOICE / (head + ".wav")).is_file():
-        return []
     media = "/deci/static/assets/voice/" + head + ".wav"
+    if not re.fullmatch(r"[a-z]+", head) or not audio_entry(media):
+        return []
     forms = []
     for difficulty, prompt in (
         ("easy", f"先看词形 {row['headword']}，听范音后跟读，再对比两段音频。"),

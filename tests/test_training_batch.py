@@ -110,13 +110,19 @@ def test_incomplete_candidate_is_rejected_before_lock_or_commit(monkeypatch, tmp
 
 
 def test_candidate_media_signature_follows_the_original_bytes(monkeypatch, tmp_path):
+    from hashlib import sha256
+    from types import SimpleNamespace
+    from deci import audio_assets
     import deci.training_batch as batch
-
-    clip = tmp_path / "clip.wav"
-    clip.write_bytes(b"initial")
-    monkeypatch.setattr(batch, "STATIC", tmp_path)
-    monkeypatch.setattr(batch, "media_url", lambda _: True)
-    payload = [{"rows": [{"form": {"face": {"media": {"prompt": "/deci/static/clip.wav"}}}}]}]
-    original = batch.candidate_media(payload)
-    clip.write_bytes(b"changed")
-    assert original != batch.candidate_media(payload)
+    clip = b"initial" * 10
+    digest = sha256(clip).hexdigest()
+    manifest = tmp_path / "audio.tsv"
+    manifest.write_text(f"assets/voice/book.wav\t{digest}\t{len(clip)}\n")
+    monkeypatch.setattr(audio_assets, "INDEX", manifest)
+    monkeypatch.setattr(audio_assets, "oss_transport", lambda: SimpleNamespace(read=lambda *_: clip))
+    url = "/deci/static/assets/voice/book.wav"
+    payload = [{"rows": [{"form": {"face": {"media": {"prompt": url}}}}]}]
+    assert batch.candidate_media(payload) == {url: digest}
+    clip = b"changed" * 10
+    with pytest.raises(ValueError, match="recording changed"):
+        batch.candidate_media(payload)

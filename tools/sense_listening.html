@@ -65,13 +65,13 @@ nav button{justify-content:space-between}nav span{font-size:13px;font-weight:500
 'use strict';
 const data=/*DATA*/null;
 const $=s=>document.querySelector(s);
-const labels={n:'名词',v:'动词',adj:'形容词',topic:'内容',satisfaction:'满意',original:'原有录音',interj:'感叹词'};
+const labels={n:'名词',v:'动词',adj:'形容词',topic:'内容',satisfaction:'满意',original:'原有录音',interj:'感叹词',context_demo:'语境重录候选'};
 const extensions=data.rows[0]?.reading==='extension';
 const group=r=>extensions?r.anchor:r.en;
 const words=[...new Set(data.rows.map(group))].sort();
 if(extensions){
  document.title=$('h1').textContent='得词 · 原创拓展复核';
- $('#kind').replaceChildren(new Option('全部拓展',''),new Option('目标词不可用','blocked'),new Option('重点复核','focus'),new Option('词组','phrase'),new Option('例句','sentence'));
+ $('#kind').replaceChildren(new Option('全部拓展',''),new Option('需先修订或核对义项','blocked'),new Option('重点复核','focus'),new Option('词组','phrase'),new Option('例句','sentence'));
  $('#notice').textContent='按教材逐条核对英文、译文与录音。拓展内容不能标作教材原句。';
  $('#query').placeholder='查词头、英文、中文或教材';
  $('#filter option[value=redo]').textContent='有疑问';
@@ -120,7 +120,8 @@ function card(r){
  const id=key(r);
  const box=el($('#cards'),'article','');
  const top=el(box,'div','','row');
- el(top,'p',extensions?r.title+' · 得词原创'+(r.kind==='phrase'?'词组':'例句'):r.title+' · PDF 第 '+r.page+' 页'+(r.reading==='original'?(r.kind==='phrase'?' · 词组原有录音':' · 词条原有录音'):' · 待审美音'));
+ const type={sentence:'句子',phrase:'词组',target:'词条'}[r.kind]||'词条';
+ el(top,'p',extensions?r.title+' · 得词原创'+type:r.title+' · PDF 第 '+r.page+' 页'+(r.reading==='original'?' · '+type+'原有录音':' · 待审美音'));
  const state=el(top,'span','','badge');
  if(extensions){
   el(box,'div',r.en,'meaning');
@@ -135,8 +136,13 @@ function card(r){
    pick.value=notes[id]?.choice??'';
    pick.onchange=()=>{notes[id]={...notes[id],choice:pick.value,status:'pending'};keep();refresh();menu()};
   }
- }else el(box,'div','义项 '+r.sense+'　'+(r.meaning.pos||'词性待核')+'  '+r.meaning.zh,'meaning');
- if(r.comparison_only)el(box,'p',extensions?'目标义项不满足条件，仅供核查。':'该原音已隔离，仅供对照。请在重录候选中判断新录音。');
+ }else{
+  const tag=r.kind==='sentence'?'译文':('义项 '+r.sense+'　'+(r.meaning.pos||(r.kind?'':'词性待核')));
+  el(box,'div',tag+'  '+r.meaning.zh,'meaning');
+  if(r.spoken)el(box,'div','示范读法　'+r.spoken);
+  if(r.hint)el(box,'p',r.hint);
+ }
+ if(r.comparison_only)el(box,'p',extensions?'原文、译文或目标义项待确认，仅供核查。':'该原音已隔离，仅供对照。请在重录候选中判断新录音。');
  const controls=el(box,'div','','row');
  sound(controls,r,()=>{heard.add(id);refresh()});
  const actionsBox=el(controls,'div','','row actions');

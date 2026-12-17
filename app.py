@@ -187,7 +187,7 @@ def register_features(app):
 def register_request_handlers(app):
     from deci.identity import Learner
 
-    public_media = {"deci.static", "deci.textbook_audio"}
+    public_media = {"deci.static", "deci.textbook_audio", "deci.game_audio"}
 
     @app.before_request
     def load_browser_identity():
@@ -207,9 +207,7 @@ def register_request_handlers(app):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
         response.headers["Referrer-Policy"] = "same-origin"
-        if request.endpoint not in public_media or (
-            request.endpoint == "deci.textbook_audio" and response.status_code >= 400
-        ):
+        if request.endpoint not in public_media or response.status_code >= 400:
             response.headers["Cache-Control"] = "no-store"
         return response
 

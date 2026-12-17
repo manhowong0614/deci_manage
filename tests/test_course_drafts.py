@@ -409,3 +409,68 @@ def test_voice_draft_must_be_private_and_match_bytes():
         store_private(fake,b'demo',False)
     fake.read=lambda *args:b'demo'
     store_private(fake,b'demo',False)
+
+
+@pytest.mark.parametrize('anchor,en,zh,wrong,right', [
+    ('water','in the water','在水里','浇水','水'),
+    ('fish','for the fish','给鱼','鱼肉','鱼'),
+    ('white','in white','穿着白色衣服','白色的','白色'),
+    ('yellow','I have a yellow duck.','我有一只黄色的鸭子。','黄色','黄色的'),
+    ('balance','keep a balance','保持平衡','均匀','平衡'),
+    ('harvest','a good harvest','一次好收成','收获季节','收成'),
+    ('theory','in theory','理论上','学说','理论'),
+])
+def test_extension_requires_the_matching_split_sense(anchor,en,zh,wrong,right):
+    from tools.extension_review import annotate
+    row = dict(anchor=anchor,en=en,zh=zh)
+    word = dict(senses=[dict(pos='',zh=wrong)],page=4,fingerprint='fp')
+    targets = {anchor:[('t',word)]}
+    blocked, = annotate([row.copy()],targets)
+    assert blocked['comparison_only'] and not blocked['choices']
+    word['senses'].append(dict(pos='',zh=right))
+    offered, = annotate([row.copy()],targets)
+    assert [x['anchor_sense'] for x in offered['choices']]==[2]
+
+
+def test_extension_has_no_automatic_release_or_inferred_age():
+    from tools.extension_review import usage_check
+    row = make_item('ed','pkg','ed/extension-x/001','phrase',None,1,dict(extension=True),None)
+    assert (row['state'],row['reason'])==('pending','independent_review_required')
+    assert usage_check('brother','with my brother','和我哥哥一起',dict(pos='',zh='哥哥'))
+    assert usage_check('fiction','My sister enjoys reading science fiction.',
+                       '我姐姐喜欢读科幻小说。',dict(pos='n.',zh='小说'))
+
+
+def test_extension_stamp_binds_book_audio_item_and_exact_sense(monkeypatch):
+    from types import SimpleNamespace
+    from tools import decide_textbook_review as review
+    from deci.course_approval import verified_anchor
+    saved = []
+    def execute(sql,params):
+        if sql.startswith('UPDATE'):
+            saved.append(json.loads(params[0]))
+            return SimpleNamespace(result=SimpleNamespace(rowcount=1))
+        return SimpleNamespace(fetchone=lambda:('{"source_type":"extension","anchor":"water"}',))
+    conn = SimpleNamespace(execute=execute)
+    word = dict(en='water',fingerprint='t-fp',kind='target',
+                senses=[dict(pos='v.',zh='浇水'),dict(pos='n.',zh='水')])
+    monkeypatch.setattr(review,'approved',lambda _,ed:{'ed/t':word} if ed=='ed' else {})
+    row = dict(id='ed/ex',edition_id='ed',fingerprint='e-fp')
+    data = dict(source='source',extension=True,en='in the water',zh='在水里',evidence='ed/ex')
+    d = dict(state='approved',reason='unit test',heard_sha256='audio',anchor_id='ed/t',
+             anchor_fingerprint='t-fp',anchor_sense=2,anchor_meaning=word['senses'][1])
+    for change in [dict(anchor_id='other/t'),dict(anchor_fingerprint='old'),dict(anchor_sense=True),
+                   dict(anchor_meaning=word['senses'][0]),dict(anchor_sense=1,anchor_meaning=word['senses'][0])]:
+        with pytest.raises(ValueError):
+            review.extension_attestation(conn,row,data,{**d,**change},'test-reviewer')
+    with pytest.raises(ValueError):
+        review.extension_attestation(conn,row,data,d,'source-check-v1')
+    review.extension_attestation(conn,row,data,d,'test-reviewer')
+    assert not saved
+    review.extension_attestation(conn,row,data,d,'test-reviewer',save=True)
+    loc, = saved
+    assert loc['extension_review']['heard']=='audio' and loc['extension_review']['item']=='e-fp'
+    assert verified_anchor(loc,word)
+    assert not verified_anchor(loc,dict(word,fingerprint='revised'))
+    assert not verified_anchor(loc,dict(word,senses=list(reversed(word['senses']))))
+    assert not verified_anchor(loc,None)

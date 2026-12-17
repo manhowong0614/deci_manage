@@ -11,6 +11,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
+from .audio_assets import publish_audio
 from . import store as s, textbooks
 from .challenge_bank import normalize, require
 from .challenge_mastery_content import add_forms
@@ -20,7 +21,6 @@ from .challenge_textbooks import make_form
 from .h04_audio import HOMOPHONES, HETERONYMS, TOKEN, VOICE_EDITION, key_for, pcm_wave, read_audio, read_json
 
 
-ASSETS = Path(__file__).parent / "static/assets/h01"
 PUBLIC = "/deci/static/assets/h01/"
 VERSION = "textbook-h01-basic-1"
 
@@ -70,20 +70,15 @@ def recording(directory, head):
 
 
 def store_media(tracks):
-    ASSETS.mkdir(parents=True, exist_ok=True)
     for name, data in tracks:
-        destination = ASSETS / name
-        if destination.exists():
-            require(destination.read_bytes() == data, f"不能覆盖既有录音 {name}")
-        else:
-            destination.write_bytes(data)
+        publish_audio(PUBLIC + name, data)
 
 
 @click.command("deci-h01-release")
 @click.argument("plan", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.argument("first_clips", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.argument("second_clips", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--publish", is_flag=True, help="将已验证的题面追加到数据库。不指定时只生成和检查本地 WAV。")
+@click.option("--publish", is_flag=True, help="将已验证的题面追加到数据库。预检也会校验录音并将新录音上传到 OSS。")
 @with_appcontext
 def release_h01(plan, first_clips, second_clips, publish):
     """Only publish low-level listening for the official target linked to the H04 recording plan."""

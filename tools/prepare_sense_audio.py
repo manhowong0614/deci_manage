@@ -255,6 +255,39 @@ def extension_recordings(conn):
                    sha256=sha,oss_key=path,byte_length=size)
 
 
+def context_recordings(conn):
+    """Pair expanded forms and sentences with held originals. Neither is a release."""
+    for key,ed,unit,kind,page,fp,body,book,package,sha,path,size,n,ipa,sig,oss,length,meta in conn.execute("""
+            SELECT r.id,r.edition_id,r.unit_id,r.kind,r.file_page,r.fingerprint,r.payload_json,
+                   b.title,b.package_sha256,a.sha256,a.oss_key,a.byte_length,
+                   d.sense_no,d.ipa,d.sha256,d.oss_key,d.byte_length,d.metadata_json
+            FROM deci_course_sense_voice_draft d
+            JOIN deci_course_review_item r ON r.id=d.item_id AND r.fingerprint=d.fingerprint
+            JOIN deci_course_edition b ON b.id=r.edition_id
+            JOIN deci_content_source s ON s.edition_id=b.id
+                AND s.file_sha256=JSON_UNQUOTE(JSON_EXTRACT(r.payload_json,'$.source'))
+            JOIN deci_content_asset a ON a.edition_id=b.id AND a.kind='audio'
+                AND a.id=JSON_UNQUOTE(JSON_EXTRACT(r.payload_json,'$.asset'))
+            WHERE d.reading='context_demo' AND r.state='pending' AND r.reason='source_review_required'
+            ORDER BY r.id,d.sense_no"""):
+        data, plan = json.loads(body), json.loads(meta)
+        senses = data.get('senses') or [dict(pos='',zh=t) for t in data['zh'].split('；')]
+        if (fp!=digest(ed,key,kind,unit,page,data) or package!=data['package']
+                or SOURCE_HOLDS.get(key,(None,))[0]!=fp or HELD_CLIPS.get(sha)!=data['en']
+                or sig in HELD_CLIPS or oss!=key_for(sig) or not 1<=n<=len(senses)
+                or plan.get('schema')!='deci.voice-context.v1' or plan.get('state')!='pending'
+                or plan.get('original_sha256')!=sha or plan.get('meaning')!=senses[n-1]
+                or not plan.get('spoken_text') or plan.get('source')!=data['source']
+                or plan.get('en')!=data['en'] or plan.get('page')!=page or plan.get('kind')!=kind):
+            raise ValueError('Context sample or source changed '+key)
+        info = dict(id=key,edition=ed,title=book,source=data['source'],page=page,
+                    fingerprint=fp,en=data['en'],sense=n,meaning=senses[n-1],kind=kind)
+        yield dict(info,reading='original',sha256=sha,oss_key=path,byte_length=size,ipa='',
+                   comparison_only=True,focus='隔离原音')
+        yield dict(info,reading='context_demo',sha256=sig,oss_key=oss,byte_length=length,ipa=ipa,
+                   comparison_only=False,focus='语境重录候选',spoken=plan['spoken_text'],hint=plan['focus'])
+
+
 def write_listening(output,rows,clips):
     body = json.dumps(dict(rows=rows,audio=clips),ensure_ascii=False).replace('<',r'\u003c')
     html = (ROOT/'tools/sense_listening.html').read_text(encoding='utf8').replace('/*DATA*/null',body)
@@ -330,13 +363,17 @@ def run(engine,config,apply,verify,output):
             if any(after.get(r[:4])!=r for r in proposed):
                 raise ValueError('Draft is missing or differs, do not overwrite')
     originals = []
+    comparisons = []
     existing = {}
     if verify or apply:
         with mysql_course_database(engine) as conn:
             originals = list(original_recordings(conn))
-        for row in originals:
+            comparisons = list(context_recordings(conn))
+        for row in originals+comparisons:
             if row['oss_key'] not in existing:
                 existing[row['oss_key']] = checked_original(store,row)
+                if row['reading']=='context_demo':
+                    store_private(store,existing[row['oss_key']],False)
             if sha256(existing[row['oss_key']]).hexdigest()!=row['sha256']:
                 raise ValueError('Original recording changed')
     if output:
@@ -345,10 +382,12 @@ def run(engine,config,apply,verify,output):
         for row in readings_out:
             row['focus'] = listening_hint(row)
             row['comparison_only'] = row['sha256'] in HELD_CLIPS
+        readings_out.extend(comparisons)
         clips = {sha256(d).hexdigest():b64encode(d).decode() for d in [*audio.values(),*existing.values()]}
         write_listening(output,readings_out,clips)
     print(dict(words=len({r['id']for r in rows}), senses=len({(r['id'],r['sense'])for r in rows}),
-               bindings=len(rows), clips=len(audio), original_checks=len(originals), applied=apply, verified=verify or apply))
+               bindings=len(rows), clips=len(audio), original_checks=len(originals),
+               context_pairs=len(comparisons)//2, applied=apply, verified=verify or apply))
 
 
 if __name__=='__main__':

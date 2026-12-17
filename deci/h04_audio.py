@@ -14,6 +14,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
+from .audio_assets import publish_audio, read_audio as read_asset, read_clip
 from . import store as s, textbooks
 from .challenge_bank import interval_correct, normalize, require
 from .challenge_release import CATALOG, install_unit, verify
@@ -21,7 +22,7 @@ from .challenge_textbooks import make_form
 from .training_levels import WORD_TIERS, prepare_levels
 
 VOICE_EDITION = "textbook-h04-1"
-ASSET_DIR = Path(__file__).parent / "static/assets/h04"
+PUBLIC = "/deci/static/assets/h04/"
 RATE = 16000
 TOKEN = re.compile(r"[a-z]+(?:[ '-][a-z]+){0,3}\Z")
 CARRIERS = ("The words are", "and", "listen again", "one more word")
@@ -116,7 +117,7 @@ def plan_for(editions):
 
 
 def read_audio(path, *, max_seconds=9):
-    with wave.open(str(path), "rb") as src:
+    with wave.open(io.BytesIO(read_clip(path)), "rb") as src:
         require(src.getsampwidth() == 2 and src.getnchannels() in (1, 2), f"非 PCM16 录音：{path.name}")
         rate, channels = src.getframerate(), src.getnchannels()
         require(8000 <= rate <= 48000 and 0 < src.getnframes() <= rate * max_seconds, f"录音长度或采样率无效：{path.name}")
@@ -216,7 +217,7 @@ def forms_for(words, slots, duration, filename):
                         prompt=prompt,
                         duration_ms=duration,
                         segments=segments,
-                        media=dict(prompt="/deci/static/assets/h04/" + filename),
+                        media=dict(prompt=PUBLIC + filename),
                     ),
                     dict(target=target, neighbors=neighbors, segment=chosen),
                     f"「{head}」的完整词音位于 {a}–{b} 毫秒，不含相邻词。",
@@ -264,15 +265,13 @@ def assemble_command(plan_file, clips, output):
     for job in plan["jobs"]:
         require(job["id"] == key_for(job["text"]), "录音片段编号无效")
         speech[job["id"]] = read_audio(clips / (job["id"] + ".wav"))
-    assets = output.parent / "audio"
-    assets.mkdir(parents=True, exist_ok=True)
     units = []
     for unit in plan["units"]:
         words = unit["words"]
         track, slots, duration = assemble(words, speech)
         checksum = sha256(track).hexdigest()
         filename = checksum[:24] + ".wav"
-        (assets / filename).write_bytes(track)
+        publish_audio(PUBLIC + filename, track)
         units.append(
             dict(**unit, filename=filename, sha256=checksum, forms=forms_for(words, slots, duration, filename))
         )
@@ -297,7 +296,7 @@ def publish_command(manifest):
             row["filename"] == row["sha256"][:24] + ".wav" and re.fullmatch(r"[a-f0-9]{64}", row["sha256"]),
             "录音文件名无效",
         )
-        audio = (manifest.parent / "audio" / row["filename"]).read_bytes()
+        audio = read_asset(PUBLIC + row["filename"])
         require(sha256(audio).hexdigest() == row["sha256"], "录音已变化")
         with wave.open(io.BytesIO(audio)) as f:
             duration = round(f.getnframes() * 1000 / f.getframerate())
@@ -307,7 +306,7 @@ def publish_command(manifest):
                 and all(
                     form["game"] == "H04"
                     and form["face"]["duration_ms"] == duration
-                    and form["face"]["media"]["prompt"] == "/deci/static/assets/h04/" + row["filename"]
+                    and form["face"]["media"]["prompt"] == PUBLIC + row["filename"]
                     for form in forms
                 ),
                 f"题面与录音文件不符：{word_id}",
@@ -317,13 +316,6 @@ def publish_command(manifest):
     require(
         announced == {(b["id"], u["id"]) for b in books.values() for u in b["units"]}, "声浪题包须覆盖全部正式教材单元"
     )
-    ASSET_DIR.mkdir(parents=True, exist_ok=True)
-    for row in data["units"]:
-        dest = ASSET_DIR / row["filename"]
-        if dest.exists():
-            require(sha256(dest.read_bytes()).hexdigest() == row["sha256"], "公开录音文件不能覆盖")
-        else:
-            dest.write_bytes((manifest.parent / "audio" / row["filename"]).read_bytes())
     db.session.rollback()
     published = 0
     try:

@@ -93,6 +93,8 @@ def source_pdf(book, files):
 
 def make_item(ed, package, ident, kind, unit, page, data, reason):
     data = dict(data, package=package)
+    if data.get('extension') and not reason:
+        reason = 'independent_review_required'
     fingerprint = digest(ed, ident, kind, unit, page, data)
     return dict(id=ident, edition_id=ed, unit_id=unit, kind=kind, file_page=page,
                 payload_json=json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(',',':')),

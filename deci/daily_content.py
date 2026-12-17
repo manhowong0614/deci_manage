@@ -2,6 +2,7 @@
 
 from collections import Counter
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from random import Random
@@ -13,10 +14,10 @@ from flask.cli import with_appcontext
 
 from ext import db
 from . import catalog, daily_rules as rules, daily_settlement as boards, store as s
+from .audio_assets import PREFIX, lookup, read_audio
 
 
 DATA = Path(__file__).parent / "data"
-STATIC = Path(__file__).parent / "static"
 
 
 def bundled_vocab():
@@ -43,15 +44,17 @@ def bundled_vocab():
 
 
 def viable_audio(word):
-    path = STATIC / word["audio"]
+    url = PREFIX + word["audio"]
+    entry = lookup(url)
+    rules.require(entry is not None, f"{word['en']} 录音未登记")
     if word["sense_id"].startswith("daily."):
-        rules.require(sha256(path.read_bytes()).hexdigest()[:24] == path.stem, f"{word['en']} 录音内容有变")
-    with wave.open(str(path), "rb") as audio:
+        rules.require(entry[0][:24] == Path(url).stem, f"{word['en']} 录音内容有变")
+    with wave.open(BytesIO(read_audio(url)), "rb") as audio:
         rules.require(audio.getnframes() >= audio.getframerate() / 6, "听力音频过短")
         pcm = audio.readframes(audio.getnframes())
         silence = 128 if audio.getsampwidth() == 1 else 0
         rules.require(any(byte != silence for byte in pcm), "听力音频没有可播放信号")
-    return "/deci/static/" + word["audio"]
+    return url
 
 
 def target_rotation(date, grade, pool):

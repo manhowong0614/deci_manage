@@ -62,7 +62,7 @@ class CourseOSS:
             try:
                 self.client.put_object(self.oss.PutObjectRequest(
                     bucket=self.bucket, key=key, body=data, content_type=mime, content_disposition="inline",
-                    cache_control="private, max-age=86400", forbid_overwrite=True, acl="private",
+                    cache_control="private, max-age=86400", forbid_overwrite=True, object_acl="private",
                     metadata={"sha256": checksum},
                 ))
             except Exception as exc:

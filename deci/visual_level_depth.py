@@ -15,7 +15,7 @@ from .challenge_materials import rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
 from .challenge_textbooks import make_form
 from .h04_audio import key_for, read_json, write_json
-from .seven_games import (ASSETS, PUBLIC, anchor, assert_anchors, catalogue, distractors, editions_for,
+from .seven_games import (PUBLIC, anchor, assert_anchors, catalogue, distractors, editions_for,
                           image_data, ready_art, recording, storyboards, verified_concept, visual_vocab)
 from .training_levels import TRAINING_LEVELS
 
@@ -245,7 +245,6 @@ def release_visual_depth(plan, art, clips, report, publish):
         disabled = disable_map()
         rows = rows_for(eds, disabled, concepts)
         require(data == material_plan(rows, concepts), "图义稿或当前正式题库已变化，请重新预检")
-        ASSETS.mkdir(parents=True, exist_ok=True)
         ready_art(art, data["art"])
         forms, pending = defaultdict(list), defaultdict(list)
         for row in rows:

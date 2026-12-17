@@ -10,7 +10,7 @@ from sqlalchemy.exc import OperationalError
 
 from ext import db
 from . import store as s
-from .audio_level_depth import ASSETS, TIER_INFO, disable_map, form_for as dictation, merge, waveform
+from .audio_level_depth import TIER_INFO, disable_map, form_for as dictation, merge, waveform
 from .challenge_bank import normalize, require
 from .challenge_extensions import has_term, sense_matches
 from .challenge_release import selected_level_inventory
@@ -112,7 +112,6 @@ def writing_finish_release(plan, clips, report, publish):
         db.session.remove()
         data = read_json(plan)
         require(data == material_plan(editions, excluded), "教材或在库档位已变化，须重新生成审核清单")
-        ASSETS.mkdir(parents=True, exist_ok=True)
         proposed = defaultdict(list)
         for case in data["rows"]:
             key = case["book"], case["unit"]

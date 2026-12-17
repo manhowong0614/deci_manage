@@ -10,6 +10,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
+from .audio_assets import publish_audio
 from . import store as s, textbooks
 from .challenge_bank import normalize, require
 from .challenge_mastery_content import add_forms
@@ -21,7 +22,6 @@ from .training_levels import TRAINING_LEVELS
 
 
 VERSION = "textbook-h05-1"
-ASSETS = Path(__file__).parent / "static/assets/h05"
 PUBLIC = "/deci/static/assets/h05/"
 REFERENCES = {"star": "星形", "circle": "圆形", "square": "正方形"}
 RELATIONS = {"left": ("to the left of", "左边"), "right": ("to the right of", "右边"),
@@ -90,12 +90,7 @@ def make_plan(base):
 def voice_for(clips, sentence):
     audio = pcm_wave(read_audio(clips / (key_for(sentence) + ".wav"), max_seconds=18))
     name = sha256(audio).hexdigest()[:24] + ".wav"
-    path = ASSETS / name
-    if path.exists():
-        require(path.read_bytes() == audio, "录音版本文件不能覆盖")
-    else:
-        path.write_bytes(audio)
-    return PUBLIC + name
+    return publish_audio(PUBLIC + name, audio)
 
 
 @click.command("deci-h05-plan")
@@ -114,7 +109,7 @@ def plan_h05(source, output):
 @click.command("deci-h05-release")
 @click.argument("plan", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.argument("clips", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--publish", is_flag=True, help="验证题面后写入正式教材库。默认只准备 WAV 和预检。")
+@click.option("--publish", is_flag=True, help="验证题面后写入正式教材库。预检也会上传新录音至 OSS。")
 @with_appcontext
 def release_h05(plan, clips, publish):
     """Preserve current editions, adding only three verified spatial listening questions."""
@@ -125,7 +120,6 @@ def release_h05(plan, clips, publish):
         books = {b["id"]: b for b in textbooks.books("senior")}
         expected = {(b["id"], u["id"]) for b in books.values() for u in b["units"]}
         require(by_key.keys() == expected and len(data["units"]) == len(expected), "计划须覆盖全部正式高中教材且单元不重复")
-        ASSETS.mkdir(parents=True, exist_ok=True)
         rows = {key: edition for edition in s.records("game_edition", owner=CATALOG)
                 if (key := (edition["book_id"], edition["unit_id"])) in expected}
         require(rows.keys() == expected, "存在尚未发布的正式教材单元")

@@ -8,6 +8,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from . import store as s
+from .audio_assets import lookup as audio_entry
 from .image_assets import image_digest
 
 DIFFICULTIES = ("easy", "normal", "hard")
@@ -78,6 +79,8 @@ def media_url(value):
     if value.startswith("/deci/static/"):
         if any(part in (".", "..") for part in value.split("/")) or any(c in value for c in "\\%?#"):
             return False
+        if value.lower().endswith(".wav"):
+            return audio_entry(value) is not None
         if image_digest(value):
             return True
         path = (STATIC / value.removeprefix("/deci/static/")).resolve()

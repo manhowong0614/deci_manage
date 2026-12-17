@@ -29,9 +29,10 @@ def test_all_seven_have_valid_contracts_and_their_actual_bound_level(tmp_path, m
     folder.mkdir(parents=True)
     for image in p["art"]:
         (folder / (image["id"] + ".png")).touch()
-    voices = {game: "/deci/static/assets/seven/" + game + ".wav" for game in ("H02", "H03", "S03")}
-    for game in voices:
-        (folder / (game + ".wav")).touch()
+    from deci.audio_assets import INDEX, PREFIX
+    urls = [PREFIX + line.split("\t")[0] for line in INDEX.read_text().splitlines()
+            if line.startswith("assets/seven/")]
+    voices = dict(zip(("H02", "H03", "S03"), urls[:3], strict=True))
     monkeypatch.setattr(rules, "STATIC", tmp_path)
     row, = p["units"]
     forms = forms_for(row, visual_vocab(), stress_vocab(), voices)

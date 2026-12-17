@@ -1,8 +1,9 @@
 from array import array
+from hashlib import sha256
 import io
 import wave
 
-from deci import challenge_bank
+from deci import audio_assets, challenge_bank
 from deci.h04_audio import CARRIERS, RATE, assemble, forms_for, key_for, plan_for, read_audio
 
 
@@ -18,7 +19,6 @@ def test_plan_keeps_all_recorded_targets_attached_to_their_original_unit():
 
 
 def test_extracted_audio_bounds_match_wav_frames_and_only_one_candidate_grades_correct(tmp_path, monkeypatch):
-    monkeypatch.setattr(challenge_bank, "STATIC", tmp_path)
     words = [word("a", "campus", "basic"), word("b", "schedule", "core"), word("c", "application", "stretch")]
     speech = {
         key_for(label): array("h", [value] * (RATE // 4))
@@ -32,11 +32,14 @@ def test_extracted_audio_bounds_match_wav_frames_and_only_one_candidate_grades_c
     for word_, (start, end) in zip(words, slots):
         played = clips[start * RATE // 1000 : end * RATE // 1000]
         assert played == speech[key_for(word_["headword"])]
-    path = tmp_path / "assets/h04/readable.wav"
-    path.parent.mkdir(parents=True)
-    path.write_bytes(wav)
-    assert read_audio(path)
-    built = forms_for(words, slots, duration, path.name)
+    digest = sha256(wav).hexdigest()
+    name = digest[:24] + ".wav"
+    manifest = tmp_path / "oss-audio.tsv"
+    manifest.write_text(f"assets/h04/{name}\t{digest}\t{len(wav)}\n")
+    monkeypatch.setattr(audio_assets, "INDEX", manifest)
+    monkeypatch.setattr("deci.h04_audio.read_clip", lambda path: wav)
+    assert read_audio(tmp_path / name)
+    built = forms_for(words, slots, duration, name)
     for wid, original in built.items():
         focus = next(w["headword"] for w in words if w["id"] == wid)
         for face in original:

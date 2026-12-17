@@ -255,7 +255,7 @@ def extension_attestation(conn, row, data, decision, reviewer, *, save=False):
     """A recording and a spelling alone do not identify a textbook meaning."""
     if not data.get('extension') or decision['state'] != 'approved':
         return
-    if source_only_review(reviewer, decision['reason']) or reviewer.lower().startswith('codex-'):
+    if source_only_review(reviewer, decision['reason']) or reviewer.strip().lower().startswith('codex-'):
         raise ValueError('Independent extension reviewer required')
     ed, ident = row['edition_id'], row['id']
     proof = conn.execute("""SELECT e.locator_json FROM deci_content_evidence e
@@ -279,6 +279,7 @@ def extension_attestation(conn, row, data, decision, reviewer, *, save=False):
     if not save:
         return
     origin['extension_review'] = dict(target=target, fingerprint=word['fingerprint'], sense=number,
+                                      meaning=word['senses'][number-1],
                                       heard=decision['heard_sha256'], item=row['fingerprint'], reviewer=reviewer)
     changed = conn.execute("UPDATE deci_content_evidence SET locator_json=? WHERE id=? AND locator_json=?",
                            (encoded(origin), ident, proof[0]))

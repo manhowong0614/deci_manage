@@ -10,7 +10,7 @@ from flask.cli import with_appcontext
 
 from ext import db
 from . import store as s
-from .audio_level_depth import ASSETS, TIER_INFO, disable_map, merge, waveform
+from .audio_level_depth import TIER_INFO, disable_map, merge, waveform
 from .challenge_bank import normalize, require
 from .challenge_materials import option, rotate
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
@@ -197,7 +197,6 @@ def release_h03_depth(plan, clips, publish):
         jobs = {key_for(sentence(row["word"])): sentence(row["word"]) for row in data["rows"]}
         require(data["format"] == VERSION and data["jobs"] == [dict(id=k, text=v) for k,v in sorted(jobs.items())],
                 "H03 计划与真实录音文本不符")
-        ASSETS.mkdir(parents=True, exist_ok=True)
         excluded = disable_map()
         db.session.remove()
         by_unit, pending, seen = defaultdict(list), defaultdict(list), set()

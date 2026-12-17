@@ -11,6 +11,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
+from .audio_assets import publish_audio
 from . import store as s
 from .challenge_bank import normalize, require
 from .challenge_mastery_content import add_forms
@@ -23,7 +24,6 @@ from .training_levels import TRAINING_LEVELS
 
 VERSION = "textbook-depth-audio-1"
 GAMES = ("S01", "S03", "W02")
-ASSETS = Path(__file__).parent / "static/assets/depth-audio"
 PUBLIC = "/deci/static/assets/depth-audio/"
 TIER_INFO = {tier: (level, difficulty) for level, (_, tier, difficulty) in TRAINING_LEVELS.items()}
 
@@ -125,19 +125,10 @@ def plan_audio_depth(source, output):
     click.echo(f"已规划补题 {dict(counts)}；{len(plan['missing'])} 档没有合格拼写素材")
 
 
-def prepare_asset(name, payload):
-    target = ASSETS / name
-    if target.exists():
-        require(target.read_bytes() == payload, f"静态素材 {name} 不能覆盖")
-    else:
-        target.write_bytes(payload)
-    return PUBLIC + name
-
-
 @lru_cache(maxsize=2000)
 def waveform(clips, spoken):
     audio = pcm_wave(read_audio(clips / (key_for(spoken) + ".wav"), max_seconds=14))
-    return prepare_asset(sha256(audio).hexdigest()[:24] + ".wav", audio)
+    return publish_audio(PUBLIC + sha256(audio).hexdigest()[:24] + ".wav", audio)
 
 
 def form_for(game, word, voice, disabled=()):
@@ -216,7 +207,6 @@ def release_audio_depth(plan, art, clips, publish):
         books, official = catalogue()
         editions = editions_for(official)
         disabled = disable_map()
-        ASSETS.mkdir(parents=True, exist_ok=True)
         jobs, art_jobs, planned = {}, {}, {}
         for row in data["units"]:
             key = row["book_id"], row["unit_id"]

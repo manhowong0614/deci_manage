@@ -33,7 +33,7 @@ def test_mastery_inventory_excludes_duplicate_variants_warm_practice_disable_and
     assert not mastery_inventory(unit, disabled=["f2"])["can_clear"]
 
 
-def test_week_one_daily_packs_have_verified_audio_unique_targets_and_stable_distribution():
+def test_week_one_daily_packs_have_verified_audio_unique_targets_and_stable_distribution(game_audio):
     vocab = bundled_vocab()
     start = date(2026, 12, 3)
     headwords = {w["sense_id"]: w["en"] for w in vocab[2].values()}
@@ -77,15 +77,13 @@ def test_reachable_mastery_preserves_valid_progress_when_bank_loses_previous_for
     assert not mastery_inventory(unit, history=history)["can_clear"]
 
 
-def test_h01_station_form_uses_two_recordings_and_unambiguous_target(tmp_path, monkeypatch):
-    root = tmp_path / "assets" / "h01"
-    root.mkdir(parents=True)
-    for name, fixture in (("one.wav", "book.wav"), ("two.wav", "apple.wav")):
-        (root / name).write_bytes((challenge_bank.STATIC / "assets/voice" / fixture).read_bytes())
-    monkeypatch.setattr(challenge_bank, "STATIC", tmp_path)
+def test_h01_station_form_uses_two_recordings_and_unambiguous_target():
+    from deci.audio_assets import INDEX
+    clips = [line.split("\t")[0].split("/")[-1] for line in INDEX.read_text().splitlines()
+             if line.startswith("assets/h01/")]
     word = dict(id="target-word", headword="bear", gloss_zh="熊", word_tier="basic")
     others = [dict(headword=head) for head in ("bare", "apple", "stream", "garden")]
-    question = station_form(word, others, ("one.wav", "two.wav"))
+    question = station_form(word, others, clips[:2])
     challenge_bank.validate_form(question)
     assert all([item["label"] for item in station if item["id"] == "target"] == ["bear"]
                and "bare" not in [item["label"] for item in station] for station in question["face"]["stations"])

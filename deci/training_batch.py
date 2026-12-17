@@ -11,6 +11,7 @@ from sqlalchemy.exc import OperationalError
 
 from ext import db
 from . import store as s
+from .audio_assets import lookup as audio_entry, read_audio
 from .audio_level_depth import disable_map, merge
 from .challenge_bank import GAMES, STATIC, media_url, require
 from .challenge_release import CATALOG, install_unit, selected_level_inventory
@@ -98,6 +99,10 @@ def candidate_media(rows):
     for url in sorted(urls):
         if digest := image_digest(url):
             signatures[url] = digest
+            continue
+        if url.endswith(".wav") and (entry := audio_entry(url)):
+            read_audio(url)  # Verify actual OSS bytes during both release checks.
+            signatures[url] = entry[0]
             continue
         require(url.startswith("/deci/static/") and media_url(url), f"候选题包的素材不可在本地核验 {url}")
         target = STATIC / url.removeprefix("/deci/static/")

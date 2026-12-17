@@ -5,4 +5,19 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.*
+!.env.example
 instance/
+
+# Local databases, recordings and generated QA artifacts
+*.wav
+*.wav.partial
+oss-clips.json
+*.sqlite3
+*.sqlite3-*
+*.log
+.coverage
+.coverage.*
+htmlcov/
+playwright-report/
+test-results/

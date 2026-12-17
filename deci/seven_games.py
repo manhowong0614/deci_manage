@@ -11,6 +11,7 @@ import click
 from flask.cli import with_appcontext
 
 from ext import db
+from .audio_assets import publish_audio
 from . import store as s, textbooks
 from .challenge_bank import normalize, require, words as tokens
 from .challenge_mastery_content import add_forms
@@ -24,7 +25,6 @@ from .training_levels import TRAINING_LEVELS
 VERSION = "textbook-seven-1"
 GAMES = ("H02", "H03", "S02", "S03", "S04", "R07", "W06")
 ROOT = Path(__file__).parent
-ASSETS = ROOT / "static/assets/seven"
 PUBLIC = "/deci/static/assets/seven/"
 TIER_ORDER = {tier: (i, difficulty) for i, (_, tier, difficulty) in enumerate(TRAINING_LEVELS.values())}
 RELATIONS = (
@@ -313,19 +313,10 @@ def forms_for(row, concepts, phonetics, voice):
 
 
 
-def immutable_asset(name, payload):
-    path = ASSETS / name
-    if path.exists():
-        require(path.read_bytes() == payload, f"静态素材 {name} 不能被替换")
-    else:
-        path.write_bytes(payload)
-    return PUBLIC + name
-
-
 @lru_cache(maxsize=900)
 def recording(clips, sentence):
     audio = pcm_wave(read_audio(clips / (key_for(sentence) + ".wav"), max_seconds=12))
-    return immutable_asset(sha256(audio).hexdigest()[:24] + ".wav", audio)
+    return publish_audio(PUBLIC + sha256(audio).hexdigest()[:24] + ".wav", audio)
 
 
 def ready_art(path, rows):
@@ -374,7 +365,6 @@ def release_seven(plan, art, clips, publish):
         eds = editions_for(official)
         require(data == plan_from(official, eds), "录音和图片计划必须匹配当前正式词表和题面规则")
         concepts, phonetics = visual_vocab(), stress_vocab()
-        ASSETS.mkdir(parents=True, exist_ok=True)
         ready_art(art, data["art"])
         pending = defaultdict(list)
         for row in data["units"]:
